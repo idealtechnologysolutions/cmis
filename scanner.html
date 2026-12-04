@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemico CMIS — Scanner (simulated)</title>
+<link rel="icon" href="img/chemico-logo.png">
+<link rel="stylesheet" href="css/broadsheet.css">
+<link rel="stylesheet" href="css/chemico-brand.css">
+<link rel="stylesheet" href="css/phosphor-duotone.css">
+<link rel="stylesheet" href="css/app.css">
+<script>
+  // The scanner keeps its own sign-in, but follows the web app's environment.
+  window.CMIS_NAV_KEY = 'cmisU:nav:scanner';
+  try {
+    var m = JSON.parse(localStorage.getItem('cmisU:nav') || '{}');
+    var s = JSON.parse(localStorage.getItem('cmisU:nav:scanner') || '{}');
+    s.env = m.env || 'Demo';
+    localStorage.setItem('cmisU:nav:scanner', JSON.stringify(s));
+  } catch (e) {}
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script src="js/vendor/react.production.min.js"></script>
+<script src="js/vendor/react-dom.production.min.js"></script>
+<script src="js/vendor/htm.umd.js"></script>
+<script src="js/core.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/scanner.js"></script>
+<script>CMIS.startScanner();</script>
+</body>
+</html>
