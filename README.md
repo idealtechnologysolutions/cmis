@@ -1,5 +1,7 @@
 # Chemico CMIS — Unified prototype
 
+Last updated: 8 Dec 2026 — merged prototype (FlowTrac manual features, Sprint 1 v6 rules, Web v9 safeguards).
+
 Front-end demo for client approval. It merges three sources into one app:
 
 - the CMIS prototype (web v8, Sprint 1 item maintenance, scanner, coolant analysis),
