@@ -131,6 +131,7 @@
         rows.push({ id: 'BIN|' + b.code + '|' + itId, wh: b.wh, bin: b.code, it, mn, mx, av: oh, po: 0, tr: 0, sug: Math.max(0, U.r4(mx - oh)), below: oh < mn, src: 'Bin ' + b.code });
       });
     });
+    const pastDue = S.db.pos.filter((p) => p.site === site && ['Open', 'Partial'].includes(p.status) && p.due < CMIS.TODAY);
     const val = (r) => (qty[r.id] != null ? qty[r.id] : r.sug);
     const vendorOf = (r) => ven[r.id] || Q.primaryVendor(r.it.id) || '';
     const chosen = rows.filter((r) => +val(r) > 0 && vendorOf(r));
@@ -139,7 +140,10 @@
       if (!chosen.length) return CMIS.toast('Nothing to order', 'bad');
       const made = [];
       for (const [v, rs] of Object.entries(byVendor)) {
-        const res = A.savePO({ site, vendor: v, wh: rs[0].wh, ordered: CMIS.TODAY, due: U.addDays(CMIS.TODAY, Q.vendor(v).lead || 5), source: 'Reorder', lines: rs.map((r) => ({ item: r.it.id, ord: +val(r), cost: r.it.cost, uom: r.it.uom, bin: r.bin || Q.approvedBins(r.it.id)[0] || '' })) }, true);
+        const merged = [];
+        rs.forEach((r) => { const bin = r.bin || Q.approvedBins(r.it.id)[0] || ''; const m = merged.find((x) => x.item === r.it.id); if (m) { m.ord = U.r4(m.ord + +val(r)); m.bins.push({ bin, qty: +val(r) }); } else merged.push({ item: r.it.id, ord: +val(r), cost: r.it.cost, uom: r.it.uom, bin, bins: [{ bin, qty: +val(r) }] }); });
+        merged.forEach((m) => { if (m.bins.length < 2) delete m.bins; });
+        const res = A.savePO({ site, vendor: v, wh: rs[0].wh, ordered: CMIS.TODAY, due: U.addDays(CMIS.TODAY, Q.vendor(v).lead || 5), source: 'Reorder', lines: merged }, true);
         if (!res.ok) return CMIS.toast(res.msg, 'bad');
         made.push(res.po.id);
       }
@@ -152,6 +156,7 @@
       <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'reorder', l: 'Reorder', icon: 'ph-shopping-cart', n: rows.filter((r) => r.below).length }, { k: 'mm', l: 'Min / max maintenance', icon: 'ph-sliders-horizontal' }]} />
       ${tab === 'reorder' && html`
         <${UI.Callout} kind="info">An item is below minimum when <b>available + on PO + in transit</b> is under min — the same rule on every screen and report. Suggested quantity refills to max.<//>
+        ${pastDue.length > 0 && html`<div class="callout warn past-due"><${UI.Icon} n="ph-warning" /><div>${pastDue.length} open PO${pastDue.length === 1 ? ' is' : 's are'} past due (${pastDue.map((p) => p.id).join(', ')}) and still count in On PO. Check they will arrive, or void them, before reordering. <a href="#" onClick=${(e) => { e.preventDefault(); A.go('purchasing'); }}>Review in Purchase orders</a></div></div>`}
         <${UI.DataTable} id="reorder" rows=${rows} empty="Nothing to reorder. Items appear here when available stock plus open POs drops below min." exportName="Reorder suggestions"
           tools=${html`<${UI.Check} checked=${all} onChange=${setAll} label="Show items above min" />${Q.can('po') && html`<${UI.Btn} kind="primary" icon="ph-receipt" disabled=${!chosen.length} onClick=${create}>Create ${Object.keys(byVendor).length || ''} PO${Object.keys(byVendor).length === 1 ? '' : 's'}<//>`}`}
           cols=${[

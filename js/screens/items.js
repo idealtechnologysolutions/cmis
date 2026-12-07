@@ -10,13 +10,16 @@
     const [open, setOpen] = useState(param && Q.item(param) ? param : null);
     const [edit, setEdit] = useState(null);
     const rows = S.db.items;
+    const held = (S.db.erpHolds || []).filter((h) => h.status === 'Held');
     return html`
+      ${held.length > 0 && Q.roleAt() === 'Chemico Admin' && html`<${UI.Callout} keep kind="warn">${held.length} Standard UOM change(s) from the ERP are held and not applied (${held.map((h) => `${h.item || h.code}: ${h.from} → ${h.to}`).join(', ')}). <a href="#" onClick=${(e) => { e.preventDefault(); A.go('integrations'); }}>Review in Integrations</a><//>`}
       <${UI.DataTable} id="items" rows=${rows} onRow=${(r) => setOpen(r.id)} selected=${open} exportName="Item master" placeholder="Search code, description, customer part, barcode, MPN"
         tools=${html`${Q.can('m:imports') && html`<${UI.Btn} icon="ph-upload-simple" onClick=${() => A.go('imports')}>Import<//>`}${Q.can('itemEdit') && html`<${UI.Btn} kind="primary" icon="ph-plus" onClick=${() => setEdit('new')}>New item<//>`}`}
         cols=${[
           { key: 'id', label: 'Item', render: (r) => html`<b>${r.id}</b>` },
           { key: 'name', label: 'Description' },
           { key: 'alias', label: 'Customer part', text: (r) => (r.aliases.find((a) => a.site === site) || {}).part || '' },
+          { key: 'prog', label: 'Program', text: () => Q.programOf(site).name, hide: true },
           { key: 'cat', label: 'Category', filter: 'select' },
           { key: 'uom', label: 'Std UOM' },
           { key: 'erp', label: 'ERP item', text: (r) => `${r.erpSys} · ${r.erpCode}`, filter: 'select', hide: true },
@@ -35,16 +38,23 @@
 
   function ItemForm({ id, onClose }) {
     const isNew = !id;
-    const base = isNew ? { id: '', name: '', uom: 'EA', erpSys: Q.site().erp, erpCode: '', mfr: '', mpn: '', barcode: '', container: '', size: '', haz: { cls: 'None', un: '—', signal: '—', sds: '', sdsDate: '' }, shelf: 12, cost: '', price: '', cat: '', storage: 'Shelf', expRule: 'Earlier of the two', status: 'Active', lotReq: true, expReq: true, serial: false, kit: false, comps: [], aliases: [], vendors: [], uoms: [], fn: {} } : U.clone(Q.item(id));
+    const base = isNew ? { id: '', name: '', uom: 'EA', erpSys: Q.site().erp, erpCode: '', mfr: '', mpn: '', barcode: '', container: '', size: '', haz: { cls: 'None', un: '—', signal: '—', sds: '', sdsDate: '' }, shelf: 12, cost: '', price: '', cat: '', storage: 'Shelf', expRule: 'Earlier of the two', status: 'Active', lotReq: true, expReq: true, serial: false, trackBy: 'Lot & quantity', ownership: 'Stock', ownedBy: '', alts: [], notes: [], limits: {}, kit: false, comps: [], aliases: [], vendors: [], uoms: [], fn: {} } : U.clone(Q.item(id));
+    if (!base.trackBy) base.trackBy = base.serial ? 'Serial' : base.lotReq ? 'Lot & quantity' : 'Quantity only';
     const [f, setF] = useState(base);
     const [err, setErr] = useState('');
     const set = (k) => (v) => setF({ ...f, [k]: v });
     const hasTx = !isNew && S.db.txns.some((t) => t.item === id);
     const cats = [...new Set(S.db.items.map((i) => i.cat))];
+    const erpRec = Q.erpItem(f.erpSys, f.erpCode);
+    const pickErp = (code) => { const r = Q.erpItem(f.erpSys, code); setF(r && isNew ? { ...f, erpCode: code, uom: r.uom, name: f.name || r.desc, container: f.container || r.container, size: f.size || r.size, cost: f.cost || r.cost || '' } : { ...f, erpCode: code }); };
     const save = () => {
       if (!f.id.trim() || !f.name.trim()) return setErr('Customer item code and description are required');
       if (!(+f.cost > 0)) return setErr('Unit cost must be above $0 — $0 lots break ERP posting');
-      const it = { ...f, id: f.id.trim(), cost: +f.cost, price: +f.price || 0, shelf: +f.shelf || 0 };
+      if (f.ownership === 'Account owned' && !f.ownedBy) return setErr('Choose the customer that owns this item');
+      if (f.expRule === 'Receipt date + N days' && !(+f.expDays > 0)) return setErr('Enter N days for the receipt-date expiry rule');
+      const it = { ...f, id: f.id.trim(), cost: +f.cost, price: +f.price || 0, shelf: +f.shelf || 0, serial: f.trackBy === 'Serial', alts: (f.altText != null ? f.altText.split(',') : f.alts || []).map((x) => x.trim()).filter(Boolean) };
+      delete it.altText;
+      if (it.ownership !== 'Account owned') it.ownedBy = '';
       if (isNew) { it.uoms = [{ code: it.uom, name: it.uom, conv: 1 }]; it.fn = { pick: it.uom, receive: it.uom, count: it.uom, issue: it.uom }; }
       const r = A.saveItem(it, isNew);
       if (!r.ok) return setErr(r.msg);
@@ -55,18 +65,22 @@
       ${err && html`<${UI.Callout} kind="bad">${err}<//>`}
       <h5 style=${{ margin: 0 }}>1 · ERP item</h5>
       <div class="form-grid">
-        <${UI.Field} label="ERP"><${UI.Seg} name="erp" value=${f.erpSys} onChange=${set('erpSys')} options=${['Sage', 'P21']} /><//>
-        <${UI.Field} label="ERP item code" req hint=${hasTx ? 'Link locked — this item has transactions. Only the Sage → P21 cutover can change it.' : 'Pulled from the ERP item master'}><${UI.Input} value=${f.erpCode} disabled=${hasTx} onChange=${set('erpCode')} /><//>
+        <${UI.Field} label="ERP">${hasTx ? html`<${UI.Input} value=${f.erpSys} disabled=${true} />` : html`<${UI.Seg} name="erp" value=${f.erpSys} onChange=${(v) => setF({ ...f, erpSys: v, erpCode: '' })} options=${['Sage', 'P21']} />`}<//>
+        <${UI.Field} label="ERP item code" req hint=${hasTx ? 'Link locked for everyone — this item has transactions. Only the Sage → P21 cutover can change it.' : 'Choose from the ERP item master (type to search)'}><input class="input w" list="erp-master" value=${f.erpCode} disabled=${hasTx} placeholder=${f.erpSys === 'Sage' ? 'CH2001' : 'CH-2101'} onInput=${(e) => pickErp(e.target.value)} /><datalist id="erp-master">${Q.erpItems(f.erpSys).filter((x) => x.code === f.erpCode || !S.db.items.some((i) => i.erpSys === x.sys && i.erpCode === x.code)).map((x) => html`<option value=${x.code}>${x.desc} · ${x.uom}</option>`)}</datalist><//>
         <${UI.Field} label="Standard UOM" req hint="From the ERP item"><${UI.Input} value=${f.uom} disabled=${!isNew} onChange=${set('uom')} /><//>
         <${UI.Field} label="Unit cost (USD)" req><${UI.Num} step="0.01" value=${f.cost} onChange=${set('cost')} /><//>
         <${UI.Field} label="Sell price (USD)"><${UI.Num} step="0.01" value=${f.price} onChange=${set('price')} /><//>
       </div>
+      ${f.erpCode && (erpRec ? html`<div class="panel tight flat erp-rec"><${UI.KV} rows=${[['ERP description', erpRec.desc], ['Standard UOM', erpRec.uom], ['Container', `${erpRec.container || '—'} ${erpRec.size || ''}`], ['ERP cost', U.money(erpRec.cost)]]} /><span class="muted small">Read-only. Pulled from ${f.erpSys}.</span></div>` : html`<${UI.Callout} keep kind="warn">Not found in ${f.erpSys}. Try ${Q.erpUnlinked(f.erpSys).slice(0, 3).map((x) => x.code).join(', ')}.<//>`)}
       <h5 style=${{ margin: '8px 0 0' }}>2 · Customer item</h5>
       <div class="form-grid">
         <${UI.Field} label="Customer item code" req><${UI.Input} value=${f.id} disabled=${!isNew} onChange=${set('id')} placeholder="CH-1020" /><//>
         <${UI.Field} label="Description" req span2><${UI.Input} value=${f.name} onChange=${set('name')} /><//>
         <${UI.Field} label="Category"><input class="input w" list="cats" value=${f.cat} onInput=${(e) => set('cat')(e.target.value)} /><datalist id="cats">${cats.map((c) => html`<option value=${c} />`)}</datalist><//>
         <${UI.Field} label="Status"><${UI.Seg} name="st" value=${f.status} onChange=${set('status')} options=${['Active', 'Inactive']} /><//>
+        <${UI.Field} label="Stock type" hint="Account owned = the customer owns the stock; Chemico manages it"><${UI.Seg} name="own" value=${f.ownership} onChange=${set('ownership')} options=${['Stock', 'Account owned']} /><//>
+        ${f.ownership === 'Account owned' && html`<${UI.Field} label="Owned by" req><${UI.Select} value=${f.ownedBy} placeholder="Choose customer…" onChange=${set('ownedBy')} options=${S.db.customers.map((c) => ({ v: c.id, l: c.name }))} /><//>`}
+        <${UI.Field} label="Alternate part numbers" span2 hint="Interchangeable numbers (other manufacturers). Comma-separated. Search and scan find the item by any of them."><${UI.Input} value=${f.altText != null ? f.altText : (f.alts || []).join(', ')} onChange=${set('altText')} placeholder="PR1776B2-6OZ, PPG-PR1776-6" /><//>
       </div>
       <h5 style=${{ margin: '8px 0 0' }}>Packaging and identification</h5>
       <div class="form-grid">
@@ -78,13 +92,16 @@
         <${UI.Field} label="Storage requirement"><${UI.Select} value=${f.storage} onChange=${set('storage')} options=${['Shelf', 'Flammable cabinet', 'Aerosol cage', 'Cold storage 2–8 °C', 'Freezer −40 °C', 'Floor']} /><//>
       </div>
       <h5 style=${{ margin: '8px 0 0' }}>Lot and expiration</h5>
+      <div class="form-grid">
+        <${UI.Field} label="Track by" span2 hint=${hasTx ? 'Locked — this item has transactions. Changing it would break lot history.' : 'How each unit is identified in stock'}>${hasTx ? html`<${UI.Input} value=${f.trackBy} disabled=${true} />` : html`<${UI.Seg} name="trk" value=${f.trackBy} onChange=${(v) => setF({ ...f, trackBy: v, serial: v === 'Serial', lotReq: v === 'Quantity only' ? false : f.lotReq })} options=${['Quantity only', 'Lot & quantity', 'Serial']} />`}<//>
+      </div>
       <div class="row" style=${{ gap: '24px' }}>
-        <${UI.Check} checked=${f.lotReq} onChange=${set('lotReq')} label="Manufacturer lot required at receipt" />
+        <${UI.Check} checked=${f.lotReq} disabled=${f.trackBy === 'Quantity only'} onChange=${set('lotReq')} label="Manufacturer lot required at receipt" />
         <${UI.Check} checked=${f.expReq} onChange=${set('expReq')} label="Expiration required" />
-        <${UI.Check} checked=${f.serial} onChange=${set('serial')} label="Serial numbers (one per unit)" />
       </div>
       <div class="form-grid">
-        <${UI.Field} label="Expiry used for status and FEFO"><${UI.Select} value=${f.expRule} onChange=${set('expRule')} options=${['Earlier of the two', 'Customer expiration', 'Manufacturer expiration', 'None']} /><//>
+        <${UI.Field} label="Expiry used for status and FEFO"><${UI.Select} value=${f.expRule} onChange=${set('expRule')} options=${['Earlier of the two', 'Customer expiration', 'Manufacturer expiration', 'Receipt date + N days', 'Entered at receipt', 'None']} /><//>
+        ${f.expRule === 'Receipt date + N days' && html`<${UI.Field} label="N days" req><${UI.Num} step="1" value=${f.expDays || ''} onChange=${set('expDays')} /><//>`}
         <${UI.Field} label="Shelf life (months)"><${UI.Num} step="1" value=${f.shelf} onChange=${set('shelf')} /><//>
       </div>
       <${UI.Callout} kind="info">A system lot is always created on receipt, even when the manufacturer lot is not required.<//>
@@ -98,7 +115,7 @@
     if (!it) return null;
     const tabs = [
       { k: 'overview', l: 'Overview' }, { k: 'uom', l: 'UOMs' }, { k: 'vendors', l: 'Vendors' }, { k: 'aliases', l: 'Customer parts', n: it.aliases.length },
-      { k: 'haz', l: 'Hazmat & SDS' }, { k: 'storage', l: 'Storage & min/max' }, { k: 'activity', l: 'Stock & activity' },
+      { k: 'notes', l: 'Notes', n: (it.notes || []).length }, { k: 'limits', l: 'Order limits', n: Object.keys(it.limits || {}).length }, { k: 'haz', l: 'Hazmat & SDS' }, { k: 'storage', l: 'Storage & min/max' }, { k: 'activity', l: 'Stock & activity' },
       ...(it.kit ? [{ k: 'kit', l: 'Components' }] : []),
     ];
     return html`<${UI.Drawer} wide title=${`${it.id} · ${it.name}`} sub=${`${it.erpSys} item ${it.erpCode} · ${it.container} ${it.size} · std UOM ${it.uom}`} onClose=${onClose}
@@ -110,10 +127,12 @@
           <${UI.Stat} label="Available" value=${U.qty(Q.available(site, id))} sub="Excludes holds and expired" />
           <${UI.Stat} label="On PO / on open pick" value=${`${U.qty(Q.onPO(site, id))} / ${U.qty(Q.onPick(site, id))}`} />
         </div>
-        <${UI.KV} rows=${[['Manufacturer', it.mfr], ['Manufacturer part #', it.mpn], ['Barcode', it.barcode], ['Container', `${it.container} · ${it.size}`], ['Storage', it.storage], ['Lot tracking', it.lotReq ? 'Manufacturer lot required' : 'System lot only'], ['Expiration', it.expReq ? `Required · status uses ${it.expRule.toLowerCase()}` : 'Not tracked'], ['Shelf life', it.shelf ? it.shelf + ' months' : '—'], ['Unit cost / price', `${U.money(it.cost)} / ${U.money(it.price)}`], ['Primary vendor', Q.vendor(Q.primaryVendor(id)).name], it.packOf && ['Repack of', `${it.packOf.item} · 1 ${Q.item(it.packOf.item).uom} = ${it.packOf.factor} ${it.uom}`]]} />`}
+        <${UI.KV} rows=${[['Manufacturer', it.mfr], ['Manufacturer part #', it.mpn], ['Barcode', it.barcode], ['Container', `${it.container} · ${it.size}`], ['Storage', it.storage], ['Track by', it.trackBy || (it.serial ? 'Serial' : 'Lot & quantity')], ['Lot tracking', it.lotReq ? 'Manufacturer lot required' : 'System lot only'], ['Stock type', it.ownership === 'Account owned' ? `Account owned · ${(S.db.customers.find((c) => c.id === it.ownedBy) || { name: it.ownedBy }).name}` : 'Chemico stock'], ['Alternate part #', (it.alts || []).join(', ') || '—'], ['Expiration', it.expReq ? `Required · status uses ${it.expRule.toLowerCase()}` : 'Not tracked'], ['Shelf life', it.shelf ? it.shelf + ' months' : '—'], ['Unit cost / price', `${U.money(it.cost)} / ${U.money(it.price)}`], ['Primary vendor', Q.vendor(Q.primaryVendor(id)).name], it.packOf && ['Repack of', `${it.packOf.item} · 1 ${Q.item(it.packOf.item).uom} = ${it.packOf.factor} ${it.uom}`]]} />`}
       ${tab === 'uom' && html`<${UomTab} it=${it} />`}
       ${tab === 'vendors' && html`<${VendorTab} it=${it} />`}
       ${tab === 'aliases' && html`<${AliasTab} it=${it} />`}
+      ${tab === 'notes' && html`<${NotesTab} it=${it} />`}
+      ${tab === 'limits' && html`<${LimitsTab} it=${it} />`}
       ${tab === 'haz' && html`<${HazTab} it=${it} />`}
       ${tab === 'storage' && html`<${StorageTab} it=${it} />`}
       ${tab === 'activity' && html`<${ActivityTab} it=${it} />`}
@@ -123,7 +142,9 @@
 
   function UomTab({ it }) {
     const [rows, setRows] = useState(U.clone(it.uoms));
-    const [fn, setFn] = useState({ ...it.fn });
+    const [fn, setFn] = useState({ ...it.fn, count: (it.fn || {}).pick || (it.fn || {}).count });
+    const [up, setUp] = useState('');
+    const isAdm = Q.roleAt() === 'Chemico Admin';
     const can = Q.can('itemEdit');
     const save = () => {
       if (rows.some((r) => !r.code || !(+r.conv > 0))) return CMIS.toast('Every UOM needs a code and a conversion above 0', 'bad');
@@ -134,13 +155,14 @@
       <table class="table"><thead><tr><th>UOM</th><th>Name</th><th class="right">= ${it.uom}</th><th></th></tr></thead>
         <tbody>${rows.map((r, i) => html`<tr><td><${UI.Input} value=${r.code} disabled=${!can || r.code === it.uom} onChange=${(v) => { const n = [...rows]; n[i] = { ...r, code: v.toUpperCase() }; setRows(n); }} style=${{ width: '100px' }} /></td><td><${UI.Input} value=${r.name} disabled=${!can} onChange=${(v) => { const n = [...rows]; n[i] = { ...r, name: v }; setRows(n); }} /></td><td class="right"><${UI.Num} value=${r.conv} disabled=${!can || r.code === it.uom} onChange=${(v) => { const n = [...rows]; n[i] = { ...r, conv: v }; setRows(n); }} style=${{ width: '120px' }} /></td><td>${r.code !== it.uom && can && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => setRows(rows.filter((_, j) => j !== i))} />`}</td></tr>`)}</tbody></table>
       <h5 style=${{ margin: '10px 0 0' }}>UOM used by each function</h5>
-      <div class="form-grid">${['receive', 'pick', 'count', 'issue'].map((k) => html`<${UI.Field} label=${k[0].toUpperCase() + k.slice(1)}><${UI.Select} value=${fn[k] || it.uom} disabled=${!can} onChange=${(v) => setFn({ ...fn, [k]: v })} options=${rows.map((r) => r.code).filter(Boolean)} /><//>`)}</div>
+      <div class="form-grid">${[['receive', 'Receive'], ['pick', 'Pick and count'], ['issue', 'Issue']].map(([k, l]) => html`<${UI.Field} label=${l} hint=${k === 'pick' ? 'Count and Pick share one UOM (Chemico confirmed)' : ''}><${UI.Select} value=${fn[k] || it.uom} disabled=${!can} onChange=${(v) => setFn(k === 'pick' ? { ...fn, pick: v, count: v } : { ...fn, [k]: v })} options=${rows.map((r) => r.code).filter(Boolean)} /><//>`)}</div>
+      ${isAdm ? html`<div class="panel tight flat"><div class="row"><b>Upload UOMs</b><span class="muted small">Admins only · one row per UOM: code, name, conversion to ${it.uom} (up to 4 decimals)</span></div><${UI.Text} value=${up} onChange=${setUp} placeholder=${'CS, Case of 12, 12\nDR, Drum, 55.0000'} /><div class="row end"><${UI.Btn} small icon="ph-upload-simple" onClick=${() => { const r = A.uploadUoms(it.id, up); if (UI.act(r, (x) => `${x.n} UOM row(s) uploaded`).ok) { setUp(''); setRows(U.clone(Q.item(it.id).uoms)); } }}>Upload<//></div></div>` : html`<span class="muted small">Upload of UOMs is for Chemico Admins only; set UOMs by hand here.</span>`}
       <${UI.Callout} kind="info">A pick recorded in ${fn.pick || it.uom} is stored as ${it.uom}. Example: 2 ${rows[1] ? rows[1].code : it.uom} = ${rows[1] ? U.qty(2 * rows[1].conv) : 2} ${it.uom}.<//>
     <//>`;
   }
   function VendorTab({ it }) {
     const [rows, setRows] = useState(U.clone(it.vendors));
-    const can = Q.can('itemEdit');
+    const can = false; // On hold · Sprint 7 (Chemico): preview only until P21 vendor handling is clear
     const save = () => { const x = U.clone(it); x.vendors = rows.filter((r) => r.v); if (x.vendors.length && !x.vendors.some((r) => r.primary)) x.vendors[0].primary = true; UI.act(A.saveItem(x), 'Vendors saved'); };
     return html`<${UI.Section} title="Allowed vendors" kicker="Primary vendor comes from the ERP. Orders can go to any allowed vendor." actions=${can && html`<${UI.Btn} small icon="ph-plus" onClick=${() => setRows([...rows, { v: '', primary: !rows.length, uom: it.uom }])}>Add vendor<//><${UI.Btn} small kind="primary" onClick=${save}>Save<//>`}>
       <table class="table"><thead><tr><th>Vendor</th><th>Role</th><th>Order UOM</th><th>Lead time</th><th></th></tr></thead>
@@ -149,16 +171,46 @@
         <td><${UI.Select} value=${r.uom} disabled=${!can} onChange=${(v) => { const n = [...rows]; n[i] = { ...r, uom: v }; setRows(n); }} options=${it.uoms.map((u) => u.code)} /></td><td class="num">${(S.db.vendors.find((v) => v.id === r.v) || {}).lead || '—'} days</td>
         <td>${can && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => setRows(rows.filter((_, j) => j !== i))} />`}</td></tr>`)}</tbody></table>
       ${!rows.length && html`<p class="muted">No vendors — ${it.kit ? 'kits are built in-house' : it.packOf ? 'repacked in-house' : 'add one'}.</p>`}
+      <${UI.Callout} keep kind="warn"><b>On hold · Sprint 7.</b> Preview only. Chemico is holding allowed vendors until it is clearer how P21 handles vendors; it moves to Vendor maintenance (Sprint 7). The primary vendor comes from the ERP.<//>
       <${UI.Callout} kind="info">Sage has one receive UOM per item, so the primary vendor’s UOM must match it today. P21 allows one per vendor per item.<//>
+    <//>`;
+  }
+  function NotesTab({ it }) {
+    const [f, setF] = useState({ text: '', popup: true, file: '' });
+    const can = Q.can('itemEdit');
+    const notes = it.notes || [];
+    return html`<${UI.Section} title="Item notes" kicker="Pop-up notes show on receiving, moves, issues and orders for this item">
+      ${notes.map((n, i) => html`<div class="panel tight" style=${{ marginBottom: '8px' }}><div class="row"><b>${n.popup ? 'Pop-up note' : 'Note'}</b>${n.popup && html`<${UI.Tag} kind="warn">Pops up<//>`}<span class="spacer"></span><span class="muted small">${n.by} · ${n.at}</span>${can && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => UI.act(A.removeItemNote(it.id, i), 'Note removed')} />`}</div><div>${n.text}</div>${n.file && html`<div class="small muted"><i class="ph ph-paperclip"></i> ${n.file}</div>`}</div>`)}
+      ${!notes.length && html`<div class="muted">No notes yet.</div>`}
+      ${can && html`<div class="panel tight flat"><div class="form-grid">
+        <${UI.Field} label="Note" req span2><${UI.Text} value=${f.text} onChange=${(v) => setF({ ...f, text: v })} placeholder="Handling instruction, customer requirement…" /><//>
+        <${UI.Field} label="Attached file name" hint="Prototype keeps the name only"><${UI.Input} value=${f.file} onChange=${(v) => setF({ ...f, file: v })} placeholder="SDS-1002 rev 7.pdf" /><//>
+      </div><div class="row"><${UI.Check} checked=${f.popup} onChange=${(v) => setF({ ...f, popup: v })} label="Pop up when this item is used" /><span class="spacer"></span><${UI.Btn} kind="primary" icon="ph-plus" onClick=${() => { if (UI.act(A.addItemNote(it.id, f), 'Note added').ok) setF({ text: '', popup: true, file: '' }); }}>Add note<//></div></div>`}
+    <//>`;
+  }
+  function LimitsTab({ it }) {
+    const can = Q.can('itemEdit');
+    const [f, setF] = useState({ site: Q.siteId(), perOrder: '', perPeriod: '', days: 30 });
+    const lim = it.limits || {};
+    return html`<${UI.Section} title="Customer order limits" kicker="The most a site's users may order of this item — per order and per rolling period">
+      <table class="table"><thead><tr><th>Site</th><th class="right">Max per order</th><th class="right">Max per period</th><th class="right">Period (days)</th><th class="right">Ordered in period</th><th></th></tr></thead><tbody>
+      ${Object.entries(lim).map(([s, l]) => html`<tr><td>${Q.site(s).short}</td><td class="right num">${l.perOrder || '—'}</td><td class="right num">${l.perPeriod || '—'}</td><td class="right num">${l.days}</td><td class="right num">${U.qty(Q.orderedInPeriod(s, it.id, l.days))} ${it.uom}</td><td>${can && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => UI.act(A.setOrderLimit(it.id, s, null), 'Limit removed')} />`}</td></tr>`)}
+      ${!Object.keys(lim).length && html`<tr><td colspan="6" class="muted">No limits — users can order any quantity.</td></tr>`}</tbody></table>
+      ${can && html`<div class="panel tight flat"><div class="form-grid">
+        <${UI.Field} label="Site"><${UI.Select} value=${f.site} onChange=${(v) => setF({ ...f, site: v })} options=${S.db.sites.map((s) => ({ v: s.id, l: s.short }))} /><//>
+        <${UI.Field} label=${'Max per order (' + it.uom + ')'}><${UI.Num} step="1" value=${f.perOrder} onChange=${(v) => setF({ ...f, perOrder: v })} /><//>
+        <${UI.Field} label=${'Max per period (' + it.uom + ')'}><${UI.Num} step="1" value=${f.perPeriod} onChange=${(v) => setF({ ...f, perPeriod: v })} /><//>
+        <${UI.Field} label="Period (days)"><${UI.Num} step="1" value=${f.days} onChange=${(v) => setF({ ...f, days: v })} /><//>
+      </div><div class="row end"><${UI.Btn} kind="primary" icon="ph-floppy-disk" onClick=${() => UI.act(A.setOrderLimit(it.id, f.site, f), 'Limit saved')}>Save limit<//></div></div>`}
     <//>`;
   }
   function AliasTab({ it }) {
     const [f, setF] = useState({ site: Q.siteId(), part: '', desc: '', uom: it.uom, dept: '' });
     const can = Q.can('itemEdit');
-    const add = () => { if (!f.part) return CMIS.toast('Enter the customer part number', 'bad'); if (S.db.items.some((x) => x.aliases.some((a) => a.site === f.site && a.part === f.part))) return CMIS.toast('That part number is already used at this site', 'bad'); const x = U.clone(it); x.aliases.push({ ...f }); UI.act(A.saveItem(x), 'Customer part added · searchable and scannable'); setF({ ...f, part: '', desc: '' }); };
-    return html`<${UI.Section} title="Customer part numbers" kicker="Customers search, scan and order by their own part numbers">
-      <table class="table"><thead><tr><th>Site</th><th>Customer part #</th><th>Customer description</th><th>UOM</th><th>Default department</th><th></th></tr></thead>
-      <tbody>${it.aliases.map((a, i) => html`<tr><td>${Q.site(a.site).short}</td><td class="mono">${a.part}</td><td>${a.desc}</td><td>${a.uom}</td><td>${a.dept || '—'}</td><td>${can && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => { const x = U.clone(it); x.aliases.splice(i, 1); UI.act(A.saveItem(x), 'Removed'); }} />`}</td></tr>`)}
+    const add = () => { if (!f.part) return CMIS.toast('Enter the customer part number', 'bad'); if (S.db.items.some((x) => x.aliases.some((a) => Q.programOf(a.site).id === Q.programOf(f.site).id && a.part === f.part))) return CMIS.toast(`That customer item code is already used in program ${Q.programOf(f.site).name}`, 'bad'); const x = U.clone(it); x.aliases.push({ ...f }); UI.act(A.saveItem(x), 'Customer part added · searchable and scannable'); setF({ ...f, part: '', desc: '' }); };
+    return html`<${UI.Section} title="Customer part numbers" kicker="Customers search, scan and order by their own part numbers · a code is unique within its program">
+      <table class="table"><thead><tr><th>Program · site</th><th>Customer part #</th><th>Customer description</th><th>UOM</th><th>Default department</th><th></th></tr></thead>
+      <tbody>${it.aliases.map((a, i) => html`<tr><td>${Q.programOf(a.site).name} · ${Q.site(a.site).short}</td><td class="mono">${a.part}</td><td>${a.desc}</td><td>${a.uom}</td><td>${a.dept || '—'}</td><td>${can && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => { const x = U.clone(it); x.aliases.splice(i, 1); UI.act(A.saveItem(x), 'Removed'); }} />`}</td></tr>`)}
       ${!it.aliases.length && html`<tr><td colspan="6" class="muted">No customer part numbers yet.</td></tr>`}</tbody></table>
       ${can && html`<div class="panel tight flat"><div class="form-grid">
         <${UI.Field} label="Site"><${UI.Select} value=${f.site} onChange=${(v) => setF({ ...f, site: v })} options=${S.db.sites.map((s) => ({ v: s.id, l: s.short }))} /><//>
@@ -327,7 +379,11 @@
         ${!under.length && html`<tr><td colspan="6" class="muted">Every bin is at or above its minimum.</td></tr>`}</tbody></table>
         ${under.length > 0 && Q.can('po') && html`<div class="row"><${UI.Btn} kind="primary" icon="ph-shopping-cart" onClick=${() => A.go('reorder')}>Reorder these (keeps the bin on each PO line)<//></div>`}
       <//>`}
-      ${tab === 'types' && html`<div class="grid g3">${Object.entries(TYPE_RULES).map(([t, r]) => html`<div class="panel tight"><div class="row"><b>${t}</b><span class="spacer"></span><span class="tag tag-neutral">${bins.filter((b) => b.type === t).length} bins</span></div><span class="small">${r}</span></div>`)}</div>`}
+      ${tab === 'types' && html`<${UI.Callout} keep kind="info">Each bin type says what its stock counts as. Changing a flag recalculates on-hand and available for every bin of that type, at every site.<//>
+        <div class="dt-wrap"><table class="table" id="bintype-flags"><thead><tr><th>Bin type</th><th>Rule</th><th class="right">Bins here</th><th>Counts as on hand</th><th>Available to pick</th><th>Can move out</th><th>Can receive into</th></tr></thead><tbody>
+        ${Object.entries(TYPE_RULES).map(([t, r]) => { const fl = Q.binFlags(t); const can = Q.can('binEdit'); return html`<tr data-type=${t}><td><b>${t}</b></td><td class="small">${r}</td><td class="right num">${bins.filter((b) => b.type === t).length}</td>
+          ${['onHand', 'avail', 'transfer', 'receive'].map((k) => html`<td><${UI.Switch} on=${fl[k]} disabled=${!can} title=${k} onClick=${() => UI.act(A.setBinFlag(t, k, !fl[k]), `${t}: rule updated`)} /></td>`)}</tr>`; })}
+        </tbody></table></div>`}
       ${open && Q.bin(site, open) && html`<${BinDrawer} code=${open} onClose=${() => setOpen(null)} onEdit=${() => setEdit(open)} onPrint=${() => setPrint([Q.bin(site, open)])} />`}
       ${edit && html`<${BinForm} code=${edit === 'new' ? null : edit} onClose=${() => setEdit(null)} />`}
       ${print && html`<${CMIS.LabelSheet} kind="bin" rows=${print} onClose=${() => setPrint(null)} />`}

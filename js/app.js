@@ -52,6 +52,7 @@
     if (Q.can('t2')) db.orders.filter((o) => o.site === site && o.status === 'pending_s2').forEach((o) => out.push({ type: 'Order · Tier 2', o }));
     if (Q.can('approveVar')) db.countLines.filter((l) => l.site === site && l.status === 'pending').forEach((l) => out.push({ type: 'Count variance', l }));
     if (Q.can('approveUnpost')) db.unpostReqs.filter((r) => r.site === site && r.status === 'Pending').forEach((r) => out.push({ type: 'Unpost', r }));
+    if (Q.can('approvePO')) db.pos.filter((p) => p.site === site && p.status === 'Awaiting approval').forEach((p) => out.push({ type: 'Purchase order', p }));
     return out;
   }
   CMIS.pendingApprovals = pendingApprovals;
@@ -114,7 +115,7 @@
       // a scanned label ItemCode~MfrLot~Exp jumps to the lot
       const lab = U.parseLabel(q);
       if (lab) db.lots.filter((l) => l.site === site && l.item === lab.item && l.mfrLot === lab.lot).forEach((l) => res.push({ icon: 'ph-barcode', t: `${l.sys} · ${l.item}`, s: 'Label scan → lot', go: () => A.go('lots', l.sys) }));
-      db.items.filter((i) => [i.id, i.name, i.barcode, i.mpn, ...i.aliases.filter((a) => a.site === site).map((a) => a.part)].join(' ').toLowerCase().includes(qq)).slice(0, 6).forEach((i) => res.push({ icon: 'ph-package', t: `${i.id} · ${i.name}`, s: i.aliases.find((a) => a.site === site && a.part.toLowerCase().includes(qq)) ? 'Customer part ' + i.aliases.find((a) => a.site === site).part : 'Item', go: () => A.go('items', i.id) }));
+      db.items.filter((i) => [i.id, i.name, i.barcode, i.mpn, ...(i.alts || []), ...i.aliases.filter((a) => a.site === site).map((a) => a.part)].join(' ').toLowerCase().includes(qq)).slice(0, 6).forEach((i) => res.push({ icon: 'ph-package', t: `${i.id} · ${i.name}`, s: i.aliases.find((a) => a.site === site && a.part.toLowerCase().includes(qq)) ? 'Customer part ' + i.aliases.find((a) => a.site === site).part : 'Item', go: () => A.go('items', i.id) }));
       db.lots.filter((l) => l.site === site && (l.sys + ' ' + l.mfrLot).toLowerCase().includes(qq)).slice(0, 6).forEach((l) => res.push({ icon: 'ph-stack', t: `${l.sys} · mfr ${l.mfrLot}`, s: `Lot · ${l.item}`, go: () => A.go('lots', l.sys) }));
       Q.bins(site).filter((b) => (b.code + ' ' + b.barcode).toLowerCase().includes(qq)).slice(0, 5).forEach((b) => res.push({ icon: 'ph-archive', t: b.code, s: `Bin · ${b.type}`, go: () => A.go('bins', b.code) }));
       db.orders.filter((o) => o.site === site && o.id.toLowerCase().includes(qq)).slice(0, 4).forEach((o) => res.push({ icon: 'ph-truck', t: o.id, s: `Order · ${o.dept}`, go: () => A.go(CMIS.screenOpen('outbound') ? 'outbound' : 'portal', o.id) }));

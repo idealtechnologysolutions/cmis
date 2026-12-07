@@ -13661,7 +13661,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     ];
 
     /* ── Items (ERP item master + CMIS fields) ────────────────────── */
-    const I = (o) => ({ status: 'Active', lotReq: true, expReq: true, serial: false, kit: false, comps: [], aliases: [], ...o });
+    const I = (o) => { const x = { status: 'Active', lotReq: true, expReq: true, serial: false, kit: false, comps: [], aliases: [], alts: [], notes: [], limits: {}, ownership: 'Stock', ownedBy: '', ...o }; x.trackBy = x.trackBy || (x.serial ? 'Serial' : x.lotReq ? 'Lot & quantity' : 'Quantity only'); if (x.fn && x.fn.pick) x.fn.count = x.fn.pick; return x; };
     const items = [
       I({ id: 'CH-1001', name: 'Two-part epoxy adhesive 50 ml', uom: 'EA', erpSys: 'Sage', erpCode: 'CH1001', mfr: 'Henkel', mpn: 'EA-9394-50', barcode: '0084910001001', container: 'Dual cartridge', size: '50 ml', haz: { cls: 'Irritant', un: '—', signal: 'Warning', sds: 'SDS-1001 rev 4', sdsDate: '2026-02-11' }, shelf: 12, cost: 31.4, price: 38, cat: 'Adhesives', storage: 'Cold storage 2–8 °C', expRule: 'Earlier of the two', vendors: [{ v: 'V-100', primary: true, uom: 'EA' }, { v: 'V-110', primary: false, uom: 'EA' }], uoms: [{ code: 'EA', name: 'Each', conv: 1 }, { code: 'BX10', name: 'Box of 10', conv: 10 }], fn: { pick: 'EA', receive: 'BX10', count: 'EA', issue: 'EA' } }),
       I({ id: 'CH-1002', name: 'Isopropyl alcohol 99% 1 gal', uom: 'GAL', erpSys: 'Sage', erpCode: 'CH1002', mfr: 'Avantor', mpn: 'IPA99-1G', barcode: '0084910001002', container: 'Metal can', size: '1 gal', haz: { cls: 'Flammable · Class 3', un: 'UN1219', signal: 'Danger', sds: 'SDS-1002 rev 7', sdsDate: '2025-11-03' }, shelf: 36, cost: 19.8, price: 24, cat: 'Solvents', storage: 'Flammable cabinet', expRule: 'Manufacturer expiration', vendors: [{ v: 'V-110', primary: true, uom: 'GAL' }], uoms: [{ code: 'GAL', name: 'Gallon', conv: 1 }, { code: 'QT', name: 'Quart', conv: 0.25 }, { code: 'CS4', name: 'Case of 4 gal', conv: 4 }], fn: { pick: 'GAL', receive: 'CS4', count: 'GAL', issue: 'QT' } }),
@@ -13842,7 +13842,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       ['m:config', 'Screens', 'Site configuration'], ['m:tiers', 'Screens', 'Tiered setup'], ['m:users', 'Screens', 'Users & roles'], ['m:partners', 'Screens', 'Customers & vendors'], ['m:imports', 'Screens', 'Import & labels'], ['m:integrations', 'Screens', 'Integrations'], ['m:system', 'Screens', 'System & jobs'], ['m:scanner', 'Screens', 'Scanner'],
       ['itemEdit', 'Items', 'Create and edit items'], ['binEdit', 'Items', 'Create and edit bins'], ['lotEdit', 'Items', 'Edit lot data'], ['mmEdit', 'Items', 'Edit min / max'],
       ['receive', 'Inventory', 'Receive & put away'], ['transfer', 'Inventory', 'Move stock'], ['adjust', 'Inventory', 'Post adjustments'], ['adjustBig', 'Inventory', 'Adjust above the limit'], ['override', 'Inventory', 'Override approved bin'], ['approveVar', 'Inventory', 'Approve count variances'], ['unpost', 'Inventory', 'Request unpost / void'], ['approveUnpost', 'Inventory', 'Approve unpost / void'], ['hold', 'Inventory', 'Place and release holds'], ['kitBuild', 'Inventory', 'Build kits, part out, downpack'], ['discard', 'Inventory', 'Recertify and discard expired'],
-      ['po', 'Orders', 'Create and edit POs'], ['requisition', 'Orders', 'Create requisitions'], ['orderOnBehalf', 'Orders', 'Order on behalf of a customer'], ['t1', 'Orders', 'Approve outbound · Tier 1'], ['t2', 'Orders', 'Approve outbound · Tier 2'], ['ship', 'Orders', 'Pick & ship orders'], ['returns', 'Orders', 'Process returns'],
+      ['po', 'Orders', 'Create and edit POs'], ['approvePO', 'Orders', 'Approve POs above the site limit'], ['requisition', 'Orders', 'Create requisitions'], ['orderOnBehalf', 'Orders', 'Order on behalf of a customer'], ['t1', 'Orders', 'Approve outbound · Tier 1'], ['t2', 'Orders', 'Approve outbound · Tier 2'], ['ship', 'Orders', 'Pick & ship orders'], ['returns', 'Orders', 'Process returns'],
       ['configure', 'Admin', 'Configure site modules'], ['manageUsers', 'Admin', 'Manage all users, sites & roles'], ['manageSiteUsers', 'Admin', 'Manage users at own sites'], ['roleEdit', 'Admin', 'Create and edit roles'], ['import', 'Admin', 'Import data'], ['env', 'Admin', 'Switch environment'],
       ['customReports', 'Reports', 'Build custom reports'], ['schedule', 'Reports', 'Schedule reports & alerts'], ['exportAudit', 'Reports', 'Export audit log'],
     ].map(([k, area, name]) => ({ k, area, name }));
@@ -13850,7 +13850,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const allKeys = permList.map((p) => p.k);
     const roles = [
       { name: 'Chemico Admin', desc: 'Everything, every site', base: true, perms: allKeys },
-      { name: 'Site Supervisor', desc: 'Runs a site: stock, counts, orders, approvals, site users', base: true, perms: [...M('dashboard inbox approvals items kits bins lots inventory pit quick transactions transfers counts expired reorder purchasing receiving outbound returns status review reports analytics coolant audit tiers users partners imports scanner'), 'itemEdit', 'binEdit', 'lotEdit', 'mmEdit', 'receive', 'transfer', 'adjust', 'adjustBig', 'override', 'approveVar', 'unpost', 'approveUnpost', 'hold', 'kitBuild', 'discard', 'po', 'requisition', 'orderOnBehalf', 'ship', 'returns', 'manageSiteUsers', 'import', 'customReports', 'schedule', 'exportAudit'] },
+      { name: 'Site Supervisor', desc: 'Runs a site: stock, counts, orders, approvals, site users', base: true, perms: [...M('dashboard inbox approvals items kits bins lots inventory pit quick transactions transfers counts expired reorder purchasing receiving outbound returns status review reports analytics coolant audit tiers users partners imports scanner'), 'itemEdit', 'binEdit', 'lotEdit', 'mmEdit', 'receive', 'transfer', 'adjust', 'adjustBig', 'override', 'approveVar', 'unpost', 'approveUnpost', 'hold', 'kitBuild', 'discard', 'po', 'approvePO', 'requisition', 'orderOnBehalf', 'ship', 'returns', 'manageSiteUsers', 'import', 'customReports', 'schedule', 'exportAudit'] },
       { name: 'Site Technician', desc: 'Receives, moves, counts and ships', base: true, perms: [...M('dashboard inbox items kits bins lots inventory quick transactions transfers counts expired receiving outbound returns status review reports scanner'), 'receive', 'transfer', 'adjust', 'unpost', 'kitBuild', 'ship', 'returns'] },
       { name: 'Site Buyer', desc: 'Reorders and purchases — cannot adjust stock (ULA)', base: true, perms: [...M('dashboard inbox items lots inventory pit reorder purchasing receiving status reports analytics partners'), 'po', 'mmEdit'] },
       { name: 'Supervisor · Tier 1', desc: 'Customer approver, first step', base: true, perms: [...M('dashboard inbox approvals inventory lots status outbound portal reports audit'), 'requisition', 't1'] },
@@ -13860,6 +13860,40 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       { name: 'Report Viewer', desc: 'Customer user who only reads reports', base: true, perms: [...M('dashboard reports analytics status')] },
       { name: 'Auditor', desc: 'Read-only, with audit export', base: true, perms: [...M('dashboard inventory pit lots transactions status reports analytics audit'), 'exportAudit'] },
     ];
+
+    /* ── FlowTrac manual additions (7 Dec): notes, alternate part numbers, ownership, order limits ── */
+    (() => {
+      const it = (id) => items.find((x) => x.id === id);
+      it('CH-1002').notes = [{ text: 'Flammable: keep away from heat and sparks. Ground and bond the drum before dispensing.', popup: true, file: 'SDS-1002 rev 7.pdf', by: 'Nick Lewis', at: '2026-09-12 10:05' }];
+      it('CH-1002').limits = { chi: { perOrder: 10, perPeriod: 30, days: 30 }, mxl: { perOrder: 10, perPeriod: 30, days: 30 } };
+      it('CH-1003').alts = ['PR1776B2-6OZ', 'PPG-PR1776-6'];
+      it('CH-1003').notes = [{ text: 'Store at 2–8 °C. Thaw 30 minutes before use; do not refreeze.', popup: true, file: '', by: 'Karen Holt', at: '2026-08-30 14:20' }];
+      it('CH-1011').ownership = 'Account owned'; it('CH-1011').ownedBy = 'C-BOE';
+    })();
+    /* Sprint 1: programs, the ERP item master and the Sage → P21 cutover map */
+    const programs = [
+      { id: 'aero', name: 'ULA · Aero', sites: ['ula'] },
+      { id: 'mex', name: 'Mexico', sites: ['chi', 'mxl', 'slp'] },
+      { id: 'boe', name: 'Boeing', sites: ['boe'] },
+      { id: 'auto', name: 'Wentzville · Auto', sites: ['gm'] },
+      { id: 'std', name: 'Standard (demo)', sites: ['std'] },
+    ];
+    // ERP item master housed in CMIS: every linked item, plus ERP items not yet linked to a CMIS item
+    const erpItems = items.map((i) => ({ sys: i.erpSys, code: i.erpCode, desc: i.name, uom: i.uom, container: i.container, size: i.size, cost: i.cost }));
+    [['Sage', 'CH2001', 'Aqueous parts cleaner 1 L', 'EA', 'Bottle', '1 L', 12.5], ['Sage', 'CH2002', 'Epoxy primer, customer-owned 1 qt', 'QT', 'Metal can', '1 qt', 9], ['Sage', 'CH2003', 'Masking tape 2 in', 'RL', 'Roll', '60 yd', 6.4],
+     ['P21', 'CH-2101', 'Coolant concentrate, synthetic', 'GAL', 'Jug', '1 gal', 28], ['P21', 'CH-2102', 'Tapping fluid 16 oz', 'EA', 'Bottle', '16 oz', 11.2]]
+      .forEach(([sys, code, desc, uom, container, size, cost]) => erpItems.push({ sys, code, desc, uom, container, size, cost }));
+    // Proposed P21 item for each Sage item (P21 uses the customer code). Editable on the cutover screen.
+    const cutMap = {};
+    items.filter((i) => i.erpSys === 'Sage').forEach((i) => (cutMap[i.id] = i.id));
+    [['P21', 'CH-1001', 'Two-part epoxy adhesive 50 ml', 'EA'], ['P21', 'CH-1002', 'Isopropyl alcohol 99% 1 gal', 'GAL'], ['P21', 'CH-1003', 'Polysulfide sealant 6 oz cartridge', 'EA'], ['P21', 'CH-1004', 'Primer, epoxy, 1 qt', 'QT'], ['P21', 'CH-1005', 'Solvent wipes, 100 ct', 'PK'], ['P21', 'CH-1006', 'Threadlocker, medium strength 50 ml', 'EA'], ['P21', 'CH-1007', 'Corrosion inhibitor aerosol 12 oz', 'CN'], ['P21', 'CH-1009', 'Sealant kit · 4 cartridges + 4 nozzles', 'KT'], ['P21', 'CH-1010', 'Static mixing nozzle', 'EA'], ['P21', 'CH-1011', 'Frozen sealant syringe 3 cc', 'EA'], ['P21', 'CH-1012', 'Isopropyl alcohol 99% 1 qt', 'QT']]
+      .forEach(([sys, code, desc, uom]) => { if (!erpItems.some((e) => e.sys === sys && e.code === code)) erpItems.push({ sys, code, desc, uom, container: '', size: '', cost: 0 }); });
+
+    /* Bin types: what stock in each type counts as (FlowTrac's four flags) */
+    const binTypes = {};
+    ['Flammable cabinet', 'Shelf', 'Aerosol cage', 'Cold storage', 'Freezer', 'Floor', 'Receiving staging'].forEach((t) => (binTypes[t] = { onHand: true, avail: true, transfer: true, receive: true }));
+    binTypes['Quarantine / inspection'] = { onHand: true, avail: false, transfer: true, receive: true };
+    binTypes['Expired / waste staging'] = { onHand: true, avail: false, transfer: true, receive: false };
 
     /* ── Modules and site settings ─────────────────────────────────── */
     const mods = [
@@ -13893,8 +13927,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       boe: { ...base, scanning: 1, rfid: 1, sphera: 1, binTags: 1, portal: 0 },
       gm: { ...base, outbound: 0, countUsage: 1, orderStatus: 1, coolant: 1 },
     };
-    const sb = { binEnforce: 'Warn', variance: 5, tier2: 500, t1: 's1', t2: 's2', notify: 'Email + in-app', lang: 'en', refData: 'Every 4 h', receiveTo: 'Final bin', adjustLimit: 50, unpostApproval: true, lotLevel: 'Item', staleDays: 30, expiryWarn: 30, fefo: true, zeroCost: 'Block' };
-    const settings = { ula: { ...sb, binEnforce: 'Block' }, chi: { ...sb, lang: 'es' }, mxl: { ...sb, lang: 'es' }, slp: { ...sb, lang: 'es' }, std: { ...sb }, boe: { ...sb, lotLevel: 'Customer + warehouse' }, gm: { ...sb, receiveTo: 'Staging, then put away' } };
+    const sb = { poApproval: 0, binEnforce: 'Warn', variance: 5, tier2: 500, t1: 's1', t2: 's2', notify: 'Email + in-app', lang: 'en', refData: 'Every 4 h', receiveTo: 'Final bin', adjustLimit: 50, unpostApproval: true, lotLevel: 'Item', staleDays: 30, expiryWarn: 30, fefo: true, zeroCost: 'Block' };
+    const settings = { ula: { ...sb, binEnforce: 'Block', poApproval: 2500 }, chi: { ...sb, lang: 'es' }, mxl: { ...sb, lang: 'es' }, slp: { ...sb, lang: 'es' }, std: { ...sb }, boe: { ...sb, lotLevel: 'Customer + warehouse' }, gm: { ...sb, receiveTo: 'Staging, then put away' } };
 
     /* ── Outbound orders ───────────────────────────────────────────── */
     const L = (item, qty) => ({ item, qty, picked: 0 });
@@ -14087,7 +14121,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const usageF = { ula: 1, chi: 0.8, mxl: 0.6, slp: 1.5, std: 0.5, boe: 0.4, gm: 1.2 };
 
     return {
-      v: 3, sites, warehouses, costCenters, vendors, customers, items, bins, lots, inv, binMM, whMM, approved, users, groups, roles, permList, mods, modules, settings,
+      v: 5, binTypes, programs, erpItems, erpHolds: [], cutover: { map: cutMap, done: '' }, sites, warehouses, costCenters, vendors, customers, items, bins, lots, inv, binMM, whMM, approved, users, groups, roles, permList, mods, modules, settings,
       orders, pos, transfers, counts, countLines, lastCount, reviews, txns, audit, savedReports, schedules, alerts, inbox, jobs, erpQueue, tiers, lotFields, usage30, usageF,
       returns: [], unpostReqs: [{ id: 'UP-01', site: 'ula', txn: 'T1004', reason: 'Wrong can recorded — the leaking can was from A-02-05', by: 'Marcus Reed', when: '2026-10-05 07:30', status: 'Pending' }],
       seq: { po: 77900, so: 24600, to: 1030, cc: 520, adj: 50, rt: 10, kit: 10, txn: 2000, rq: 7720 },
@@ -14127,7 +14161,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       const raw = localStorage.getItem(KEY(env));
       if (raw) {
         const d = JSON.parse(raw);
-        if (d && d.v === 3) return d;
+        if (d && d.v === 5) return d;
       }
     } catch (e) {}
     return CMIS.seed();
@@ -14187,11 +14221,15 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     return v ? v.v : null;
   };
 
-  const HOLD_TYPES = ['Quarantine / inspection', 'Expired / waste staging'];
+  const FLAG_DEFAULT = { onHand: true, avail: true, transfer: true, receive: true };
+  // FlowTrac-style bin types: each type says whether its stock counts as on hand, available, transferable and receivable.
+  Q.binFlags = (type) => ({ ...FLAG_DEFAULT, ...((db().binTypes || {})[type] || {}) });
+  Q.binTypeNames = () => Object.keys(db().binTypes || {});
   Q.binHeld = (site, code) => {
     const b = Q.bin(site, code);
-    return !!b && HOLD_TYPES.includes(b.type);
+    return !!b && !Q.binFlags(b.type).avail;
   };
+  Q.binCan = (site, code, flag) => { const b = Q.bin(site, code); return !b || Q.binFlags(b.type)[flag] !== false; };
   // Effective expiry follows the item's rule (client: "three dates")
   Q.expOf = (lot) => {
     if (!lot) return '';
@@ -14200,6 +14238,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     switch (it.expRule) {
       case 'Customer expiration': return c || m;
       case 'Manufacturer expiration': return m || c;
+      case 'Receipt date + N days': return lot.recv ? U.addDays(lot.recv, +it.expDays || 0) : '';
+      case 'Entered at receipt': return c || m;
       case 'None': return '';
       default: return [m, c].filter(Boolean).sort()[0] || '';
     }
@@ -14221,7 +14261,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   };
   Q.invAt = (site) => db().inv.filter((r) => r.site === (site || S.nav.siteId) && r.qty > 0.00001);
   Q.rowAvail = (r) => !Q.binHeld(r.site, r.bin) && Q.lotUsable(Q.lot(r.lot));
-  Q.onHand = (site, item, wh) => U.r4(U.sum(Q.invAt(site).filter((r) => r.item === item && (!wh || (Q.bin(site, r.bin) || {}).wh === wh)), (r) => r.qty));
+  Q.onHand = (site, item, wh) => U.r4(U.sum(Q.invAt(site).filter((r) => r.item === item && Q.binCan(r.site, r.bin, 'onHand') && (!wh || (Q.bin(site, r.bin) || {}).wh === wh)), (r) => r.qty));
   Q.available = (site, item, wh) => U.r4(U.sum(Q.invAt(site).filter((r) => r.item === item && Q.rowAvail(r) && (!wh || (Q.bin(site, r.bin) || {}).wh === wh)), (r) => r.qty));
   Q.onPO = (site, item) => U.r4(U.sum(db().pos.filter((p) => p.site === site && ['Open', 'Partial'].includes(p.status)).flatMap((p) => p.lines).filter((l) => l.item === item), (l) => l.ord - l.rec));
   Q.onPick = (site, item) => U.r4(U.sum(db().orders.filter((o) => o.site === site && ['released', 'picking'].includes(o.status)).flatMap((o) => o.lines).filter((l) => l.item === item), (l) => l.qty - (l.picked || 0)));
@@ -14318,7 +14358,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const existing = db().lots.filter((l) => l.sys.startsWith(s.prefix + '-')).map((l) => +l.sys.split('-')[1] || 0);
     const n = Math.max(100, ...existing) + 1;
     const it = Q.item(item);
-    const lot = { sys: `${s.prefix}-${U.pad(n, 6)}`, site, item, mfrLot: f.mfrLot || '—', mfg: f.mfg || '', mfrExp: f.mfrExp || '', custExp: f.custExp || '', recv: f.recv || CMIS.TODAY, test: f.test || '', result: f.result || 'N/A', cost: f.cost != null ? +f.cost : it.cost, owner: f.owner || (site === 'slp' ? 'Chemico' : 'Chemico (consigned)'), hold: '', serials: f.serials || [], extra: {}, ref: f.ref || '', parent: f.parent || '' };
+    const lot = { sys: `${s.prefix}-${U.pad(n, 6)}`, site, item, mfrLot: f.mfrLot || '—', mfg: f.mfg || '', mfrExp: f.mfrExp || '', custExp: f.custExp || '', recv: f.recv || CMIS.TODAY, test: f.test || '', result: f.result || 'N/A', cost: f.cost != null ? +f.cost : it.cost, owner: f.owner || (it.ownership === 'Account owned' && it.ownedBy ? (db().customers.find((c) => c.id === it.ownedBy) || { name: it.ownedBy }).name : site === 'slp' ? 'Chemico' : 'Chemico (consigned)'), hold: '', serials: f.serials || [], extra: {}, ref: f.ref || '', parent: f.parent || '' };
     db().lots.push(lot);
     return lot;
   }
@@ -14352,8 +14392,19 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   A.scr = (key, patch) => { S.nav.scr[key] = { ...(S.nav.scr[key] || {}), ...patch }; commit(); };
 
   /* ── items, aliases, bins, min/max ───────────────────────────────── */
+  Q.program = (id) => (db().programs || []).find((p) => p.id === id);
+  Q.programOf = (site) => (db().programs || []).find((p) => p.sites.includes(site || S.nav.siteId)) || { id: site, name: (Q.site(site) || {}).short, sites: [site] };
+  Q.erpItems = (sys) => (db().erpItems || []).filter((e) => !sys || e.sys === sys);
+  Q.erpItem = (sys, code) => (db().erpItems || []).find((e) => e.sys === sys && e.code === code);
+  Q.erpUnlinked = (sys) => Q.erpItems(sys).filter((e) => !db().items.some((i) => i.erpSys === e.sys && i.erpCode === e.code));
   A.saveItem = (it, isNew) => {
     const list = db().items;
+    const prev = isNew ? null : list.find((x) => x.id === it.id);
+    if ((db().erpItems || []).length && (isNew || (prev && (prev.erpCode !== it.erpCode || prev.erpSys !== it.erpSys)))) {
+      if (!Q.erpItem(it.erpSys, it.erpCode)) return { ok: false, msg: `ERP item ${it.erpCode || '(blank)'} not found in ${it.erpSys}. Try ${Q.erpUnlinked(it.erpSys).slice(0, 3).map((e) => e.code).join(', ') || 'another code'}.` };
+      if (prev && db().txns.some((t) => t.item === it.id)) return { ok: false, msg: 'This item has transactions — only the Sage → P21 cutover can change its ERP link' };
+    }
+    if (it.fn && it.fn.pick) it.fn.count = it.fn.pick; // Chemico: Count and Pick share one UOM
     if (isNew) {
       if (list.find((x) => x.id === it.id)) return { ok: false, msg: 'Item code already exists' };
       list.push(it);
@@ -14379,6 +14430,120 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     }
     commit();
     return { ok: true };
+  };
+  const isAdmin = () => Q.roleAt() === 'Chemico Admin';
+  // Upload UOMs: Admins only (Chemico Sprint 1). Rows: code, name, conversion to the standard UOM (4 decimals).
+  A.uploadUoms = (itemId, text) => {
+    if (!isAdmin()) return { ok: false, msg: 'Uploading UOMs is for Chemico Admins only' };
+    const it = Q.item(itemId);
+    const rows = (text || '').split(/\n/).map((l) => l.split(/[,;\t]/).map((x) => x.trim())).filter((r) => r[0]);
+    if (!rows.length) return { ok: false, msg: 'Paste at least one row: code, name, conversion' };
+    const bad = rows.find((r) => !(+r[2] > 0));
+    if (bad) return { ok: false, msg: `Row ${bad[0]}: conversion must be above 0` };
+    const uoms = [...it.uoms];
+    rows.forEach(([code, name, conv]) => { code = code.toUpperCase(); if (code === it.uom) return; const i = uoms.findIndex((u) => u.code === code); const u = { code, name: name || code, conv: U.r4(conv) }; if (i >= 0) uoms[i] = u; else uoms.push(u); });
+    it.uoms = uoms;
+    audit('Item', itemId, `UOMs uploaded · ${rows.length} row(s)`);
+    commit();
+    return { ok: true, n: rows.length };
+  };
+  // ERP item sync. Sage: Excel upload twice a month. P21: pushed on every change.
+  // A Standard UOM change from the ERP is never applied: it is held and the Admins are alerted.
+  A.erpSync = (sys) => {
+    const changes = sys === 'Sage'
+      ? [{ code: 'CH1004', field: 'desc', to: 'Primer, epoxy, gray, 1 qt' }, { code: 'CH1007', field: 'uom', to: 'CS' }]
+      : [{ code: 'CH-1008', field: 'desc', to: 'Coolant concentrate, semi-synthetic, 5 gal' }, { code: 'CH-1008', field: 'uom', to: 'PL' }];
+    let applied = 0, held = 0;
+    changes.forEach((c) => {
+      const e = Q.erpItem(sys, c.code);
+      if (!e) return;
+      const it = db().items.find((i) => i.erpSys === sys && i.erpCode === c.code);
+      if (c.field === 'uom') {
+        if (e.uom === c.to || (db().erpHolds || []).some((h) => h.code === c.code && h.to === c.to && h.status === 'Held')) return;
+        db().erpHolds = db().erpHolds || [];
+        db().erpHolds.unshift({ id: U.uid('H-'), sys, code: c.code, item: it ? it.id : '', field: 'Standard UOM', from: e.uom, to: c.to, at: U.now(), status: 'Held' });
+        notify(S.nav.siteId, `ERP changed the Standard UOM of ${it ? it.id : c.code}`, `${sys} says ${e.uom} → ${c.to}. Not applied — stored quantities stay in ${e.uom}. Review with the ERP team.`, 'Chemico Admin', 'integrations', 'alert');
+        audit('ERP sync', it ? it.id : c.code, `Standard UOM change ${e.uom} → ${c.to} from ${sys} held, not applied`);
+        held++;
+      } else {
+        if (e.desc === c.to) return;
+        e.desc = c.to;
+        audit('ERP sync', it ? it.id : c.code, `ERP description updated from ${sys}: ${c.to}`);
+        applied++;
+      }
+    });
+    commit();
+    return { ok: true, applied, held, msg: `${sys} sync · ${applied} change(s) applied · ${held} Standard UOM change(s) held for review` };
+  };
+  A.ackErpHold = (id) => { const h = (db().erpHolds || []).find((x) => x.id === id); if (!h) return { ok: false, msg: 'Not found' }; h.status = 'Acknowledged · not applied'; h.by = me(); audit('ERP sync', h.item || h.code, `Held Standard UOM change acknowledged (${h.from} → ${h.to}) — CMIS keeps ${h.from}`); commit(); return { ok: true }; };
+  // Sage → P21 cutover: the only way an item with transactions can change its ERP link. Stored quantities never change.
+  Q.cutoverRows = () => db().items.filter((i) => i.erpSys === 'Sage' || i.prevErp).map((i) => {
+    const target = i.prevErp ? i.erpCode : (db().cutover.map[i.id] || '');
+    const p = Q.erpItem('P21', target);
+    const shared = db().items.filter((x) => x.id !== i.id && (x.prevErp ? x.erpCode : db().cutover.map[x.id]) === target && target);
+    return { id: i.id, sage: i.prevErp ? i.prevErp.code : i.erpCode, p21: target, p21Desc: p ? p.desc : '', found: !!p, uomOk: !p || p.uom === i.uom, p21Uom: p ? p.uom : '', consolidated: shared.map((x) => x.id), done: !!i.prevErp, oh: U.sum(db().inv.filter((r) => r.item === i.id), (r) => r.qty), uom: i.uom };
+  });
+  A.setCutoverTarget = (itemId, code) => { db().cutover.map[itemId] = (code || '').trim(); commit(); return { ok: true }; };
+  A.runCutover = () => {
+    if (!isAdmin()) return { ok: false, msg: 'Only a Chemico Admin can run the cutover' };
+    const rows = Q.cutoverRows().filter((r) => !r.done);
+    if (!rows.length) return { ok: false, msg: 'Nothing left on Sage' };
+    const bad = rows.find((r) => !r.found || !r.uomOk);
+    if (bad) return { ok: false, msg: !bad.found ? `${bad.id}: P21 item ${bad.p21 || '(blank)'} not found` : `${bad.id}: P21 standard UOM ${bad.p21Uom} differs from ${bad.uom} — stored quantities would change. Fix in P21 first.` };
+    rows.forEach((r) => { const it = Q.item(r.id); it.prevErp = { sys: 'Sage', code: it.erpCode }; it.erpSys = 'P21'; it.erpCode = r.p21; audit('Cutover', it.id, `ERP link Sage ${r.sage} → P21 ${r.p21}${r.consolidated.length ? ' (consolidated with ' + r.consolidated.join(', ') + ')' : ''} · stored quantity unchanged`); });
+    db().cutover.done = U.now();
+    commit();
+    return { ok: true, n: rows.length };
+  };
+  A.undoCutover = () => { db().items.filter((i) => i.prevErp).forEach((i) => { i.erpSys = i.prevErp.sys; i.erpCode = i.prevErp.code; delete i.prevErp; }); db().cutover.done = ''; audit('Cutover', 'All items', 'Cutover undone (demo reset)'); commit(); return { ok: true }; };
+  A.addItemNote = (itemId, { text, popup, file }) => {
+    if (!text || !text.trim()) return { ok: false, msg: 'Write the note first' };
+    const it = Q.item(itemId);
+    it.notes = [...(it.notes || []), { text: text.trim(), popup: !!popup, file: file || '', by: me(), at: U.now() }];
+    audit('Item', itemId, `Note added${popup ? ' (pop-up)' : ''}${file ? ' · ' + file : ''}`);
+    commit();
+    return { ok: true };
+  };
+  A.removeItemNote = (itemId, idx) => { const it = Q.item(itemId); const n = it.notes[idx]; it.notes = it.notes.filter((_, i) => i !== idx); audit('Item', itemId, 'Note removed · ' + (n ? n.text.slice(0, 40) : '')); commit(); return { ok: true }; };
+  A.setBinFlag = (type, flag, val) => {
+    if (!Q.can('binEdit')) return { ok: false, msg: 'Your role cannot change bin types' };
+    const t = (db().binTypes[type] = { ...Q.binFlags(type) });
+    t[flag] = !!val;
+    audit('Config change', type, `Bin type rule: ${flag} → ${val ? 'Yes' : 'No'} (on-hand and available totals recalculated)`);
+    commit();
+    return { ok: true };
+  };
+  A.setOrderLimit = (itemId, site, lim) => {
+    const it = Q.item(itemId);
+    it.limits = { ...(it.limits || {}) };
+    if (!lim || (!+lim.perOrder && !+lim.perPeriod)) delete it.limits[site];
+    else it.limits[site] = { perOrder: +lim.perOrder || 0, perPeriod: +lim.perPeriod || 0, days: +lim.days || 30 };
+    audit('Item', itemId, `Order limit at ${Q.site(site).short}: ${it.limits[site] ? `${it.limits[site].perOrder || '—'} per order · ${it.limits[site].perPeriod || '—'} per ${it.limits[site].days} days` : 'removed'}`);
+    commit();
+    return { ok: true };
+  };
+  // FlowTrac "Warehouse Transfer Needs": a warehouse below its minimum while another holds stock above its maximum.
+  Q.transferNeeds = (site) => {
+    const out = [];
+    const whs = db().warehouses;
+    db().items.filter((i) => !i.kit).forEach((it) => {
+      whs.forEach((to) => {
+        const [mn, mx] = Q.whMM(to.id, it.id);
+        if (!(mn > 0)) return;
+        const have = Q.available(to.site, it.id, to.id);
+        if (have >= mn) return;
+        const need = U.r4((mx || mn) - have);
+        whs.filter((w) => w.id !== to.id).forEach((from) => {
+          const [, fmx] = Q.whMM(from.id, it.id);
+          const fav = Q.available(from.site, it.id, from.id);
+          const surplus = U.r4(fav - (fmx || 0));
+          // consigned stock never moves between different customers: only within a site, or out of Chemico's own hub stock
+          const allowed = from.site === to.site || from.site === 'slp' || (Q.site(from.site) || {}).hub;
+          if (allowed && fmx > 0 && surplus > 0 && (from.site === site || to.site === site)) out.push({ item: it.id, fromSite: from.site, fromWh: from.id, toSite: to.site, toWh: to.id, have, min: mn, max: mx, surplus, qty: U.r4(Math.min(surplus, need)) });
+        });
+      });
+    });
+    return out;
   };
   A.setApproved = (item, bins) => { db().approved[item] = bins; audit('Config change', item, 'Approved bins: ' + bins.join(', ')); commit(); };
   A.setWhMM = (wh, item, mn, mx) => {
@@ -14430,6 +14595,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     if (!Q.bin(site, to)) return { ok: false, msg: 'Unknown bin ' + to };
     const have = stockIn(site, item, from, lot);
     if (have < qty) return { ok: false, msg: `Only ${U.qty(have)} in ${from}` };
+    if (!Q.binCan(site, from, 'transfer')) return { ok: false, msg: `Stock in ${from} (${Q.bin(site, from).type}) cannot be moved — bin type rule` };
+    if (!Q.binCan(site, to, 'receive') && !Q.binHeld(site, to)) return { ok: false, msg: `${to} (${Q.bin(site, to).type}) does not accept stock — bin type rule` };
     const l = Q.lot(lot);
     if (l && l.hold && !Q.binHeld(site, to)) return { ok: false, msg: 'Lot is on hold — it can only move into a quarantine bin' };
     if (!Q.isApproved(site, item, to)) {
@@ -14497,16 +14664,26 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   A.savePO = (po, isNew) => {
     po.lines = po.lines.filter((l) => l.item && +l.ord > 0).map((l) => ({ rec: 0, ...l, ord: U.r4(l.ord), cost: +l.cost || 0 }));
     if (!po.lines.length) return { ok: false, msg: 'Add at least one line' };
+    // One vendor per PO, each item once per PO — so the ERP import never fails
+    const dup = po.lines.find((l, i) => po.lines.findIndex((x) => x.item === l.item) !== i);
+    if (dup) return { ok: false, msg: `${dup.item} is on this PO twice. Each item goes on a PO once — combine the quantities.` };
     const zero = po.lines.find((l) => !(l.cost > 0));
     if (zero && Q.settings(po.site).zeroCost === 'Block') return { ok: false, msg: `Line ${zero.item} has $0 cost. Enter the cost before saving.` };
     if (isNew) {
       po.id = nextId('po', 'PO-');
-      po.status = 'Open';
       po.source = po.source || 'Manual';
-      po.erp = Q.modOn('poToPo', po.site) || Q.modOn('poToSo', po.site) ? 'Queued for ' + Q.site(po.site).erp : '—';
       db().pos.unshift(po);
-      if (Q.modOn('poToPo', po.site) || Q.modOn('poToSo', po.site)) queue(po.site, Q.modOn('poToSo', po.site) ? 'poToSo' : 'poToPo', po.id, Q.modOn('poToSo', po.site) ? 'Sales order' : 'Purchase order', U.sum(po.lines, (l) => l.ord * l.cost));
-      audit('Purchase order', po.id, `PO created · ${Q.vendor(po.vendor).name} · ${po.lines.length} lines`, '', po.site);
+      const val = U.sum(po.lines, (l) => l.ord * l.cost), lim = +(Q.settings(po.site).poApproval || 0);
+      if (lim > 0 && val > lim) {
+        po.status = 'Awaiting approval';
+        po.erp = '— (sent after approval)';
+        notify(po.site, `${po.id} needs approval`, `${Q.vendor(po.vendor).name} · ${U.money0(val)} (limit ${U.money0(lim)})`, 'Site Supervisor', 'approvals', 'approval');
+        audit('Purchase order', po.id, `PO created · ${Q.vendor(po.vendor).name} · ${po.lines.length} lines · ${U.money0(val)} is over the ${U.money0(lim)} limit — waiting for approval`, '', po.site);
+      } else {
+        po.status = 'Open';
+        sendPO(po);
+        audit('Purchase order', po.id, `PO created · ${Q.vendor(po.vendor).name} · ${po.lines.length} lines`, '', po.site);
+      }
     } else {
       const i = db().pos.findIndex((x) => x.id === po.id);
       db().pos[i] = po;
@@ -14514,6 +14691,23 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     }
     commit();
     return { ok: true, po };
+  };
+  function sendPO(po) {
+    po.erp = Q.modOn('poToPo', po.site) || Q.modOn('poToSo', po.site) ? 'Queued for ' + Q.site(po.site).erp : '—';
+    if (Q.modOn('poToPo', po.site) || Q.modOn('poToSo', po.site)) queue(po.site, Q.modOn('poToSo', po.site) ? 'poToSo' : 'poToPo', po.id, Q.modOn('poToSo', po.site) ? 'Sales order' : 'Purchase order', U.sum(po.lines, (l) => l.ord * l.cost));
+  }
+  // FlowTrac "Order Authorization": POs above the site limit wait for a supervisor before they reach the ERP.
+  A.decidePO = (id, approve, comment = '') => {
+    const po = db().pos.find((p) => p.id === id);
+    if (!po || po.status !== 'Awaiting approval') return { ok: false, msg: 'This PO is not waiting for approval' };
+    if (!Q.can('approvePO', po.site)) return { ok: false, msg: 'Your role cannot approve purchase orders' };
+    if (!approve && !comment) return { ok: false, msg: 'A comment is required to reject' };
+    po.approvedBy = me(); po.approvedAt = U.now();
+    if (approve) { po.status = 'Open'; sendPO(po); }
+    else { po.status = 'Void'; po.notes = 'Rejected: ' + comment; po.erp = '—'; }
+    audit('Approval', id, approve ? 'PO approved · sent to ' + Q.site(po.site).erp : 'PO rejected', comment, po.site);
+    commit();
+    return { ok: true };
   };
   A.setPOStatus = (id, status, reason) => {
     const po = db().pos.find((p) => p.id === id);
@@ -14532,30 +14726,45 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const po = poId ? db().pos.find((p) => p.id === poId) : null;
     const out = [];
     for (const ln of lines) {
-      if (!(+ln.qty > 0)) continue;
+      const good = +ln.qty > 0 ? +ln.qty : 0, dmg = +ln.dmg > 0 ? +ln.dmg : 0;
+      if (!good && !dmg) continue;
+      if (dmg && !ln.dmgReason) return { ok: false, msg: `${ln.item}: choose a reason for the damaged quantity` };
       const it = Q.item(ln.item);
       if (!it) return { ok: false, msg: 'Unknown item ' + ln.item };
       if (it.lotReq && !ln.mfrLot) return { ok: false, msg: `${it.id}: manufacturer lot is required` };
       if (it.expReq && !ln.mfrExp && !ln.custExp) return { ok: false, msg: `${it.id}: an expiration date is required` };
-      if (it.serial && (ln.serials || []).length !== Math.round(+ln.qty)) return { ok: false, msg: `${it.id}: scan one serial number per unit (${Math.round(+ln.qty)} needed)` };
+      if (it.serial && (ln.serials || []).length !== Math.round(good)) return { ok: false, msg: `${it.id}: scan one serial number per unit (${Math.round(good)} needed)` };
       const cost = ln.cost != null && ln.cost !== '' ? +ln.cost : po ? (po.lines[ln.idx] || {}).cost : it.cost;
       if (!(cost > 0) && set.zeroCost === 'Block') return { ok: false, msg: `${it.id}: unit cost is $0. Fix the PO cost before receiving.` };
       let bin = ln.bin;
       if (set.receiveTo !== 'Final bin') bin = Q.bins(site).find((b) => b.type === 'Receiving staging' && (!ln.wh || b.wh === ln.wh))?.code || bin;
       if (!Q.bin(site, bin)) return { ok: false, msg: 'Choose a bin for ' + it.id };
+      if (!Q.binCan(site, bin, 'receive')) return { ok: false, msg: `${bin} (${Q.bin(site, bin).type}) cannot receive stock — bin type rule` };
       if (!Q.isApproved(site, it.id, bin)) {
         if (set.binEnforce === 'Block') return { ok: false, msg: `${bin} is not approved for ${it.id}. Site rule blocks it.` };
         if (!ln.override) return { ok: false, msg: `${bin} is not approved for ${it.id}. Give an override reason.` };
         audit('Override', bin, `Receipt of ${it.id} into non-approved bin ${bin}`, ln.override, site);
       }
       const conv = (it.uoms.find((u) => u.code === ln.uom) || { conv: 1 }).conv;
-      const stdQty = U.r4(+ln.qty * conv);
+      const stdQty = U.r4(good * conv), dmgQty = U.r4(dmg * conv);
       const lot = newLot(site, it.id, { mfrLot: ln.mfrLot || '—', mfg: ln.mfg, mfrExp: ln.mfrExp, custExp: ln.custExp, cost, ref: poId || packingSlip || 'No PO', serials: (ln.serials || []).map((sn) => ({ sn, bin, status: 'In stock' })) });
-      addStock(site, it.id, bin, lot.sys, stdQty);
-      const t = txn({ site, type: 'Receipt', item: it.id, lot: lot.sys, from: poId || 'No PO · ' + (packingSlip || '—'), to: bin, qty: stdQty, ref: poId || packingSlip || '', src, reason: ln.uom && ln.uom !== it.uom ? `${ln.qty} ${ln.uom} × ${conv}` : '' });
-      out.push({ lot, txn: t });
-      if (po) po.lines[ln.idx].rec = U.r4((po.lines[ln.idx].rec || 0) + stdQty);
-      if (Q.modOn('r2r', site)) queue(site, 'r2r', poId || t.id, 'Receipt', stdQty * cost);
+      let t = null;
+      if (stdQty > 0) {
+        addStock(site, it.id, bin, lot.sys, stdQty);
+        t = txn({ site, type: 'Receipt', item: it.id, lot: lot.sys, from: poId || 'No PO · ' + (packingSlip || '—'), to: bin, qty: stdQty, ref: poId || packingSlip || '', src, reason: ln.uom && ln.uom !== it.uom ? `${good} ${ln.uom} × ${conv}` : '' });
+      }
+      if (dmgQty > 0) {
+        // FlowTrac puts damaged goods in a Damaged bin; here they go to the warehouse's quarantine bin (not available) with the reason.
+        const wh = (Q.bin(site, bin) || {}).wh;
+        const qb = Q.bins(site, wh).find((b) => b.type === 'Quarantine / inspection') || Q.bins(site).find((b) => b.type === 'Quarantine / inspection');
+        addStock(site, it.id, qb.code, lot.sys, dmgQty);
+        const td = txn({ site, type: 'Receipt · damaged', item: it.id, lot: lot.sys, from: poId || 'No PO · ' + (packingSlip || '—'), to: qb.code, qty: dmgQty, ref: poId || packingSlip || '', src, reason: ln.dmgReason });
+        t = t || td;
+        audit('Receipt', poId || 'No PO', `${U.qty(dmgQty)} ${it.uom} of ${it.id} received damaged into ${qb.code}`, ln.dmgReason, site);
+      }
+      out.push({ lot, txn: t, damaged: dmgQty });
+      if (po) { const pl = po.lines[ln.idx]; const before = pl.rec || 0; pl.rec = U.r4(before + stdQty + dmgQty); if (dmgQty) pl.dmg = U.r4((pl.dmg || 0) + dmgQty); if (pl.rec > pl.ord) { audit('Over-receipt', poId, `${it.id}: received ${U.qty(pl.rec)} against ${U.qty(pl.ord)} ordered (+${U.qty(U.r4(pl.rec - Math.max(before, pl.ord)))})`, packingSlip ? 'Packing slip ' + packingSlip : '', site); out[out.length - 1].over = true; } }
+      if (Q.modOn('r2r', site)) queue(site, 'r2r', poId || t.id, 'Receipt', (stdQty + dmgQty) * cost);
     }
     if (!out.length) return { ok: false, msg: 'Enter a quantity to receive' };
     if (po) {
@@ -14856,6 +15065,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     site = site || S.nav.siteId;
     lines = lines.filter((l) => l.item && +l.qty > 0).map((l) => ({ item: l.item, qty: U.r4(l.qty), picked: 0 }));
     if (!lines.length) return { ok: false, msg: 'Add at least one item' };
+    for (const l of lines) { const chk = Q.limitCheck(site, l.item, l.qty); if (chk) return { ok: false, msg: chk }; }
     const requester = onBehalf || me();
     const o = { id: type === 'Requisition' && Q.modOn('portal', site) ? nextId('rq', 'RQ-') : nextId('so', 'SO-'), site, type, dept, cc: cc || (Q.user().cc || {})[site] || '', requester, enteredBy: onBehalf ? me() : '', created: U.now(), need: need || U.addDays(CMIS.TODAY, 2), status: 'draft', lines, hist: [], note };
     db().orders.unshift(o);
@@ -14863,6 +15073,29 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     if (submit) return A.orderAct(o.id, 'submit');
     commit();
     return { ok: true, order: o };
+  };
+  // FlowTrac "Pick Accounts" limits: most a customer may order per order and per period of N days.
+  Q.orderLimit = (site, item) => ((Q.item(item) || {}).limits || {})[site] || null;
+  Q.orderedInPeriod = (site, item, days) => {
+    const since = U.addDays(CMIS.TODAY, -days);
+    return U.r4(U.sum(db().orders.filter((o) => o.site === site && !['draft', 'cancelled'].includes(o.status) && (o.created || '').slice(0, 10) >= since).flatMap((o) => o.lines).filter((l) => l.item === item), (l) => l.qty));
+  };
+  Q.limitCheck = (site, item, qty) => {
+    const lim = Q.orderLimit(site, item);
+    if (!lim) return '';
+    const u = (Q.item(item) || {}).uom || '', es = S.nav.lang === 'es', days = lim.days || 30;
+    if (lim.perOrder && qty > lim.perOrder) return es ? `${item}: máximo ${lim.perOrder} ${u} por pedido` : `${item}: at most ${lim.perOrder} ${u} per order for this customer`;
+    if (lim.perPeriod) {
+      const done = Q.orderedInPeriod(site, item, days), left = U.qty(Math.max(0, lim.perPeriod - done));
+      if (done + qty > lim.perPeriod) return es ? `${item}: el límite es ${lim.perPeriod} ${u} cada ${days} días — ya se pidieron ${U.qty(done)}, quedan ${left}` : `${item}: limit is ${lim.perPeriod} ${u} per ${days} days — ${U.qty(done)} already ordered, ${left} left`;
+    }
+    return '';
+  };
+  Q.limitText = (site, item) => {
+    const lim = Q.orderLimit(site, item);
+    if (!lim) return '';
+    const es = S.nav.lang === 'es', days = lim.days || 30, left = lim.perPeriod ? U.qty(Math.max(0, lim.perPeriod - Q.orderedInPeriod(site, item, days))) : '';
+    return [lim.perOrder ? (es ? `Máx. ${lim.perOrder} por pedido` : `Max ${lim.perOrder} per order`) : '', lim.perPeriod ? (es ? `${left} disponibles en ${days} días` : `${left} left in ${days} days`) : ''].filter(Boolean).join(' · ');
   };
   A.orderAct = (id, act, comment = '') => {
     const o = db().orders.find((x) => x.id === id);
@@ -15468,6 +15701,13 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   UI.binOpts = (site, filter) => CMIS.Q.bins(site).filter((b) => !filter || filter(b)).map((b) => ({ v: b.code, l: `${b.code} · ${b.type}${b.dept ? ' · ' + b.dept : ''}` }));
   UI.lotLabel = (sys) => { const l = CMIS.Q.lot(sys); return l ? `${sys} · mfr ${l.mfrLot}${CMIS.Q.expOf(l) ? ' · exp ' + CMIS.Q.expOf(l) : ''}` : sys; };
   UI.stockOpts = (site, item, bin) => CMIS.Q.invAt(site).filter((r) => r.item === item && (!bin || r.bin === bin)).map((r) => ({ v: r.bin + '|' + r.lot, l: `${r.bin} · ${UI.lotLabel(r.lot)} · ${U.qty(r.qty)} on hand` }));
+  // FlowTrac "pop-up notes": notes flagged pop-up show wherever the item is received, moved, issued or ordered.
+  UI.PopNotes = ({ items }) => {
+    const ids = [...new Set((items || []).filter(Boolean))];
+    const notes = ids.flatMap((id) => { const it = CMIS.Q.item(id); return it ? (it.notes || []).filter((n) => n.popup).map((n) => ({ id, n })) : []; });
+    if (!notes.length) return null;
+    return html`<div class="callout warn popnote" data-popnote="1"><${UI.Icon} n="ph-note" /><div>${notes.map(({ id, n }) => html`<div><b>${id}:</b> ${n.text}${n.file ? html` <span class="muted small">· ${CMIS.S.nav.lang === 'es' ? 'adjunto' : 'attached'}: ${n.file}</span>` : ''}</div>`)}</div></div>`;
+  };
   UI.ItemCell = ({ id }) => { const it = CMIS.Q.item(id); return html`<div class="stack" style=${{ gap: 0 }}><span style=${{ fontWeight: 600 }}>${id}</span><span class="muted small">${it ? it.name : ''}</span></div>`; };
   UI.LotCell = ({ sys }) => { const l = CMIS.Q.lot(sys); return html`<div class="stack" style=${{ gap: 0 }}><span class="num" style=${{ fontWeight: 600 }}>${sys}</span><span class="muted small">mfr ${l ? l.mfrLot : '—'}</span></div>`; };
 })();

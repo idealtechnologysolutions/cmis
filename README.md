@@ -85,6 +85,10 @@ js/scanner.js                the scanner app
 modules/                     coolant analysis module from the prototype (unchanged) + its support files
 tools/build_single.py        rebuilds dist/ (python3 tools/build_single.py)
 tests/e2e_flows.py           62 end-to-end checks of the rules and flows (Playwright: python3 tests/e2e_flows.py)
+tests/e2e_flowtrac_gaps.py   40 checks for the 7 Dec FlowTrac-manual additions (python3 tests/e2e_flowtrac_gaps.py)
+tests/e2e_sprint1_merge.py   35 checks for the Sprint 1 v6 rules and Web v9 safeguards (python3 tests/e2e_sprint1_merge.py)
+tests/review_vs_feature_summary.py  29 checks: every screen × person × site in EN and ES (1,012 loads) + features from the 5 Dec summary
+CHECKLIST.md                 What every new version must keep — give it to each Claude session
 COVERAGE.md                  every requirement → where it is in this prototype
 ```
 
@@ -102,3 +106,10 @@ All business rules live in `js/store.js` (actions `CMIS.A.*`, queries `CMIS.Q.*`
 | Adjustment limit | 50 units (and 10× that in value) per adjustment for non-supervisors | Site configuration |
 | Xero, QuickBooks, Shopify, ShipStation | Not built — listed under Integrations to confirm | Integrations |
 | Water system analytics | Later phase (client document) | — |
+| PO approval limit | ULA $2,500; other sites off (0) | Site configuration → PO approval required above |
+| Where damaged-at-receipt stock goes | The receiving warehouse's Quarantine / inspection bin, reason required | Receive dialog |
+| Customer order limits | Example: CH-1002 at Chihuahua and Mexicali, 10 per order and 30 per 30 days | Items → Order limits |
+| Suggested transfers | Only within a site or out of SLP (Chemico-owned) — consigned stock never moves between customers | Warehouse transfers |
+| Programs | ULA · Aero; Mexico (Chihuahua, Mexicali, SLP); Boeing; Wentzville · Auto; Standard. Customer item codes are unique per program. The CMIS item key and lot prefixes stay per site. | `js/data.js` programs |
+| ERP item master | Seeded from the items plus 5 unlinked ERP items to pick from | Integrations → ERP item sync |
+| Cutover target | P21 item = the customer code; editable per item before the run | Integrations → Sage → P21 cutover |

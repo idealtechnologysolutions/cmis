@@ -4,7 +4,7 @@
   const { html, U, UI, Q, A, S } = CMIS;
   const { useState } = React;
 
-  const REASONS = ['Damaged', 'Count correction', 'Found stock', 'Spill / leak', 'Sample / QC', 'Customer use not recorded', 'Other'];
+  const REASONS = ['Damaged', 'Count correction', 'Customer usage', 'Found stock', 'Downpack', 'Spill / leak', 'Sample / QC', 'Customer use not recorded', 'Other'];
 
   /* ── shared: pick a stock row ──────────────────────────────────── */
   function StockPick({ site, item, setItem, src, setSrc, usableOnly, itemFilter }) {
@@ -12,7 +12,7 @@
     return html`<div class="form-grid">
       <${UI.Field} label="Item" req><${UI.Select} value=${item} placeholder="Choose item…" onChange=${(v) => { setItem(v); setSrc(''); }} options=${UI.itemOpts((i) => Q.invAt(site).some((r) => r.item === i.id) && (!itemFilter || itemFilter(i)))} /><//>
       <${UI.Field} label="From bin · lot" req span2 hint="Sorted first-expiry-first-out"><${UI.Select} value=${src} placeholder=${item ? 'Choose stock…' : 'Choose an item first'} onChange=${setSrc} options=${opts} /><//>
-    </div>`;
+    </div><${UI.PopNotes} items=${[item]} />`;
   }
 
   /* ── Move bin to bin (and putaway) ─────────────────────────────── */
@@ -85,7 +85,7 @@
     const site = Q.siteId();
     const set = Q.settings();
     const toStaging = set.receiveTo !== 'Final bin';
-    const init = po ? po.lines.map((l, idx) => ({ idx, item: l.item, ordered: l.ord, rec: l.rec, qty: U.r4(Math.max(0, l.ord - l.rec)), uom: Q.item(l.item).uom, mfrLot: '', mfrExp: '', custExp: '', mfg: '', bin: l.bin, override: '', serials: [], cost: l.cost })).filter((l) => l.qty > 0) : [{ idx: null, item: '', qty: '', uom: '', mfrLot: '', mfrExp: '', custExp: '', mfg: '', bin: '', override: '', serials: [], cost: '' }];
+    const init = po ? po.lines.map((l, idx) => ({ idx, item: l.item, ordered: l.ord, rec: l.rec, split: l.bins && l.bins.length > 1 ? l.bins.map((b) => `${b.bin} × ${U.qty(b.qty)}`).join(', ') : '', qty: U.r4(Math.max(0, l.ord - l.rec)), uom: Q.item(l.item).uom, mfrLot: '', mfrExp: '', custExp: '', mfg: '', bin: l.bin, override: '', serials: [], cost: l.cost })).filter((l) => l.qty > 0) : [{ idx: null, item: '', qty: '', uom: '', mfrLot: '', mfrExp: '', custExp: '', mfg: '', bin: '', override: '', serials: [], cost: '' }];
     const [lines, setLines] = useState(init);
     const [slip, setSlip] = useState('');
     const [scan, setScan] = useState('');
@@ -115,25 +115,29 @@
         ${!po && html`<${UI.Field} label="Vendor (optional)"><${UI.Select} value=${vendor} placeholder="—" onChange=${setVendor} options=${S.db.vendors.map((v) => ({ v: v.id, l: v.name }))} /><//>`}
       </div>
       ${toStaging && html`<${UI.Callout} keep kind="info">Site rule: receive into staging, then put away. Lines post to the staging bin.<//>`}
+      <${UI.PopNotes} items=${lines.map((l) => l.item)} />
+      ${po && lines.some((l) => (+l.qty || 0) + (+l.dmg || 0) > U.r4(l.ordered - l.rec)) && html`<div class="callout warn over-receipt"><${UI.Icon} n="ph-warning" /><div>You are receiving more than is open on this PO (${lines.filter((l) => (+l.qty || 0) + (+l.dmg || 0) > U.r4(l.ordered - l.rec)).map((l) => l.item).join(', ')}). Check the packing slip; the over-receipt is logged when you post.</div></div>`}
       <div class="dt-wrap"><table class="table" style=${{ fontSize: '13px' }}>
-        <thead><tr><th>Item</th>${po && html`<th class="right">Open</th>`}<th>Qty</th><th>UOM</th><th>Mfr lot</th><th>Mfr expiry</th><th>Cust expiry</th><th>Into bin</th><th>Unit cost</th><th></th></tr></thead>
+        <thead><tr><th>Item</th>${po && html`<th class="right">Open</th>`}<th>Qty good</th><th>Damaged</th><th>UOM</th><th>Mfr lot</th><th>Mfr expiry</th><th>Cust expiry</th><th>Into bin</th><th>Unit cost</th><th></th></tr></thead>
         <tbody>${lines.map((l, i) => { const it = Q.item(l.item); const bad = it && l.bin && !Q.isApproved(site, l.item, l.bin) && !toStaging; return html`
-          <tr><td style=${{ minWidth: '190px' }}>${po ? html`<${UI.ItemCell} id=${l.item} />` : html`<${UI.Select} value=${l.item} placeholder="Item…" onChange=${(v) => upd(i, { item: v, uom: Q.item(v).uom, cost: Q.item(v).cost, bin: Q.approvedBins(v)[0] || '' })} options=${UI.itemOpts((x) => !x.kit)} />`}</td>
+          <tr><td style=${{ minWidth: '190px' }}>${po ? html`<${UI.ItemCell} id=${l.item} />${l.split ? html`<div class="small muted">For bins: ${l.split}</div>` : ''}` : html`<${UI.Select} value=${l.item} placeholder="Item…" onChange=${(v) => upd(i, { item: v, uom: Q.item(v).uom, cost: Q.item(v).cost, bin: Q.approvedBins(v)[0] || '' })} options=${UI.itemOpts((x) => !x.kit)} />`}</td>
             ${po && html`<td class="right num">${U.qty(l.ordered - l.rec)}</td>`}
             <td><input class="input w num" type="number" step="0.0001" style=${{ width: '90px' }} value=${l.qty} onInput=${(e) => upd(i, { qty: e.target.value })} /></td>
+            <td><input class="input w num dmg-qty" type="number" step="0.0001" min="0" style=${{ width: '80px' }} value=${l.dmg || ''} placeholder="0" onInput=${(e) => upd(i, { dmg: e.target.value })} />
+              ${+l.dmg > 0 && html`<select class="input w dmg-reason" style=${{ marginTop: '4px', width: '130px' }} value=${l.dmgReason || ''} onChange=${(e) => upd(i, { dmgReason: e.target.value })}><option value="">Reason…</option>${['Dented / crushed', 'Leaking', 'Broken seal', 'Label missing', 'Wet / contaminated', 'Temperature excursion'].map((r) => html`<option>${r}</option>`)}</select>`}</td>
             <td><select class="input w" style=${{ width: '90px' }} value=${l.uom} onChange=${(e) => upd(i, { uom: e.target.value })}>${(it ? it.uoms : []).map((u) => html`<option value=${u.code}>${u.code}${u.conv !== 1 ? ' (' + u.conv + ')' : ''}</option>`)}</select></td>
             <td><input class="input w" style=${{ width: '120px', borderColor: it && it.lotReq && !l.mfrLot ? 'oklch(0.46 0.16 25)' : undefined }} value=${l.mfrLot} placeholder=${it && !it.lotReq ? 'optional' : 'required'} onInput=${(e) => upd(i, { mfrLot: e.target.value })} /></td>
             <td><input class="input w" type="date" style=${{ width: "140px" }} value=${l.mfrExp} onInput=${(e) => upd(i, { mfrExp: e.target.value })} /></td>
             <td><input class="input w" type="date" style=${{ width: "140px" }} value=${l.custExp} onInput=${(e) => upd(i, { custExp: e.target.value })} /></td>
-            <td style=${{ minWidth: '140px' }}><select class="input w" value=${toStaging ? '' : l.bin} disabled=${toStaging} onChange=${(e) => upd(i, { bin: e.target.value })}>${toStaging ? html`<option>Staging</option>` : html`<option value="">Bin…</option>${Q.bins(site, po ? po.wh : null).filter((b) => !Q.binHeld(site, b.code)).map((b) => html`<option value=${b.code}>${b.code}${l.item && Q.modOn('ulaControls') && !Q.isApproved(site, l.item, b.code) ? ' · not approved' : ''}</option>`)}`}</select>
+            <td style=${{ minWidth: '140px' }}><select class="input w" value=${toStaging ? '' : l.bin} disabled=${toStaging} onChange=${(e) => upd(i, { bin: e.target.value })}>${toStaging ? html`<option>Staging</option>` : html`<option value="">Bin…</option>${Q.bins(site, po ? po.wh : null).filter((b) => !Q.binHeld(site, b.code) && Q.binCan(site, b.code, 'receive')).map((b) => html`<option value=${b.code}>${b.code}${l.item && Q.modOn('ulaControls') && !Q.isApproved(site, l.item, b.code) ? ' · not approved' : ''}</option>`)}`}</select>
               ${bad && (set.binEnforce === 'Block' ? html`<div class="small" style=${{ color: 'oklch(0.46 0.16 25)' }}>Blocked</div>` : html`<input class="input w" style=${{ marginTop: '4px' }} placeholder="Override reason" value=${l.override} onInput=${(e) => upd(i, { override: e.target.value })} />`)}</td>
             <td><input class="input w num" type="number" step="0.01" style=${{ width: '90px', borderColor: !(+l.cost > 0) ? 'oklch(0.46 0.16 25)' : undefined }} value=${l.cost} onInput=${(e) => upd(i, { cost: e.target.value })} /></td>
             <td>${!po && lines.length > 1 && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => setLines(lines.filter((_, j) => j !== i))} />`}</td>
           </tr>
-          ${it && it.serial && html`<tr><td colspan="10"><input class="input w mono" placeholder=${`Scan ${Math.round(+l.qty || 0)} serial number(s), separated by spaces`} value=${l.serialText || ''} onInput=${(e) => upd(i, { serialText: e.target.value })} /></td></tr>`}`; })}</tbody>
+          ${it && it.serial && html`<tr><td colspan="11"><input class="input w mono" placeholder=${`Scan ${Math.round(+l.qty || 0)} serial number(s), separated by spaces`} value=${l.serialText || ''} onInput=${(e) => upd(i, { serialText: e.target.value })} /></td></tr>`}`; })}</tbody>
       </table></div>
       ${!po && html`<div><${UI.Btn} small icon="ph-plus" onClick=${() => setLines([...lines, { idx: null, item: '', qty: '', uom: '', mfrLot: '', mfrExp: '', custExp: '', bin: '', override: '', serials: [], cost: '' }])}>Add line<//></div>`}
-      <span class="muted small">Each line creates a new system lot. Zero-cost lines are blocked (site rule) so no $0 lots reach the ERP.</span>
+      <span class="muted small">Each line creates a new system lot. Damaged units go to the warehouse's quarantine bin with the reason, count against the PO, and are not available. Zero-cost lines are blocked (site rule) so no $0 lots reach the ERP.</span>
     <//>`;
   };
 
@@ -255,8 +259,23 @@
     const [add, setAdd] = useState(false);
     const rows = S.db.transfers.filter((t) => t.fromSite === site || t.toSite === site);
     const st = { Draft: 'neutral', 'In transit': 'warn', Received: 'ok' };
+    const [tab, setTab] = useState('list');
+    const [pre, setPre] = useState(null);
+    const needs = Q.transferNeeds(site);
     return html`
-      <${UI.DataTable} id="tos" rows=${rows} onRow=${(t) => setOpen(t.id)} selected=${open} exportName="Transfer orders" tools=${Q.can('transfer') && html`<${UI.Btn} kind="primary" icon="ph-plus" onClick=${() => setAdd(true)}>New transfer<//>`} cols=${[
+      <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'list', l: 'Transfer orders', icon: 'ph-truck', n: rows.length }, { k: 'needs', l: 'Suggested transfers', icon: 'ph-lightbulb', n: needs.length }]} />
+      ${tab === 'needs' && html`<${UI.Callout} keep kind="info">A warehouse is below its minimum while another holds stock above its maximum. Suggested qty = the smaller of the surplus and what brings the short warehouse back to its maximum. Only within a site or from Chemico's own hub stock — consigned stock never moves between customers.<//>
+        <${UI.DataTable} id="to-needs" rows=${needs} rowKey=${(n) => n.item + n.fromWh + n.toWh} exportName="Suggested transfers" cols=${[
+          { key: 'item', label: 'Item', render: (n) => html`<${UI.ItemCell} id=${n.item} />` },
+          { key: 'toWh', label: 'Short warehouse', text: (n) => `${n.toWh} · ${Q.site(n.toSite).short}` },
+          { key: 'have', label: 'Available / min / max', align: 'right', text: (n) => `${U.qty(n.have)} / ${U.qty(n.min)} / ${U.qty(n.max)}` },
+          { key: 'fromWh', label: 'Surplus at', text: (n) => `${n.fromWh} · ${Q.site(n.fromSite).short}` },
+          { key: 'surplus', label: 'Above max', align: 'right', text: (n) => U.qty(n.surplus) },
+          { key: 'qty', label: 'Suggested', align: 'right', render: (n) => html`<b>${U.qty(n.qty)}</b>` },
+          { key: 'a', label: '', sort: false, render: (n) => n.fromSite === site ? (Q.can('transfer') && html`<${UI.Btn} small kind="primary" onClick=${() => setPre({ fromWh: n.fromWh, toWh: n.toWh, lines: [{ item: n.item, qty: String(n.qty), toBin: '' }] })}>Create transfer<//>`) : html`<span class="muted small">Ask ${Q.site(n.fromSite).short} to ship</span>` },
+        ]} />`}
+      ${pre && html`<${NewTransfer} init=${pre} onClose=${() => { setPre(null); setTab('list'); }} />`}
+      ${tab === 'list' && html`<${UI.DataTable} id="tos" rows=${rows} onRow=${(t) => setOpen(t.id)} selected=${open} exportName="Transfer orders" tools=${Q.can('transfer') && html`<${UI.Btn} kind="primary" icon="ph-plus" onClick=${() => setAdd(true)}>New transfer<//>`} cols=${[
         { key: 'id', label: 'Transfer', render: (t) => html`<b>${t.id}</b>` },
         { key: 'dir', label: 'Direction', filter: 'select', text: (t) => (t.fromSite === site && t.toSite === site ? 'Within site' : t.fromSite === site ? 'Outgoing' : 'Incoming') },
         { key: 'from', label: 'From', text: (t) => t.fromWh }, { key: 'to', label: 'To', text: (t) => t.toWh },
@@ -264,16 +283,17 @@
         { key: 'created', label: 'Created' }, { key: 'carrier', label: 'Carrier' },
         { key: 'status', label: 'Status', filter: 'select', render: (t) => html`<${UI.Tag} kind=${st[t.status]}>${t.status}<//>` },
       ]} />
+      `}
       ${add && html`<${NewTransfer} onClose=${() => setAdd(false)} />`}
       ${open && html`<${TODrawer} id=${open} onClose=${() => setOpen(null)} />`}
     `;
   }
-  function NewTransfer({ onClose }) {
+  function NewTransfer({ onClose, init }) {
     const site = Q.siteId();
-    const [fromWh, setFromWh] = useState(Q.whs(site)[0].id);
-    const [toWh, setToWh] = useState('');
+    const [fromWh, setFromWh] = useState((init && init.fromWh) || Q.whs(site)[0].id);
+    const [toWh, setToWh] = useState((init && init.toWh) || '');
     const [carrier, setCarrier] = useState('');
-    const [lines, setLines] = useState([{ item: '', qty: '', toBin: '' }]);
+    const [lines, setLines] = useState((init && init.lines) || [{ item: '', qty: '', toBin: '' }]);
     const toW = S.db.warehouses.find((w) => w.id === toWh);
     const upd = (i, p) => { const n = [...lines]; n[i] = { ...n[i], ...p }; setLines(n); };
     return html`<${UI.Dialog} xwide title="New warehouse transfer" sub="Stock leaves the source when shipped, is in transit until received, and the receiving site gets its own system lot carrying the same manufacturer lot." onClose=${onClose} actions=${html`<${UI.Btn} onClick=${onClose}>Cancel<//><${UI.Btn} kind="primary" onClick=${() => { if (!toW) return CMIS.toast('Choose the destination', 'bad'); if (UI.act(A.saveTO({ fromSite: site, fromWh, toSite: toW.site, toWh, carrier: carrier || (toW.site === site ? 'Internal' : ''), lines }), (r) => `${r.to.id} created as draft`).ok) onClose(); }}>Create transfer<//>`}>

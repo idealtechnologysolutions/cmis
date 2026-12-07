@@ -24,6 +24,7 @@
             <${UI.Field} label="Supervisor 1 (Tier 1)"><${UI.Select} value=${set.t1} disabled=${!can} onChange=${s('t1')} options=${approvers('t1').length ? approvers('t1') : [{ v: set.t1, l: Q.user(set.t1).name }]} /><//>
             <${UI.Field} label="Supervisor 2 (Tier 2)"><${UI.Select} value=${set.t2} disabled=${!can} onChange=${s('t2')} options=${approvers('t2').length ? approvers('t2') : [{ v: set.t2, l: Q.user(set.t2).name }]} /><//>
             <${UI.Field} label="Tier 2 required above (USD)"><${UI.Num} step="1" value=${set.tier2} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'tier2', +v)} /><//>
+        <${UI.Field} label="PO approval required above (USD)" hint="0 = off. POs over this wait in Approvals before they go to the ERP."><${UI.Num} step="1" value=${set.poApproval || 0} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'poApproval', +v)} /><//>
             <${UI.Field} label="Approval notifications"><${UI.Select} value=${set.notify} disabled=${!can} onChange=${s('notify')} options=${['Email + in-app', 'In-app only', 'Email only']} /><//>
             <${UI.Field} label="Scanner reference data refresh"><${UI.Select} value=${set.refData} disabled=${!can} onChange=${s('refData')} options=${['Every 4 h', 'Every shift', 'On login only']} /><//>
             <${UI.Field} label="Receive into"><${UI.Select} value=${set.receiveTo} disabled=${!can} onChange=${s('receiveTo')} options=${['Final bin', 'Staging, then put away']} /><//>
@@ -285,7 +286,7 @@
         <${UI.Panel} title="Power BI"><${UI.KV} rows=${[['Status', 'Planned · open item T6'], ['Dataset', 'CMIS usage & stock (daily refresh)']]} /><//>
       </div>
       <${UI.Panel} title="Other FlowTrac connectors" cls="flat"><div class="row">${['Xero', 'QuickBooks', 'Shopify', 'ShipStation'].map((n) => html`<span class="tag tag-neutral">${n} · not used — confirm with Chemico</span>`)}</div><span class="muted small">FlowTrac had these connectors. CMIS keeps Sage and P21 as the systems of record; the others can be added as flows on the same queue if the client needs them.</span><//>
-      <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'flows', l: 'Flows', icon: 'ph-flow-arrow' }, { k: 'queue', l: 'ERP queue', icon: 'ph-queue', n: q.filter((x) => x.status !== 'Sent').length }, { k: 'mig', l: 'Clearspider migration', icon: 'ph-database' }]} />
+      <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'flows', l: 'Flows', icon: 'ph-flow-arrow' }, { k: 'queue', l: 'ERP queue', icon: 'ph-queue', n: q.filter((x) => x.status !== 'Sent').length }, { k: 'sync', l: 'ERP item sync', icon: 'ph-arrows-clockwise', n: (S.db.erpHolds || []).filter((h) => h.status === 'Held').length }, { k: 'cut', l: 'Sage → P21 cutover', icon: 'ph-swap' }, { k: 'mig', l: 'Clearspider migration', icon: 'ph-database' }]} />
       ${tab === 'flows' && html`<table class="table"><thead><tr><th>Flow</th><th>What it does</th><th>Status</th><th>Last sync</th><th class="right">Records · 24 h</th><th></th></tr></thead><tbody>${flows.map((m) => { const on = Q.modOn(m.k); const rs = q.filter((x) => x.flow === m.k); return html`<tr><td><b>${m.label}</b></td><td class="small">${m.desc}</td><td><${UI.Tag} kind=${on ? 'ok' : 'neutral'}>${on ? 'On' : 'Off'}<//></td><td class="num">${rs[0] ? rs[0].sent || rs[0].created : '—'}</td><td class="right num">${rs.length}</td><td>${on && html`<${UI.Btn} small onClick=${() => UI.act(A.syncNow(sid, m.k), (r) => `${r.n} sent`)}>Sync now<//>`}</td></tr>`; })}</tbody></table>`}
       ${tab === 'queue' && html`
         <${UI.Callout} kind="info">Records are checked before they enter the queue: $0 amounts and empty GL accounts are blocked here, not sent (FlowTrac let 383 such records pile up).<//>
@@ -306,8 +307,44 @@
         ${mig === 3 && html`<div><${UI.Btn} kind="primary" onClick=${() => stepMig(4)}>Cut over<//></div>`}
         ${mig === 4 && html`<${UI.Callout} kind="ok">Cut over complete. Clearspider is read-only for this site.<//>`}
       <//>`}
+      ${tab === 'sync' && html`<${ErpSync} />`}
+      ${tab === 'cut' && html`<${Cutover} />`}
       ${fix && html`<${FixQueue} x=${fix} onClose=${() => setFix(null)} />`}
     `;
+  }
+  function ErpSync() {
+    const holds = S.db.erpHolds || [];
+    const adm = Q.roleAt() === 'Chemico Admin';
+    return html`<${UI.Section} title="ERP item sync" kicker="ERP item master housed in CMIS and kept in sync">
+      <table class="table"><thead><tr><th>ERP</th><th>How often</th><th>How</th><th class="right">Items in master</th><th></th></tr></thead><tbody>
+        <tr><td><b>Sage 100</b></td><td>Twice a month</td><td>Excel upload, as done today in FlowTrac</td><td class="right num">${Q.erpItems('Sage').length}</td><td>${adm && html`<${UI.Btn} small onClick=${() => UI.act(A.erpSync('Sage'), (r) => r.msg)}>Simulate Sage upload<//>`}</td></tr>
+        <tr><td><b>P21</b></td><td>On every change</td><td>Pushed automatically (API options to be reviewed)</td><td class="right num">${Q.erpItems('P21').length}</td><td>${adm && html`<${UI.Btn} small onClick=${() => UI.act(A.erpSync('P21'), (r) => r.msg)}>Simulate P21 change<//>`}</td></tr>
+      </tbody></table>
+      <${UI.Callout} keep kind="info">A Standard UOM change from the ERP is <b>never applied</b>: every stored quantity is in the Standard UOM. It is held here and the Admins are alerted. Other header fields (description, container) update automatically.<//>
+      <h5 style=${{ margin: '6px 0 0' }}>Held changes</h5>
+      <table class="table" id="erp-holds"><thead><tr><th>When</th><th>ERP</th><th>Item</th><th>Change</th><th>Status</th><th></th></tr></thead><tbody>
+        ${holds.map((h) => html`<tr><td class="nw">${h.at}</td><td>${h.sys}</td><td><b>${h.item || h.code}</b></td><td>Standard UOM ${h.from} → ${h.to}</td><td><${UI.Tag} kind=${h.status === 'Held' ? 'warn' : 'neutral'}>${h.status}<//></td><td>${h.status === 'Held' && adm && html`<${UI.Btn} small onClick=${() => UI.act(A.ackErpHold(h.id), 'Acknowledged · CMIS keeps the current UOM')}>Acknowledge<//>`}</td></tr>`)}
+        ${!holds.length && html`<tr><td colspan="6" class="muted">Nothing held.</td></tr>`}
+      </tbody></table>
+    <//>`;
+  }
+  function Cutover() {
+    const rows = Q.cutoverRows();
+    const adm = Q.roleAt() === 'Chemico Admin';
+    const done = !!S.db.cutover.done;
+    return html`<${UI.Section} title="Sage → P21 cutover" kicker="The only way an item with transactions can change its ERP link. Stored quantities never change.">
+      ${done ? html`<${UI.Callout} keep kind="ok">Cutover ran ${S.db.cutover.done}. Items now link to P21; the Sage link is kept for history.<//>` : html`<${UI.Callout} keep kind="info">Check the P21 item for each Sage item. Two CMIS items may point to the same P21 item (consolidated) — each keeps its own stock. A different Standard UOM blocks the run.<//>`}
+      <${UI.DataTable} id="cutover" rows=${rows} exportName="Sage to P21 cutover" cols=${[
+        { key: 'id', label: 'CMIS item', render: (r) => html`<${UI.ItemCell} id=${r.id} />` },
+        { key: 'sage', label: 'Sage item' },
+        { key: 'p21', label: 'P21 item', render: (r) => r.done || !adm ? html`<b>${r.p21}</b>` : html`<input class="input w" style=${{ width: '120px' }} value=${r.p21} onChange=${(e) => A.setCutoverTarget(r.id, e.target.value)} />` },
+        { key: 'p21Desc', label: 'P21 description', text: (r) => (r.found ? r.p21Desc : 'Not found in P21') },
+        { key: 'chk', label: 'Check', render: (r) => (!r.found ? html`<${UI.Tag} kind="bad">Not found<//>` : !r.uomOk ? html`<${UI.Tag} kind="bad">UOM ${r.p21Uom} ≠ ${r.uom}<//>` : r.consolidated.length ? html`<${UI.Tag} kind="info">Consolidated with ${r.consolidated.join(', ')}<//>` : html`<${UI.Tag} kind="ok">OK<//>`) },
+        { key: 'oh', label: 'Stored qty', align: 'right', text: (r) => `${U.qty(r.oh)} ${r.uom}` },
+        { key: 'st', label: 'Linked to', text: (r) => (r.done ? 'P21' : 'Sage') },
+      ]} />
+      ${adm && html`<div class="row end">${done ? html`<${UI.Btn} kind="ghost" onClick=${() => UI.act(A.undoCutover(), 'Cutover undone (demo)')}>Undo (demo)<//>` : html`<${UI.Btn} kind="primary" icon="ph-swap" onClick=${() => UI.act(A.runCutover(), (r) => `${r.n} item(s) moved to P21 · stored quantities unchanged`)}>Run cutover<//>`}</div>`}
+    <//>`;
   }
   function FixQueue({ x, onClose }) {
     const [gl, setGl] = useState(x.gl || '');

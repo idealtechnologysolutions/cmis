@@ -286,6 +286,13 @@
   UI.binOpts = (site, filter) => CMIS.Q.bins(site).filter((b) => !filter || filter(b)).map((b) => ({ v: b.code, l: `${b.code} · ${b.type}${b.dept ? ' · ' + b.dept : ''}` }));
   UI.lotLabel = (sys) => { const l = CMIS.Q.lot(sys); return l ? `${sys} · mfr ${l.mfrLot}${CMIS.Q.expOf(l) ? ' · exp ' + CMIS.Q.expOf(l) : ''}` : sys; };
   UI.stockOpts = (site, item, bin) => CMIS.Q.invAt(site).filter((r) => r.item === item && (!bin || r.bin === bin)).map((r) => ({ v: r.bin + '|' + r.lot, l: `${r.bin} · ${UI.lotLabel(r.lot)} · ${U.qty(r.qty)} on hand` }));
+  // FlowTrac "pop-up notes": notes flagged pop-up show wherever the item is received, moved, issued or ordered.
+  UI.PopNotes = ({ items }) => {
+    const ids = [...new Set((items || []).filter(Boolean))];
+    const notes = ids.flatMap((id) => { const it = CMIS.Q.item(id); return it ? (it.notes || []).filter((n) => n.popup).map((n) => ({ id, n })) : []; });
+    if (!notes.length) return null;
+    return html`<div class="callout warn popnote" data-popnote="1"><${UI.Icon} n="ph-note" /><div>${notes.map(({ id, n }) => html`<div><b>${id}:</b> ${n.text}${n.file ? html` <span class="muted small">· ${CMIS.S.nav.lang === 'es' ? 'adjunto' : 'attached'}: ${n.file}</span>` : ''}</div>`)}</div></div>`;
+  };
   UI.ItemCell = ({ id }) => { const it = CMIS.Q.item(id); return html`<div class="stack" style=${{ gap: 0 }}><span style=${{ fontWeight: 600 }}>${id}</span><span class="muted small">${it ? it.name : ''}</span></div>`; };
   UI.LotCell = ({ sys }) => { const l = CMIS.Q.lot(sys); return html`<div class="stack" style=${{ gap: 0 }}><span class="num" style=${{ fontWeight: 600 }}>${sys}</span><span class="muted small">mfr ${l ? l.mfrLot : '—'}</span></div>`; };
 })();

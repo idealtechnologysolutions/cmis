@@ -5,7 +5,7 @@
   const { useState } = React;
   const tr = (x) => CMIS.tr(x), L = (x) => CMIS.label(x);
 
-  const PO_KIND = { Open: 'info', Partial: 'warn', Complete: 'ok', Void: 'neutral', Stale: 'bad' };
+  const PO_KIND = { 'Awaiting approval': 'warn', Open: 'info', Partial: 'warn', Complete: 'ok', Void: 'neutral', Stale: 'bad' };
 
   /* ════════════════ PURCHASE ORDERS ════════════════ */
   function Purchasing({ param }) {
@@ -61,18 +61,24 @@
     const [act, setAct] = useState(null);
     const [rec, setRec] = useState(false);
     if (!p) return null;
-    const receipts = S.db.txns.filter((t) => t.ref === id && t.type === 'Receipt');
+    const receipts = S.db.txns.filter((t) => t.ref === id && (t.type === 'Receipt' || t.type === 'Receipt · damaged'));
+    const canApprove = p.status === 'Awaiting approval' && Q.can('approvePO', p.site);
+    const [rej, setRej] = useState(false);
     const canRec = ['Open', 'Partial', 'Stale'].includes(p.status) && Q.can('receive');
     return html`<${UI.Drawer} wide title=${'Purchase order ' + p.id} sub=${`${Q.vendor(p.vendor).name} · ${p.erp} · ordered ${p.ordered} · due ${p.due}`} onClose=${onClose} tags=${html`<${UI.Tag} kind=${PO_KIND[p.status]}>${p.status}<//>${p.source && html`<${UI.Tag} kind="neutral">${p.source}<//>`}`}
       actions=${html`${canRec && html`<${UI.Btn} kind="primary" icon="ph-tray-arrow-down" onClick=${() => setRec(true)}>Receive<//>`}${Q.can('po') && ['Open', 'Partial', 'Stale'].includes(p.status) && html`<${UI.Menu} label="More"><button onClick=${onEdit}><${UI.Icon} n="ph-pencil-simple" s=${16} />Edit PO</button><button onClick=${() => setAct('Stale')}><${UI.Icon} n="ph-clock" s=${16} />Mark stale</button><button onClick=${() => setAct('Complete')}><${UI.Icon} n="ph-check" s=${16} />Close short (complete)</button><button onClick=${() => setAct('Void')}><${UI.Icon} n="ph-x-circle" s=${16} />Void</button><//>`}`}>
+      ${p.status === 'Awaiting approval' && html`<${UI.Callout} keep kind="warn">Over the site's PO approval limit (${U.money0(Q.settings(p.site).poApproval)}). Not sent to ${Q.site(p.site).erp} until a supervisor approves.${canApprove ? html` <div class="row" style=${{ marginTop: '6px' }}><${UI.Btn} small kind="primary" onClick=${() => UI.act(A.decidePO(p.id, true), 'PO approved · sent to the ERP')}>Approve<//><${UI.Btn} small onClick=${() => setRej(true)}>Reject<//></div>` : ''}<//>`}
+      ${p.approvedBy && html`<div class="small muted">${p.status === 'Void' ? 'Rejected' : 'Approved'} by ${p.approvedBy} · ${p.approvedAt}</div>`}
       ${p.notes && html`<${UI.Callout} keep kind=${p.status === 'Stale' ? 'warn' : 'info'}>${p.notes}<//>`}
-      <table class="table"><thead><tr><th>Item</th><th class="right">Ordered</th><th class="right">Received</th><th class="right">Open</th><th class="right">Unit cost</th><th>For bin</th></tr></thead><tbody>${p.lines.map((l) => html`<tr><td><${UI.ItemCell} id=${l.item} /></td><td class="right num">${U.qty(l.ord)}</td><td class="right num">${U.qty(l.rec)}</td><td class="right num">${U.qty(Math.max(0, l.ord - l.rec))}</td><td class="right num" style=${{ color: l.cost > 0 ? null : 'oklch(0.46 0.16 25)' }}>${U.money(l.cost)}</td><td>${l.bin || '—'}</td></tr>`)}</tbody>
+      <table class="table"><thead><tr><th>Item</th><th class="right">Ordered</th><th class="right">Received</th><th class="right">Open</th><th class="right">Unit cost</th><th>For bin</th></tr></thead><tbody>${p.lines.map((l) => html`<tr><td><${UI.ItemCell} id=${l.item} /></td><td class="right num">${U.qty(l.ord)}</td><td class="right num">${U.qty(l.rec)}${l.dmg ? html`<div class="small" style=${{ color: 'oklch(0.46 0.16 25)' }}>${U.qty(l.dmg)} damaged</div>` : ''}</td><td class="right num">${U.qty(Math.max(0, l.ord - l.rec))}</td><td class="right num" style=${{ color: l.cost > 0 ? null : 'oklch(0.46 0.16 25)' }}>${U.money(l.cost)}</td><td>${l.bins && l.bins.length > 1 ? l.bins.map((b) => `${b.bin} × ${U.qty(b.qty)}`).join(', ') : l.bin || '—'}</td></tr>`)}</tbody>
         <tfoot><tr><td>Total</td><td class="right num">${U.qty(U.sum(p.lines, (l) => l.ord))}</td><td class="right num">${U.qty(U.sum(p.lines, (l) => l.rec))}</td><td></td><td class="right num">${U.money(U.sum(p.lines, (l) => l.ord * l.cost))}</td><td></td></tr></tfoot></table>
       <${UI.Section} title="Receipts">${receipts.map((t) => html`<div class="row small"><span class="num muted">${t.ts}</span><b>${t.item}</b><span>${U.qty(t.qty)} → ${t.to}</span><span class="muted">lot ${t.lot}</span><span class="muted">${t.user}</span></div>`)}${!receipts.length && html`<span class="muted">Nothing received yet.</span>`}${(p.packingSlips || []).length > 0 && html`<span class="muted small">Packing slips: ${p.packingSlips.join(', ')}</span>`}<//>
       ${act && html`<${UI.Confirm} title=${`${act === 'Void' ? 'Void' : act === 'Stale' ? 'Mark stale' : 'Close'} ${p.id}`} body=${act === 'Void' ? 'Only POs with nothing received can be voided. The ERP is notified.' : act === 'Stale' ? 'Stale POs stay open for receiving but are flagged for follow-up with the vendor.' : 'Open quantities are cancelled; received lines stay.'} reason okLabel="Confirm" danger=${act === 'Void'} onOk=${(r) => UI.act(A.setPOStatus(id, act, r), 'PO ' + act.toLowerCase())} onClose=${() => setAct(null)} />`}
       ${rec && html`<${CMIS.ReceiveForm} po=${p} onClose=${() => setRec(false)} />`}
+      ${rej && html`<${UI.Confirm} title=${'Reject ' + p.id} reason reasonLabel="Comment (kept on the PO)" okLabel="Reject" onOk=${(r) => UI.act(A.decidePO(p.id, false, r), 'PO rejected')} onClose=${() => setRej(false)} />`}
     <//>`;
   }
+  CMIS.PODrawer = PODrawer;
   CMIS.screen('purchasing', { title: 'Purchase orders', icon: 'ph-receipt', kicker: 'Orders', desc: 'Create and track purchase orders: open, partial, complete, void and stale — mirrored to the ERP.', render: Purchasing });
 
   /* ════════════════ RECEIVING ════════════════ */
@@ -84,7 +90,7 @@
     const open = S.db.pos.filter((p) => p.site === site && ['Open', 'Partial', 'Stale'].includes(p.status));
     const tos = S.db.transfers.filter((t) => t.toSite === site && t.status === 'In transit');
     const staged = Q.invAt(site).filter((r) => (Q.bin(site, r.bin) || {}).type === 'Receiving staging');
-    const receipts = S.db.txns.filter((t) => t.site === site && ['Receipt', 'Transfer in'].includes(t.type));
+    const receipts = S.db.txns.filter((t) => t.site === site && ['Receipt', 'Receipt · damaged', 'Transfer in'].includes(t.type));
     const set = Q.settings();
     return html`
       <div class="row"><${UI.Tag} kind="info">Receive into: ${set.receiveTo}<//><${UI.Tag} kind="info">Non-approved bins: ${set.binEnforce}<//><${UI.Tag} kind="info">$0 cost: ${set.zeroCost}<//><span class="spacer"></span>${Q.can('receive') && html`<${UI.Btn} icon="ph-arrow-square-in" onClick=${() => setPut(true)}>Put away${staged.length ? ` (${staged.length})` : ''}<//><${UI.Btn} icon="ph-tray-arrow-down" onClick=${() => setRec('nopo')}>Receive without PO<//>`}</div>
@@ -160,6 +166,8 @@
           <td class="right num">${l.item ? U.qty(Q.available(site, l.item)) : ''}</td><td><input class="input w num" type="number" step="0.0001" style=${{ width: '100px' }} value=${l.qty} onInput=${(e) => upd(i, { qty: e.target.value })} /></td>
           <td class="right num">${l.item ? U.money(Q.price(l.item)) : ''}</td><td class="right num">${U.money((+l.qty || 0) * Q.price(l.item))}</td><td>${lines.length > 1 && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => setLines(lines.filter((_, j) => j !== i))} />`}</td></tr>`)}
       </tbody><tfoot><tr><td colspan="4">Total</td><td class="right num">${U.money(val)}</td><td></td></tr></tfoot></table>
+      ${lines.filter((l) => l.item && Q.orderLimit(site, l.item)).map((l) => { const lim = Q.orderLimit(site, l.item); const msg = +l.qty > 0 ? Q.limitCheck(site, l.item, +l.qty) : ''; return html`<${UI.Callout} keep kind=${msg ? 'bad' : 'info'}>${msg || `${l.item}: limit ${lim.perOrder ? lim.perOrder + ' per order' : ''}${lim.perOrder && lim.perPeriod ? ' · ' : ''}${lim.perPeriod ? `${lim.perPeriod} per ${lim.days} days (${U.qty(Q.orderedInPeriod(site, l.item, lim.days))} ordered so far)` : ''}`}<//>`; })}
+      <${UI.PopNotes} items=${lines.map((l) => l.item)} />
       <div class="row"><${UI.Btn} small icon="ph-plus" onClick=${() => setLines([...lines, { item: '', qty: '' }])}>Add line<//>${Q.modOn('approvals') && val > Q.settings().tier2 && html`<${UI.Tag} kind="warn">Over ${U.money0(Q.settings().tier2)} — needs Tier 2<//>`}</div>
     <//>`;
   }
@@ -276,12 +284,15 @@
           <div class="grid g3">${cat.map((it) => { const a = it.aliases.find((x) => x.site === site); const av = Q.available(site, it.id); return html`<div class="panel tight">
             <span class="kicker" style=${{ fontSize: '11px' }}>${a ? a.part : it.id}</span><b>${a ? a.desc : it.name}</b><span class="muted small">${it.id} · ${it.container} ${it.size}</span>
             <div class="row"><span class="num">${U.money(it.price)} / ${it.uom}</span><span class="spacer"></span><${UI.Tag} kind=${av > 0 ? 'ok' : 'warn'}>${av > 0 ? tr('In stock') : tr('Backorder')}<//></div>
+            ${Q.orderLimit(site, it.id) && html`<span class="small limit-note" style=${{ color: 'oklch(0.42 0.12 60)' }}>${Q.limitText(site, it.id)}</span>`}
             <div class="row nowrap"><${UI.Btn} small icon="ph-minus" disabled=${!cart[it.id]} onClick=${() => setCart({ ...cart, [it.id]: Math.max(0, (cart[it.id] || 0) - 1) })} /><span class="num" style=${{ minWidth: '30px', textAlign: 'center', fontWeight: 700 }}>${cart[it.id] || 0}</span><${UI.Btn} small kind="primary" icon="ph-plus" onClick=${() => setCart({ ...cart, [it.id]: (cart[it.id] || 0) + 1 })} /></div>
           </div>`; })}${!cat.length && html`<${UI.Empty}>${S.nav.lang === 'es' ? 'No hay artículos en el catálogo de ' + dept : 'No items in the ' + dept + ' catalog.'}<//>`}</div>
         </div>
         <${UI.Panel} title="Requisition" style=${{ position: 'sticky', top: '90px' }}>
           ${lines.map(([k, v]) => html`<div class="row nowrap"><span style=${{ flex: 1 }}>${k} · ${Q.itemName(k)}</span><span class="num">${v} × ${U.money(Q.price(k))}</span><${UI.Btn} small kind="ghost" icon="ph-x" onClick=${() => setCart({ ...cart, [k]: 0 })} /></div>`)}
           ${!lines.length && html`<span class="muted">${tr('Tap + on an item to add it.')}</span>`}
+          ${lines.map(([k, v]) => Q.limitCheck(site, k, v)).filter(Boolean).map((m) => html`<div class="callout bad limit-bad"><${UI.Icon} n="ph-warning" /><div>${m}</div></div>`)}
+          <${UI.PopNotes} items=${lines.map(([k]) => k)} />
           <div class="row"><b>${tr('Total')}</b><span class="spacer"></span><b class="num">${U.money(total)}</b></div>
           ${Q.modOn('approvals') && html`<span class="muted small">${total > Q.settings().tier2 ? (S.nav.lang === 'es' ? `Más de ${U.money0(Q.settings().tier2)}: Supervisor 1 y luego Supervisor 2` : `Over ${U.money0(Q.settings().tier2)}: Supervisor 1 then Supervisor 2`) : tr('Goes to Supervisor 1 for approval')}</span>`}
           <${UI.Btn} kind="primary" disabled=${!lines.length || !Q.can('requisition')} onClick=${submit}>Submit requisition<//>

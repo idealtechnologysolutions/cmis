@@ -55,7 +55,7 @@
     ];
 
     /* ── Items (ERP item master + CMIS fields) ────────────────────── */
-    const I = (o) => ({ status: 'Active', lotReq: true, expReq: true, serial: false, kit: false, comps: [], aliases: [], ...o });
+    const I = (o) => { const x = { status: 'Active', lotReq: true, expReq: true, serial: false, kit: false, comps: [], aliases: [], alts: [], notes: [], limits: {}, ownership: 'Stock', ownedBy: '', ...o }; x.trackBy = x.trackBy || (x.serial ? 'Serial' : x.lotReq ? 'Lot & quantity' : 'Quantity only'); if (x.fn && x.fn.pick) x.fn.count = x.fn.pick; return x; };
     const items = [
       I({ id: 'CH-1001', name: 'Two-part epoxy adhesive 50 ml', uom: 'EA', erpSys: 'Sage', erpCode: 'CH1001', mfr: 'Henkel', mpn: 'EA-9394-50', barcode: '0084910001001', container: 'Dual cartridge', size: '50 ml', haz: { cls: 'Irritant', un: '—', signal: 'Warning', sds: 'SDS-1001 rev 4', sdsDate: '2026-02-11' }, shelf: 12, cost: 31.4, price: 38, cat: 'Adhesives', storage: 'Cold storage 2–8 °C', expRule: 'Earlier of the two', vendors: [{ v: 'V-100', primary: true, uom: 'EA' }, { v: 'V-110', primary: false, uom: 'EA' }], uoms: [{ code: 'EA', name: 'Each', conv: 1 }, { code: 'BX10', name: 'Box of 10', conv: 10 }], fn: { pick: 'EA', receive: 'BX10', count: 'EA', issue: 'EA' } }),
       I({ id: 'CH-1002', name: 'Isopropyl alcohol 99% 1 gal', uom: 'GAL', erpSys: 'Sage', erpCode: 'CH1002', mfr: 'Avantor', mpn: 'IPA99-1G', barcode: '0084910001002', container: 'Metal can', size: '1 gal', haz: { cls: 'Flammable · Class 3', un: 'UN1219', signal: 'Danger', sds: 'SDS-1002 rev 7', sdsDate: '2025-11-03' }, shelf: 36, cost: 19.8, price: 24, cat: 'Solvents', storage: 'Flammable cabinet', expRule: 'Manufacturer expiration', vendors: [{ v: 'V-110', primary: true, uom: 'GAL' }], uoms: [{ code: 'GAL', name: 'Gallon', conv: 1 }, { code: 'QT', name: 'Quart', conv: 0.25 }, { code: 'CS4', name: 'Case of 4 gal', conv: 4 }], fn: { pick: 'GAL', receive: 'CS4', count: 'GAL', issue: 'QT' } }),
@@ -236,7 +236,7 @@
       ['m:config', 'Screens', 'Site configuration'], ['m:tiers', 'Screens', 'Tiered setup'], ['m:users', 'Screens', 'Users & roles'], ['m:partners', 'Screens', 'Customers & vendors'], ['m:imports', 'Screens', 'Import & labels'], ['m:integrations', 'Screens', 'Integrations'], ['m:system', 'Screens', 'System & jobs'], ['m:scanner', 'Screens', 'Scanner'],
       ['itemEdit', 'Items', 'Create and edit items'], ['binEdit', 'Items', 'Create and edit bins'], ['lotEdit', 'Items', 'Edit lot data'], ['mmEdit', 'Items', 'Edit min / max'],
       ['receive', 'Inventory', 'Receive & put away'], ['transfer', 'Inventory', 'Move stock'], ['adjust', 'Inventory', 'Post adjustments'], ['adjustBig', 'Inventory', 'Adjust above the limit'], ['override', 'Inventory', 'Override approved bin'], ['approveVar', 'Inventory', 'Approve count variances'], ['unpost', 'Inventory', 'Request unpost / void'], ['approveUnpost', 'Inventory', 'Approve unpost / void'], ['hold', 'Inventory', 'Place and release holds'], ['kitBuild', 'Inventory', 'Build kits, part out, downpack'], ['discard', 'Inventory', 'Recertify and discard expired'],
-      ['po', 'Orders', 'Create and edit POs'], ['requisition', 'Orders', 'Create requisitions'], ['orderOnBehalf', 'Orders', 'Order on behalf of a customer'], ['t1', 'Orders', 'Approve outbound · Tier 1'], ['t2', 'Orders', 'Approve outbound · Tier 2'], ['ship', 'Orders', 'Pick & ship orders'], ['returns', 'Orders', 'Process returns'],
+      ['po', 'Orders', 'Create and edit POs'], ['approvePO', 'Orders', 'Approve POs above the site limit'], ['requisition', 'Orders', 'Create requisitions'], ['orderOnBehalf', 'Orders', 'Order on behalf of a customer'], ['t1', 'Orders', 'Approve outbound · Tier 1'], ['t2', 'Orders', 'Approve outbound · Tier 2'], ['ship', 'Orders', 'Pick & ship orders'], ['returns', 'Orders', 'Process returns'],
       ['configure', 'Admin', 'Configure site modules'], ['manageUsers', 'Admin', 'Manage all users, sites & roles'], ['manageSiteUsers', 'Admin', 'Manage users at own sites'], ['roleEdit', 'Admin', 'Create and edit roles'], ['import', 'Admin', 'Import data'], ['env', 'Admin', 'Switch environment'],
       ['customReports', 'Reports', 'Build custom reports'], ['schedule', 'Reports', 'Schedule reports & alerts'], ['exportAudit', 'Reports', 'Export audit log'],
     ].map(([k, area, name]) => ({ k, area, name }));
@@ -244,7 +244,7 @@
     const allKeys = permList.map((p) => p.k);
     const roles = [
       { name: 'Chemico Admin', desc: 'Everything, every site', base: true, perms: allKeys },
-      { name: 'Site Supervisor', desc: 'Runs a site: stock, counts, orders, approvals, site users', base: true, perms: [...M('dashboard inbox approvals items kits bins lots inventory pit quick transactions transfers counts expired reorder purchasing receiving outbound returns status review reports analytics coolant audit tiers users partners imports scanner'), 'itemEdit', 'binEdit', 'lotEdit', 'mmEdit', 'receive', 'transfer', 'adjust', 'adjustBig', 'override', 'approveVar', 'unpost', 'approveUnpost', 'hold', 'kitBuild', 'discard', 'po', 'requisition', 'orderOnBehalf', 'ship', 'returns', 'manageSiteUsers', 'import', 'customReports', 'schedule', 'exportAudit'] },
+      { name: 'Site Supervisor', desc: 'Runs a site: stock, counts, orders, approvals, site users', base: true, perms: [...M('dashboard inbox approvals items kits bins lots inventory pit quick transactions transfers counts expired reorder purchasing receiving outbound returns status review reports analytics coolant audit tiers users partners imports scanner'), 'itemEdit', 'binEdit', 'lotEdit', 'mmEdit', 'receive', 'transfer', 'adjust', 'adjustBig', 'override', 'approveVar', 'unpost', 'approveUnpost', 'hold', 'kitBuild', 'discard', 'po', 'approvePO', 'requisition', 'orderOnBehalf', 'ship', 'returns', 'manageSiteUsers', 'import', 'customReports', 'schedule', 'exportAudit'] },
       { name: 'Site Technician', desc: 'Receives, moves, counts and ships', base: true, perms: [...M('dashboard inbox items kits bins lots inventory quick transactions transfers counts expired receiving outbound returns status review reports scanner'), 'receive', 'transfer', 'adjust', 'unpost', 'kitBuild', 'ship', 'returns'] },
       { name: 'Site Buyer', desc: 'Reorders and purchases — cannot adjust stock (ULA)', base: true, perms: [...M('dashboard inbox items lots inventory pit reorder purchasing receiving status reports analytics partners'), 'po', 'mmEdit'] },
       { name: 'Supervisor · Tier 1', desc: 'Customer approver, first step', base: true, perms: [...M('dashboard inbox approvals inventory lots status outbound portal reports audit'), 'requisition', 't1'] },
@@ -254,6 +254,40 @@
       { name: 'Report Viewer', desc: 'Customer user who only reads reports', base: true, perms: [...M('dashboard reports analytics status')] },
       { name: 'Auditor', desc: 'Read-only, with audit export', base: true, perms: [...M('dashboard inventory pit lots transactions status reports analytics audit'), 'exportAudit'] },
     ];
+
+    /* ── FlowTrac manual additions (7 Dec): notes, alternate part numbers, ownership, order limits ── */
+    (() => {
+      const it = (id) => items.find((x) => x.id === id);
+      it('CH-1002').notes = [{ text: 'Flammable: keep away from heat and sparks. Ground and bond the drum before dispensing.', popup: true, file: 'SDS-1002 rev 7.pdf', by: 'Nick Lewis', at: '2026-09-12 10:05' }];
+      it('CH-1002').limits = { chi: { perOrder: 10, perPeriod: 30, days: 30 }, mxl: { perOrder: 10, perPeriod: 30, days: 30 } };
+      it('CH-1003').alts = ['PR1776B2-6OZ', 'PPG-PR1776-6'];
+      it('CH-1003').notes = [{ text: 'Store at 2–8 °C. Thaw 30 minutes before use; do not refreeze.', popup: true, file: '', by: 'Karen Holt', at: '2026-08-30 14:20' }];
+      it('CH-1011').ownership = 'Account owned'; it('CH-1011').ownedBy = 'C-BOE';
+    })();
+    /* Sprint 1: programs, the ERP item master and the Sage → P21 cutover map */
+    const programs = [
+      { id: 'aero', name: 'ULA · Aero', sites: ['ula'] },
+      { id: 'mex', name: 'Mexico', sites: ['chi', 'mxl', 'slp'] },
+      { id: 'boe', name: 'Boeing', sites: ['boe'] },
+      { id: 'auto', name: 'Wentzville · Auto', sites: ['gm'] },
+      { id: 'std', name: 'Standard (demo)', sites: ['std'] },
+    ];
+    // ERP item master housed in CMIS: every linked item, plus ERP items not yet linked to a CMIS item
+    const erpItems = items.map((i) => ({ sys: i.erpSys, code: i.erpCode, desc: i.name, uom: i.uom, container: i.container, size: i.size, cost: i.cost }));
+    [['Sage', 'CH2001', 'Aqueous parts cleaner 1 L', 'EA', 'Bottle', '1 L', 12.5], ['Sage', 'CH2002', 'Epoxy primer, customer-owned 1 qt', 'QT', 'Metal can', '1 qt', 9], ['Sage', 'CH2003', 'Masking tape 2 in', 'RL', 'Roll', '60 yd', 6.4],
+     ['P21', 'CH-2101', 'Coolant concentrate, synthetic', 'GAL', 'Jug', '1 gal', 28], ['P21', 'CH-2102', 'Tapping fluid 16 oz', 'EA', 'Bottle', '16 oz', 11.2]]
+      .forEach(([sys, code, desc, uom, container, size, cost]) => erpItems.push({ sys, code, desc, uom, container, size, cost }));
+    // Proposed P21 item for each Sage item (P21 uses the customer code). Editable on the cutover screen.
+    const cutMap = {};
+    items.filter((i) => i.erpSys === 'Sage').forEach((i) => (cutMap[i.id] = i.id));
+    [['P21', 'CH-1001', 'Two-part epoxy adhesive 50 ml', 'EA'], ['P21', 'CH-1002', 'Isopropyl alcohol 99% 1 gal', 'GAL'], ['P21', 'CH-1003', 'Polysulfide sealant 6 oz cartridge', 'EA'], ['P21', 'CH-1004', 'Primer, epoxy, 1 qt', 'QT'], ['P21', 'CH-1005', 'Solvent wipes, 100 ct', 'PK'], ['P21', 'CH-1006', 'Threadlocker, medium strength 50 ml', 'EA'], ['P21', 'CH-1007', 'Corrosion inhibitor aerosol 12 oz', 'CN'], ['P21', 'CH-1009', 'Sealant kit · 4 cartridges + 4 nozzles', 'KT'], ['P21', 'CH-1010', 'Static mixing nozzle', 'EA'], ['P21', 'CH-1011', 'Frozen sealant syringe 3 cc', 'EA'], ['P21', 'CH-1012', 'Isopropyl alcohol 99% 1 qt', 'QT']]
+      .forEach(([sys, code, desc, uom]) => { if (!erpItems.some((e) => e.sys === sys && e.code === code)) erpItems.push({ sys, code, desc, uom, container: '', size: '', cost: 0 }); });
+
+    /* Bin types: what stock in each type counts as (FlowTrac's four flags) */
+    const binTypes = {};
+    ['Flammable cabinet', 'Shelf', 'Aerosol cage', 'Cold storage', 'Freezer', 'Floor', 'Receiving staging'].forEach((t) => (binTypes[t] = { onHand: true, avail: true, transfer: true, receive: true }));
+    binTypes['Quarantine / inspection'] = { onHand: true, avail: false, transfer: true, receive: true };
+    binTypes['Expired / waste staging'] = { onHand: true, avail: false, transfer: true, receive: false };
 
     /* ── Modules and site settings ─────────────────────────────────── */
     const mods = [
@@ -287,8 +321,8 @@
       boe: { ...base, scanning: 1, rfid: 1, sphera: 1, binTags: 1, portal: 0 },
       gm: { ...base, outbound: 0, countUsage: 1, orderStatus: 1, coolant: 1 },
     };
-    const sb = { binEnforce: 'Warn', variance: 5, tier2: 500, t1: 's1', t2: 's2', notify: 'Email + in-app', lang: 'en', refData: 'Every 4 h', receiveTo: 'Final bin', adjustLimit: 50, unpostApproval: true, lotLevel: 'Item', staleDays: 30, expiryWarn: 30, fefo: true, zeroCost: 'Block' };
-    const settings = { ula: { ...sb, binEnforce: 'Block' }, chi: { ...sb, lang: 'es' }, mxl: { ...sb, lang: 'es' }, slp: { ...sb, lang: 'es' }, std: { ...sb }, boe: { ...sb, lotLevel: 'Customer + warehouse' }, gm: { ...sb, receiveTo: 'Staging, then put away' } };
+    const sb = { poApproval: 0, binEnforce: 'Warn', variance: 5, tier2: 500, t1: 's1', t2: 's2', notify: 'Email + in-app', lang: 'en', refData: 'Every 4 h', receiveTo: 'Final bin', adjustLimit: 50, unpostApproval: true, lotLevel: 'Item', staleDays: 30, expiryWarn: 30, fefo: true, zeroCost: 'Block' };
+    const settings = { ula: { ...sb, binEnforce: 'Block', poApproval: 2500 }, chi: { ...sb, lang: 'es' }, mxl: { ...sb, lang: 'es' }, slp: { ...sb, lang: 'es' }, std: { ...sb }, boe: { ...sb, lotLevel: 'Customer + warehouse' }, gm: { ...sb, receiveTo: 'Staging, then put away' } };
 
     /* ── Outbound orders ───────────────────────────────────────────── */
     const L = (item, qty) => ({ item, qty, picked: 0 });
@@ -481,7 +515,7 @@
     const usageF = { ula: 1, chi: 0.8, mxl: 0.6, slp: 1.5, std: 0.5, boe: 0.4, gm: 1.2 };
 
     return {
-      v: 3, sites, warehouses, costCenters, vendors, customers, items, bins, lots, inv, binMM, whMM, approved, users, groups, roles, permList, mods, modules, settings,
+      v: 5, binTypes, programs, erpItems, erpHolds: [], cutover: { map: cutMap, done: '' }, sites, warehouses, costCenters, vendors, customers, items, bins, lots, inv, binMM, whMM, approved, users, groups, roles, permList, mods, modules, settings,
       orders, pos, transfers, counts, countLines, lastCount, reviews, txns, audit, savedReports, schedules, alerts, inbox, jobs, erpQueue, tiers, lotFields, usage30, usageF,
       returns: [], unpostReqs: [{ id: 'UP-01', site: 'ula', txn: 'T1004', reason: 'Wrong can recorded — the leaking can was from A-02-05', by: 'Marcus Reed', when: '2026-10-05 07:30', status: 'Pending' }],
       seq: { po: 77900, so: 24600, to: 1030, cc: 520, adj: 50, rt: 10, kit: 10, txn: 2000, rq: 7720 },

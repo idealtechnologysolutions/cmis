@@ -52,7 +52,7 @@
         ${(prefs.waiting !== false || prefs.recent !== false) && html`<${UI.Section} title=${prefs.waiting !== false ? 'Waiting on someone' : 'Recent activity'}>
           ${prefs.waiting !== false && html`
           ${appr.slice(0, 5).map((p) => {
-            const t = p.o ? { icon: 'ph-seal-check', title: `${p.o.id} · ${p.o.dept}`, sub: `${p.type} · ${U.money0(Q.orderValue(p.o))} · ${p.o.requester}`, st: U.chip('Your decision', 'warn') } : p.l ? { icon: 'ph-clipboard-text', title: `${p.l.cc} · ${p.l.bin} · ${p.l.item}`, sub: `Count variance: expected ${U.qty(p.l.exp)}, counted ${U.qty(p.l.cnt)}`, st: U.chip('Approve', 'warn') } : { icon: 'ph-arrow-u-up-left', title: `Unpost ${p.r.txn}`, sub: p.r.reason, st: U.chip('Approve', 'warn') };
+            const t = p.o ? { icon: 'ph-seal-check', title: `${p.o.id} · ${p.o.dept}`, sub: `${p.type} · ${U.money0(Q.orderValue(p.o))} · ${p.o.requester}`, st: U.chip('Your decision', 'warn') } : p.l ? { icon: 'ph-clipboard-text', title: `${p.l.cc} · ${p.l.bin} · ${p.l.item}`, sub: `Count variance: expected ${U.qty(p.l.exp)}, counted ${U.qty(p.l.cnt)}`, st: U.chip('Approve', 'warn') } : p.p ? { icon: 'ph-receipt', title: `${p.p.id} · ${Q.vendor(p.p.vendor).name}`, sub: `PO over the approval limit · ${U.money0(U.sum(p.p.lines, (l) => l.ord * l.cost))}`, st: U.chip('Approve', 'warn') } : { icon: 'ph-arrow-u-up-left', title: `Unpost ${p.r.txn}`, sub: p.r.reason, st: U.chip('Approve', 'warn') };
             return html`<button class="row nowrap top" style=${{ background: 'none', border: 'none', padding: '8px 0', cursor: 'pointer', textAlign: 'left', color: 'var(--color-text)' }} onClick=${() => A.go('approvals')}>
               <${UI.Icon} n=${t.icon} c="var(--color-accent-700)" /><span class="stack" style=${{ gap: 0, flex: 1 }}><span style=${{ fontWeight: 600 }}>${t.title}</span><span class="muted small">${t.sub}</span></span><${UI.Tag} chip=${t.st} /></button>`;
           })}
@@ -127,6 +127,9 @@
     const orders = items.filter((x) => x.o);
     const counts = items.filter((x) => x.l);
     const unposts = items.filter((x) => x.r);
+    const pos = items.filter((x) => x.p);
+    const [poRej, setPoRej] = useState(null);
+    const [poOpen, setPoOpen] = useState(null);
     const set = Q.settings();
     return html`
       ${!items.length && html`<${UI.Empty} icon="ph-seal-check">Inbox clear. New requests arrive here and by ${set.notify.toLowerCase()}.<//>`}
@@ -140,6 +143,16 @@
           { key: 'step', label: 'Step', text: (o) => (o.status === 'pending_s1' ? 'Supervisor 1' : 'Supervisor 2') },
           { key: 'since', label: 'Since', text: (o) => (o.hist[o.hist.length - 1] || {}).when || o.created },
           { key: 'go', label: '', sort: false, render: (o) => html`<${UI.Btn} small kind="primary" onClick=${() => setOpen(o.id)}>Review<//>` },
+        ]} />
+      <//>`}
+      ${pos.length > 0 && html`<${UI.Section} title="Purchase orders over the approval limit" kicker=${`POs above ${U.money0(set.poApproval)} wait here before they reach ${Q.site().erp}`}>
+        <${UI.DataTable} id="appr-pos" rows=${pos.map((x) => x.p)} onRow=${(p) => setPoOpen(p.id)} exportName="POs waiting for approval" cols=${[
+          { key: 'id', label: 'PO', render: (p) => html`<b>${p.id}</b>` },
+          { key: 'vendor', label: 'Vendor', text: (p) => Q.vendor(p.vendor).name },
+          { key: 'lines', label: 'Lines', text: (p) => p.lines.map((l) => `${U.qty(l.ord)} × ${l.item}`).join(', ') },
+          { key: 'val', label: 'Value', align: 'right', text: (p) => U.money0(U.sum(p.lines, (l) => l.ord * l.cost)), sortVal: (p) => U.sum(p.lines, (l) => l.ord * l.cost) },
+          { key: 'ordered', label: 'Created' },
+          { key: 'a', label: '', sort: false, render: (p) => html`<div class="row nowrap"><${UI.Btn} small kind="primary" onClick=${(e) => { e.stopPropagation(); UI.act(A.decidePO(p.id, true), 'PO approved · sent to the ERP'); }}>Approve<//><${UI.Btn} small onClick=${(e) => { e.stopPropagation(); setPoRej(p.id); }}>Reject<//></div>` },
         ]} />
       <//>`}
       ${counts.length > 0 && html`<${UI.Section} title="Count variances over the threshold" kicker=${`Over ${set.variance}% needs a supervisor`}>
@@ -158,8 +171,10 @@
         ]} />
       <//>`}
       ${open && CMIS.OrderDrawer && html`<${CMIS.OrderDrawer} id=${open} onClose=${() => setOpen(null)} />`}
+      ${poOpen && CMIS.PODrawer && html`<${CMIS.PODrawer} id=${poOpen} onClose=${() => setPoOpen(null)} />`}
+      ${poRej && html`<${UI.Confirm} title=${'Reject ' + poRej} reason reasonLabel="Comment (kept on the PO)" okLabel="Reject" onOk=${(r) => UI.act(A.decidePO(poRej, false, r), 'PO rejected')} onClose=${() => setPoRej(null)} />`}
       ${rej && html`<${UI.Confirm} title="Reject unpost request" reason reasonLabel="Comment (sent to the requester)" okLabel="Reject" onOk=${(r) => UI.act(A.decideUnpost(rej, false, r), 'Request rejected')} onClose=${() => setRej(null)} />`}
     `;
   }
-  CMIS.screen('approvals', { title: 'Approvals', icon: 'ph-seal-check', kicker: 'Overview', desc: 'Decisions waiting on you at this site: orders, count variances and unpost requests.', render: Approvals });
+  CMIS.screen('approvals', { title: 'Approvals', icon: 'ph-seal-check', kicker: 'Overview', desc: 'Decisions waiting on you at this site: orders, purchase orders over the limit, count variances and unpost requests.', render: Approvals });
 })();

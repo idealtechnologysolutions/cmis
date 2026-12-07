@@ -126,6 +126,38 @@ Every row from the gap analysis, with where it now lives. **Built** = works in t
 | Admin | Xero, QuickBooks, Shopify, ShipStation | Confirm | Integrations → Other FlowTrac connectors |
 | Scanner | Mobile scanner | Built | `scanner.html` |
 
+### Added 7 Dec 2026 from the FlowTrac user manual (Ch00–Ch15)
+
+| Area | FlowTrac function | Status | Where |
+|---|---|---|---|
+| Locations | Bin-type flags: on hand / available / transferable / receivable | Built | Bins → Bin types & rules (switches, audited) |
+| Receiving | Order Authorization — POs over a limit need approval before the ERP | Built | Site configuration → PO approval; Approvals; PO drawer |
+| Receiving | Damaged goods at receipt (Damaged bin) | Built | Receive dialog → Damaged qty + reason → quarantine bin |
+| Products | Track By (quantity only / lot & quantity / serial) | Built | Items → Edit → Track by (locked once used) |
+| Products | Stock type / Owned By (account-owned items) | Built | Items → Edit → Stock type; owner carried on new lots |
+| Products | Alternate (interchange) part numbers | Built | Items → Edit → Alternate part numbers; top search |
+| Products | Pop-up notes with attachment | Built | Items → Notes; shows on receive, move, issue, adjust, new order |
+| Orders | Pick-account order limits (per order, per period) | Built | Items → Order limits; enforced on New order |
+| Moves | Warehouse Transfer Needs | Built | Warehouse transfers → Suggested transfers → Create transfer |
+
+### Merged 7 Dec 2026 from Sprint 1 Item Maintenance v6 and Web v9
+
+| Area | Rule (source) | Status | Where |
+|---|---|---|---|
+| Items | Programs; customer item code unique within its program (v6) | Built | Items → Customer parts (program column, check per program) |
+| Items | ERP item chosen from the ERP item master, read-only header, "not found" hint (v6) | Built | Items → New item / Edit |
+| Items | ERP link locked once the item has transactions — only the cutover changes it (v6) | Built | Item save rule |
+| Items | Count and Pick share one UOM (Chemico Review 2) | Built | Items → UOMs → "Pick and count" |
+| Items | Upload UOMs — Admins only, 4-decimal conversions (v6) | Built | Items → UOMs → Upload UOMs |
+| Items | Expiry rules: receipt date + N days, entered at receipt (v6 / F001) | Built | Items → Edit → Expiry used for status and FEFO |
+| Items | Allowed vendors on hold until Sprint 7 (Chemico) | Preview only | Items → Vendors |
+| Integrations | ERP item sync: Sage Excel upload twice a month, P21 on every change; Standard UOM change held + Admins alerted (v6) | Built (simulated) | Integrations → ERP item sync |
+| Integrations | Sage → P21 cutover with consolidation, UOM check, stored qty unchanged (v6) | Built | Integrations → Sage → P21 cutover |
+| Receiving | Over-receipt warning, logged on post (v9) | Built | Receive dialog; Audit log "Over-receipt" |
+| Purchasing | One vendor per PO, each item once per PO (v9) | Built | PO save rule; Reorder combines lines |
+| Reorder | Past-due open POs banner (v9) | Built | Min/max & reorder |
+| Moves | Adjustment reasons Customer usage and Downpack (v9) | Built | Quick actions → Adjust |
+
 ## C. FlowTrac problems (Chapter 15 register) designed out
 
 | FlowTrac problem | Severity | How the prototype prevents it | Check it |

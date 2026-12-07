@@ -14076,7 +14076,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     ];
 
     /* ── Items (ERP item master + CMIS fields) ────────────────────── */
-    const I = (o) => ({ status: 'Active', lotReq: true, expReq: true, serial: false, kit: false, comps: [], aliases: [], ...o });
+    const I = (o) => { const x = { status: 'Active', lotReq: true, expReq: true, serial: false, kit: false, comps: [], aliases: [], alts: [], notes: [], limits: {}, ownership: 'Stock', ownedBy: '', ...o }; x.trackBy = x.trackBy || (x.serial ? 'Serial' : x.lotReq ? 'Lot & quantity' : 'Quantity only'); if (x.fn && x.fn.pick) x.fn.count = x.fn.pick; return x; };
     const items = [
       I({ id: 'CH-1001', name: 'Two-part epoxy adhesive 50 ml', uom: 'EA', erpSys: 'Sage', erpCode: 'CH1001', mfr: 'Henkel', mpn: 'EA-9394-50', barcode: '0084910001001', container: 'Dual cartridge', size: '50 ml', haz: { cls: 'Irritant', un: '—', signal: 'Warning', sds: 'SDS-1001 rev 4', sdsDate: '2026-02-11' }, shelf: 12, cost: 31.4, price: 38, cat: 'Adhesives', storage: 'Cold storage 2–8 °C', expRule: 'Earlier of the two', vendors: [{ v: 'V-100', primary: true, uom: 'EA' }, { v: 'V-110', primary: false, uom: 'EA' }], uoms: [{ code: 'EA', name: 'Each', conv: 1 }, { code: 'BX10', name: 'Box of 10', conv: 10 }], fn: { pick: 'EA', receive: 'BX10', count: 'EA', issue: 'EA' } }),
       I({ id: 'CH-1002', name: 'Isopropyl alcohol 99% 1 gal', uom: 'GAL', erpSys: 'Sage', erpCode: 'CH1002', mfr: 'Avantor', mpn: 'IPA99-1G', barcode: '0084910001002', container: 'Metal can', size: '1 gal', haz: { cls: 'Flammable · Class 3', un: 'UN1219', signal: 'Danger', sds: 'SDS-1002 rev 7', sdsDate: '2025-11-03' }, shelf: 36, cost: 19.8, price: 24, cat: 'Solvents', storage: 'Flammable cabinet', expRule: 'Manufacturer expiration', vendors: [{ v: 'V-110', primary: true, uom: 'GAL' }], uoms: [{ code: 'GAL', name: 'Gallon', conv: 1 }, { code: 'QT', name: 'Quart', conv: 0.25 }, { code: 'CS4', name: 'Case of 4 gal', conv: 4 }], fn: { pick: 'GAL', receive: 'CS4', count: 'GAL', issue: 'QT' } }),
@@ -14257,7 +14257,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       ['m:config', 'Screens', 'Site configuration'], ['m:tiers', 'Screens', 'Tiered setup'], ['m:users', 'Screens', 'Users & roles'], ['m:partners', 'Screens', 'Customers & vendors'], ['m:imports', 'Screens', 'Import & labels'], ['m:integrations', 'Screens', 'Integrations'], ['m:system', 'Screens', 'System & jobs'], ['m:scanner', 'Screens', 'Scanner'],
       ['itemEdit', 'Items', 'Create and edit items'], ['binEdit', 'Items', 'Create and edit bins'], ['lotEdit', 'Items', 'Edit lot data'], ['mmEdit', 'Items', 'Edit min / max'],
       ['receive', 'Inventory', 'Receive & put away'], ['transfer', 'Inventory', 'Move stock'], ['adjust', 'Inventory', 'Post adjustments'], ['adjustBig', 'Inventory', 'Adjust above the limit'], ['override', 'Inventory', 'Override approved bin'], ['approveVar', 'Inventory', 'Approve count variances'], ['unpost', 'Inventory', 'Request unpost / void'], ['approveUnpost', 'Inventory', 'Approve unpost / void'], ['hold', 'Inventory', 'Place and release holds'], ['kitBuild', 'Inventory', 'Build kits, part out, downpack'], ['discard', 'Inventory', 'Recertify and discard expired'],
-      ['po', 'Orders', 'Create and edit POs'], ['requisition', 'Orders', 'Create requisitions'], ['orderOnBehalf', 'Orders', 'Order on behalf of a customer'], ['t1', 'Orders', 'Approve outbound · Tier 1'], ['t2', 'Orders', 'Approve outbound · Tier 2'], ['ship', 'Orders', 'Pick & ship orders'], ['returns', 'Orders', 'Process returns'],
+      ['po', 'Orders', 'Create and edit POs'], ['approvePO', 'Orders', 'Approve POs above the site limit'], ['requisition', 'Orders', 'Create requisitions'], ['orderOnBehalf', 'Orders', 'Order on behalf of a customer'], ['t1', 'Orders', 'Approve outbound · Tier 1'], ['t2', 'Orders', 'Approve outbound · Tier 2'], ['ship', 'Orders', 'Pick & ship orders'], ['returns', 'Orders', 'Process returns'],
       ['configure', 'Admin', 'Configure site modules'], ['manageUsers', 'Admin', 'Manage all users, sites & roles'], ['manageSiteUsers', 'Admin', 'Manage users at own sites'], ['roleEdit', 'Admin', 'Create and edit roles'], ['import', 'Admin', 'Import data'], ['env', 'Admin', 'Switch environment'],
       ['customReports', 'Reports', 'Build custom reports'], ['schedule', 'Reports', 'Schedule reports & alerts'], ['exportAudit', 'Reports', 'Export audit log'],
     ].map(([k, area, name]) => ({ k, area, name }));
@@ -14265,7 +14265,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const allKeys = permList.map((p) => p.k);
     const roles = [
       { name: 'Chemico Admin', desc: 'Everything, every site', base: true, perms: allKeys },
-      { name: 'Site Supervisor', desc: 'Runs a site: stock, counts, orders, approvals, site users', base: true, perms: [...M('dashboard inbox approvals items kits bins lots inventory pit quick transactions transfers counts expired reorder purchasing receiving outbound returns status review reports analytics coolant audit tiers users partners imports scanner'), 'itemEdit', 'binEdit', 'lotEdit', 'mmEdit', 'receive', 'transfer', 'adjust', 'adjustBig', 'override', 'approveVar', 'unpost', 'approveUnpost', 'hold', 'kitBuild', 'discard', 'po', 'requisition', 'orderOnBehalf', 'ship', 'returns', 'manageSiteUsers', 'import', 'customReports', 'schedule', 'exportAudit'] },
+      { name: 'Site Supervisor', desc: 'Runs a site: stock, counts, orders, approvals, site users', base: true, perms: [...M('dashboard inbox approvals items kits bins lots inventory pit quick transactions transfers counts expired reorder purchasing receiving outbound returns status review reports analytics coolant audit tiers users partners imports scanner'), 'itemEdit', 'binEdit', 'lotEdit', 'mmEdit', 'receive', 'transfer', 'adjust', 'adjustBig', 'override', 'approveVar', 'unpost', 'approveUnpost', 'hold', 'kitBuild', 'discard', 'po', 'approvePO', 'requisition', 'orderOnBehalf', 'ship', 'returns', 'manageSiteUsers', 'import', 'customReports', 'schedule', 'exportAudit'] },
       { name: 'Site Technician', desc: 'Receives, moves, counts and ships', base: true, perms: [...M('dashboard inbox items kits bins lots inventory quick transactions transfers counts expired receiving outbound returns status review reports scanner'), 'receive', 'transfer', 'adjust', 'unpost', 'kitBuild', 'ship', 'returns'] },
       { name: 'Site Buyer', desc: 'Reorders and purchases — cannot adjust stock (ULA)', base: true, perms: [...M('dashboard inbox items lots inventory pit reorder purchasing receiving status reports analytics partners'), 'po', 'mmEdit'] },
       { name: 'Supervisor · Tier 1', desc: 'Customer approver, first step', base: true, perms: [...M('dashboard inbox approvals inventory lots status outbound portal reports audit'), 'requisition', 't1'] },
@@ -14275,6 +14275,40 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       { name: 'Report Viewer', desc: 'Customer user who only reads reports', base: true, perms: [...M('dashboard reports analytics status')] },
       { name: 'Auditor', desc: 'Read-only, with audit export', base: true, perms: [...M('dashboard inventory pit lots transactions status reports analytics audit'), 'exportAudit'] },
     ];
+
+    /* ── FlowTrac manual additions (7 Dec): notes, alternate part numbers, ownership, order limits ── */
+    (() => {
+      const it = (id) => items.find((x) => x.id === id);
+      it('CH-1002').notes = [{ text: 'Flammable: keep away from heat and sparks. Ground and bond the drum before dispensing.', popup: true, file: 'SDS-1002 rev 7.pdf', by: 'Nick Lewis', at: '2026-09-12 10:05' }];
+      it('CH-1002').limits = { chi: { perOrder: 10, perPeriod: 30, days: 30 }, mxl: { perOrder: 10, perPeriod: 30, days: 30 } };
+      it('CH-1003').alts = ['PR1776B2-6OZ', 'PPG-PR1776-6'];
+      it('CH-1003').notes = [{ text: 'Store at 2–8 °C. Thaw 30 minutes before use; do not refreeze.', popup: true, file: '', by: 'Karen Holt', at: '2026-08-30 14:20' }];
+      it('CH-1011').ownership = 'Account owned'; it('CH-1011').ownedBy = 'C-BOE';
+    })();
+    /* Sprint 1: programs, the ERP item master and the Sage → P21 cutover map */
+    const programs = [
+      { id: 'aero', name: 'ULA · Aero', sites: ['ula'] },
+      { id: 'mex', name: 'Mexico', sites: ['chi', 'mxl', 'slp'] },
+      { id: 'boe', name: 'Boeing', sites: ['boe'] },
+      { id: 'auto', name: 'Wentzville · Auto', sites: ['gm'] },
+      { id: 'std', name: 'Standard (demo)', sites: ['std'] },
+    ];
+    // ERP item master housed in CMIS: every linked item, plus ERP items not yet linked to a CMIS item
+    const erpItems = items.map((i) => ({ sys: i.erpSys, code: i.erpCode, desc: i.name, uom: i.uom, container: i.container, size: i.size, cost: i.cost }));
+    [['Sage', 'CH2001', 'Aqueous parts cleaner 1 L', 'EA', 'Bottle', '1 L', 12.5], ['Sage', 'CH2002', 'Epoxy primer, customer-owned 1 qt', 'QT', 'Metal can', '1 qt', 9], ['Sage', 'CH2003', 'Masking tape 2 in', 'RL', 'Roll', '60 yd', 6.4],
+     ['P21', 'CH-2101', 'Coolant concentrate, synthetic', 'GAL', 'Jug', '1 gal', 28], ['P21', 'CH-2102', 'Tapping fluid 16 oz', 'EA', 'Bottle', '16 oz', 11.2]]
+      .forEach(([sys, code, desc, uom, container, size, cost]) => erpItems.push({ sys, code, desc, uom, container, size, cost }));
+    // Proposed P21 item for each Sage item (P21 uses the customer code). Editable on the cutover screen.
+    const cutMap = {};
+    items.filter((i) => i.erpSys === 'Sage').forEach((i) => (cutMap[i.id] = i.id));
+    [['P21', 'CH-1001', 'Two-part epoxy adhesive 50 ml', 'EA'], ['P21', 'CH-1002', 'Isopropyl alcohol 99% 1 gal', 'GAL'], ['P21', 'CH-1003', 'Polysulfide sealant 6 oz cartridge', 'EA'], ['P21', 'CH-1004', 'Primer, epoxy, 1 qt', 'QT'], ['P21', 'CH-1005', 'Solvent wipes, 100 ct', 'PK'], ['P21', 'CH-1006', 'Threadlocker, medium strength 50 ml', 'EA'], ['P21', 'CH-1007', 'Corrosion inhibitor aerosol 12 oz', 'CN'], ['P21', 'CH-1009', 'Sealant kit · 4 cartridges + 4 nozzles', 'KT'], ['P21', 'CH-1010', 'Static mixing nozzle', 'EA'], ['P21', 'CH-1011', 'Frozen sealant syringe 3 cc', 'EA'], ['P21', 'CH-1012', 'Isopropyl alcohol 99% 1 qt', 'QT']]
+      .forEach(([sys, code, desc, uom]) => { if (!erpItems.some((e) => e.sys === sys && e.code === code)) erpItems.push({ sys, code, desc, uom, container: '', size: '', cost: 0 }); });
+
+    /* Bin types: what stock in each type counts as (FlowTrac's four flags) */
+    const binTypes = {};
+    ['Flammable cabinet', 'Shelf', 'Aerosol cage', 'Cold storage', 'Freezer', 'Floor', 'Receiving staging'].forEach((t) => (binTypes[t] = { onHand: true, avail: true, transfer: true, receive: true }));
+    binTypes['Quarantine / inspection'] = { onHand: true, avail: false, transfer: true, receive: true };
+    binTypes['Expired / waste staging'] = { onHand: true, avail: false, transfer: true, receive: false };
 
     /* ── Modules and site settings ─────────────────────────────────── */
     const mods = [
@@ -14308,8 +14342,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       boe: { ...base, scanning: 1, rfid: 1, sphera: 1, binTags: 1, portal: 0 },
       gm: { ...base, outbound: 0, countUsage: 1, orderStatus: 1, coolant: 1 },
     };
-    const sb = { binEnforce: 'Warn', variance: 5, tier2: 500, t1: 's1', t2: 's2', notify: 'Email + in-app', lang: 'en', refData: 'Every 4 h', receiveTo: 'Final bin', adjustLimit: 50, unpostApproval: true, lotLevel: 'Item', staleDays: 30, expiryWarn: 30, fefo: true, zeroCost: 'Block' };
-    const settings = { ula: { ...sb, binEnforce: 'Block' }, chi: { ...sb, lang: 'es' }, mxl: { ...sb, lang: 'es' }, slp: { ...sb, lang: 'es' }, std: { ...sb }, boe: { ...sb, lotLevel: 'Customer + warehouse' }, gm: { ...sb, receiveTo: 'Staging, then put away' } };
+    const sb = { poApproval: 0, binEnforce: 'Warn', variance: 5, tier2: 500, t1: 's1', t2: 's2', notify: 'Email + in-app', lang: 'en', refData: 'Every 4 h', receiveTo: 'Final bin', adjustLimit: 50, unpostApproval: true, lotLevel: 'Item', staleDays: 30, expiryWarn: 30, fefo: true, zeroCost: 'Block' };
+    const settings = { ula: { ...sb, binEnforce: 'Block', poApproval: 2500 }, chi: { ...sb, lang: 'es' }, mxl: { ...sb, lang: 'es' }, slp: { ...sb, lang: 'es' }, std: { ...sb }, boe: { ...sb, lotLevel: 'Customer + warehouse' }, gm: { ...sb, receiveTo: 'Staging, then put away' } };
 
     /* ── Outbound orders ───────────────────────────────────────────── */
     const L = (item, qty) => ({ item, qty, picked: 0 });
@@ -14502,7 +14536,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const usageF = { ula: 1, chi: 0.8, mxl: 0.6, slp: 1.5, std: 0.5, boe: 0.4, gm: 1.2 };
 
     return {
-      v: 3, sites, warehouses, costCenters, vendors, customers, items, bins, lots, inv, binMM, whMM, approved, users, groups, roles, permList, mods, modules, settings,
+      v: 5, binTypes, programs, erpItems, erpHolds: [], cutover: { map: cutMap, done: '' }, sites, warehouses, costCenters, vendors, customers, items, bins, lots, inv, binMM, whMM, approved, users, groups, roles, permList, mods, modules, settings,
       orders, pos, transfers, counts, countLines, lastCount, reviews, txns, audit, savedReports, schedules, alerts, inbox, jobs, erpQueue, tiers, lotFields, usage30, usageF,
       returns: [], unpostReqs: [{ id: 'UP-01', site: 'ula', txn: 'T1004', reason: 'Wrong can recorded — the leaking can was from A-02-05', by: 'Marcus Reed', when: '2026-10-05 07:30', status: 'Pending' }],
       seq: { po: 77900, so: 24600, to: 1030, cc: 520, adj: 50, rt: 10, kit: 10, txn: 2000, rq: 7720 },
@@ -14542,7 +14576,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       const raw = localStorage.getItem(KEY(env));
       if (raw) {
         const d = JSON.parse(raw);
-        if (d && d.v === 3) return d;
+        if (d && d.v === 5) return d;
       }
     } catch (e) {}
     return CMIS.seed();
@@ -14602,11 +14636,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     return v ? v.v : null;
   };
 
-  const HOLD_TYPES = ['Quarantine / inspection', 'Expired / waste staging'];
+  const FLAG_DEFAULT = { onHand: true, avail: true, transfer: true, receive: true };
+  // FlowTrac-style bin types: each type says whether its stock counts as on hand, available, transferable and receivable.
+  Q.binFlags = (type) => ({ ...FLAG_DEFAULT, ...((db().binTypes || {})[type] || {}) });
+  Q.binTypeNames = () => Object.keys(db().binTypes || {});
   Q.binHeld = (site, code) => {
     const b = Q.bin(site, code);
-    return !!b && HOLD_TYPES.includes(b.type);
+    return !!b && !Q.binFlags(b.type).avail;
   };
+  Q.binCan = (site, code, flag) => { const b = Q.bin(site, code); return !b || Q.binFlags(b.type)[flag] !== false; };
   // Effective expiry follows the item's rule (client: "three dates")
   Q.expOf = (lot) => {
     if (!lot) return '';
@@ -14615,6 +14653,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     switch (it.expRule) {
       case 'Customer expiration': return c || m;
       case 'Manufacturer expiration': return m || c;
+      case 'Receipt date + N days': return lot.recv ? U.addDays(lot.recv, +it.expDays || 0) : '';
+      case 'Entered at receipt': return c || m;
       case 'None': return '';
       default: return [m, c].filter(Boolean).sort()[0] || '';
     }
@@ -14636,7 +14676,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   };
   Q.invAt = (site) => db().inv.filter((r) => r.site === (site || S.nav.siteId) && r.qty > 0.00001);
   Q.rowAvail = (r) => !Q.binHeld(r.site, r.bin) && Q.lotUsable(Q.lot(r.lot));
-  Q.onHand = (site, item, wh) => U.r4(U.sum(Q.invAt(site).filter((r) => r.item === item && (!wh || (Q.bin(site, r.bin) || {}).wh === wh)), (r) => r.qty));
+  Q.onHand = (site, item, wh) => U.r4(U.sum(Q.invAt(site).filter((r) => r.item === item && Q.binCan(r.site, r.bin, 'onHand') && (!wh || (Q.bin(site, r.bin) || {}).wh === wh)), (r) => r.qty));
   Q.available = (site, item, wh) => U.r4(U.sum(Q.invAt(site).filter((r) => r.item === item && Q.rowAvail(r) && (!wh || (Q.bin(site, r.bin) || {}).wh === wh)), (r) => r.qty));
   Q.onPO = (site, item) => U.r4(U.sum(db().pos.filter((p) => p.site === site && ['Open', 'Partial'].includes(p.status)).flatMap((p) => p.lines).filter((l) => l.item === item), (l) => l.ord - l.rec));
   Q.onPick = (site, item) => U.r4(U.sum(db().orders.filter((o) => o.site === site && ['released', 'picking'].includes(o.status)).flatMap((o) => o.lines).filter((l) => l.item === item), (l) => l.qty - (l.picked || 0)));
@@ -14733,7 +14773,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const existing = db().lots.filter((l) => l.sys.startsWith(s.prefix + '-')).map((l) => +l.sys.split('-')[1] || 0);
     const n = Math.max(100, ...existing) + 1;
     const it = Q.item(item);
-    const lot = { sys: `${s.prefix}-${U.pad(n, 6)}`, site, item, mfrLot: f.mfrLot || '—', mfg: f.mfg || '', mfrExp: f.mfrExp || '', custExp: f.custExp || '', recv: f.recv || CMIS.TODAY, test: f.test || '', result: f.result || 'N/A', cost: f.cost != null ? +f.cost : it.cost, owner: f.owner || (site === 'slp' ? 'Chemico' : 'Chemico (consigned)'), hold: '', serials: f.serials || [], extra: {}, ref: f.ref || '', parent: f.parent || '' };
+    const lot = { sys: `${s.prefix}-${U.pad(n, 6)}`, site, item, mfrLot: f.mfrLot || '—', mfg: f.mfg || '', mfrExp: f.mfrExp || '', custExp: f.custExp || '', recv: f.recv || CMIS.TODAY, test: f.test || '', result: f.result || 'N/A', cost: f.cost != null ? +f.cost : it.cost, owner: f.owner || (it.ownership === 'Account owned' && it.ownedBy ? (db().customers.find((c) => c.id === it.ownedBy) || { name: it.ownedBy }).name : site === 'slp' ? 'Chemico' : 'Chemico (consigned)'), hold: '', serials: f.serials || [], extra: {}, ref: f.ref || '', parent: f.parent || '' };
     db().lots.push(lot);
     return lot;
   }
@@ -14767,8 +14807,19 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   A.scr = (key, patch) => { S.nav.scr[key] = { ...(S.nav.scr[key] || {}), ...patch }; commit(); };
 
   /* ── items, aliases, bins, min/max ───────────────────────────────── */
+  Q.program = (id) => (db().programs || []).find((p) => p.id === id);
+  Q.programOf = (site) => (db().programs || []).find((p) => p.sites.includes(site || S.nav.siteId)) || { id: site, name: (Q.site(site) || {}).short, sites: [site] };
+  Q.erpItems = (sys) => (db().erpItems || []).filter((e) => !sys || e.sys === sys);
+  Q.erpItem = (sys, code) => (db().erpItems || []).find((e) => e.sys === sys && e.code === code);
+  Q.erpUnlinked = (sys) => Q.erpItems(sys).filter((e) => !db().items.some((i) => i.erpSys === e.sys && i.erpCode === e.code));
   A.saveItem = (it, isNew) => {
     const list = db().items;
+    const prev = isNew ? null : list.find((x) => x.id === it.id);
+    if ((db().erpItems || []).length && (isNew || (prev && (prev.erpCode !== it.erpCode || prev.erpSys !== it.erpSys)))) {
+      if (!Q.erpItem(it.erpSys, it.erpCode)) return { ok: false, msg: `ERP item ${it.erpCode || '(blank)'} not found in ${it.erpSys}. Try ${Q.erpUnlinked(it.erpSys).slice(0, 3).map((e) => e.code).join(', ') || 'another code'}.` };
+      if (prev && db().txns.some((t) => t.item === it.id)) return { ok: false, msg: 'This item has transactions — only the Sage → P21 cutover can change its ERP link' };
+    }
+    if (it.fn && it.fn.pick) it.fn.count = it.fn.pick; // Chemico: Count and Pick share one UOM
     if (isNew) {
       if (list.find((x) => x.id === it.id)) return { ok: false, msg: 'Item code already exists' };
       list.push(it);
@@ -14794,6 +14845,120 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     }
     commit();
     return { ok: true };
+  };
+  const isAdmin = () => Q.roleAt() === 'Chemico Admin';
+  // Upload UOMs: Admins only (Chemico Sprint 1). Rows: code, name, conversion to the standard UOM (4 decimals).
+  A.uploadUoms = (itemId, text) => {
+    if (!isAdmin()) return { ok: false, msg: 'Uploading UOMs is for Chemico Admins only' };
+    const it = Q.item(itemId);
+    const rows = (text || '').split(/\n/).map((l) => l.split(/[,;\t]/).map((x) => x.trim())).filter((r) => r[0]);
+    if (!rows.length) return { ok: false, msg: 'Paste at least one row: code, name, conversion' };
+    const bad = rows.find((r) => !(+r[2] > 0));
+    if (bad) return { ok: false, msg: `Row ${bad[0]}: conversion must be above 0` };
+    const uoms = [...it.uoms];
+    rows.forEach(([code, name, conv]) => { code = code.toUpperCase(); if (code === it.uom) return; const i = uoms.findIndex((u) => u.code === code); const u = { code, name: name || code, conv: U.r4(conv) }; if (i >= 0) uoms[i] = u; else uoms.push(u); });
+    it.uoms = uoms;
+    audit('Item', itemId, `UOMs uploaded · ${rows.length} row(s)`);
+    commit();
+    return { ok: true, n: rows.length };
+  };
+  // ERP item sync. Sage: Excel upload twice a month. P21: pushed on every change.
+  // A Standard UOM change from the ERP is never applied: it is held and the Admins are alerted.
+  A.erpSync = (sys) => {
+    const changes = sys === 'Sage'
+      ? [{ code: 'CH1004', field: 'desc', to: 'Primer, epoxy, gray, 1 qt' }, { code: 'CH1007', field: 'uom', to: 'CS' }]
+      : [{ code: 'CH-1008', field: 'desc', to: 'Coolant concentrate, semi-synthetic, 5 gal' }, { code: 'CH-1008', field: 'uom', to: 'PL' }];
+    let applied = 0, held = 0;
+    changes.forEach((c) => {
+      const e = Q.erpItem(sys, c.code);
+      if (!e) return;
+      const it = db().items.find((i) => i.erpSys === sys && i.erpCode === c.code);
+      if (c.field === 'uom') {
+        if (e.uom === c.to || (db().erpHolds || []).some((h) => h.code === c.code && h.to === c.to && h.status === 'Held')) return;
+        db().erpHolds = db().erpHolds || [];
+        db().erpHolds.unshift({ id: U.uid('H-'), sys, code: c.code, item: it ? it.id : '', field: 'Standard UOM', from: e.uom, to: c.to, at: U.now(), status: 'Held' });
+        notify(S.nav.siteId, `ERP changed the Standard UOM of ${it ? it.id : c.code}`, `${sys} says ${e.uom} → ${c.to}. Not applied — stored quantities stay in ${e.uom}. Review with the ERP team.`, 'Chemico Admin', 'integrations', 'alert');
+        audit('ERP sync', it ? it.id : c.code, `Standard UOM change ${e.uom} → ${c.to} from ${sys} held, not applied`);
+        held++;
+      } else {
+        if (e.desc === c.to) return;
+        e.desc = c.to;
+        audit('ERP sync', it ? it.id : c.code, `ERP description updated from ${sys}: ${c.to}`);
+        applied++;
+      }
+    });
+    commit();
+    return { ok: true, applied, held, msg: `${sys} sync · ${applied} change(s) applied · ${held} Standard UOM change(s) held for review` };
+  };
+  A.ackErpHold = (id) => { const h = (db().erpHolds || []).find((x) => x.id === id); if (!h) return { ok: false, msg: 'Not found' }; h.status = 'Acknowledged · not applied'; h.by = me(); audit('ERP sync', h.item || h.code, `Held Standard UOM change acknowledged (${h.from} → ${h.to}) — CMIS keeps ${h.from}`); commit(); return { ok: true }; };
+  // Sage → P21 cutover: the only way an item with transactions can change its ERP link. Stored quantities never change.
+  Q.cutoverRows = () => db().items.filter((i) => i.erpSys === 'Sage' || i.prevErp).map((i) => {
+    const target = i.prevErp ? i.erpCode : (db().cutover.map[i.id] || '');
+    const p = Q.erpItem('P21', target);
+    const shared = db().items.filter((x) => x.id !== i.id && (x.prevErp ? x.erpCode : db().cutover.map[x.id]) === target && target);
+    return { id: i.id, sage: i.prevErp ? i.prevErp.code : i.erpCode, p21: target, p21Desc: p ? p.desc : '', found: !!p, uomOk: !p || p.uom === i.uom, p21Uom: p ? p.uom : '', consolidated: shared.map((x) => x.id), done: !!i.prevErp, oh: U.sum(db().inv.filter((r) => r.item === i.id), (r) => r.qty), uom: i.uom };
+  });
+  A.setCutoverTarget = (itemId, code) => { db().cutover.map[itemId] = (code || '').trim(); commit(); return { ok: true }; };
+  A.runCutover = () => {
+    if (!isAdmin()) return { ok: false, msg: 'Only a Chemico Admin can run the cutover' };
+    const rows = Q.cutoverRows().filter((r) => !r.done);
+    if (!rows.length) return { ok: false, msg: 'Nothing left on Sage' };
+    const bad = rows.find((r) => !r.found || !r.uomOk);
+    if (bad) return { ok: false, msg: !bad.found ? `${bad.id}: P21 item ${bad.p21 || '(blank)'} not found` : `${bad.id}: P21 standard UOM ${bad.p21Uom} differs from ${bad.uom} — stored quantities would change. Fix in P21 first.` };
+    rows.forEach((r) => { const it = Q.item(r.id); it.prevErp = { sys: 'Sage', code: it.erpCode }; it.erpSys = 'P21'; it.erpCode = r.p21; audit('Cutover', it.id, `ERP link Sage ${r.sage} → P21 ${r.p21}${r.consolidated.length ? ' (consolidated with ' + r.consolidated.join(', ') + ')' : ''} · stored quantity unchanged`); });
+    db().cutover.done = U.now();
+    commit();
+    return { ok: true, n: rows.length };
+  };
+  A.undoCutover = () => { db().items.filter((i) => i.prevErp).forEach((i) => { i.erpSys = i.prevErp.sys; i.erpCode = i.prevErp.code; delete i.prevErp; }); db().cutover.done = ''; audit('Cutover', 'All items', 'Cutover undone (demo reset)'); commit(); return { ok: true }; };
+  A.addItemNote = (itemId, { text, popup, file }) => {
+    if (!text || !text.trim()) return { ok: false, msg: 'Write the note first' };
+    const it = Q.item(itemId);
+    it.notes = [...(it.notes || []), { text: text.trim(), popup: !!popup, file: file || '', by: me(), at: U.now() }];
+    audit('Item', itemId, `Note added${popup ? ' (pop-up)' : ''}${file ? ' · ' + file : ''}`);
+    commit();
+    return { ok: true };
+  };
+  A.removeItemNote = (itemId, idx) => { const it = Q.item(itemId); const n = it.notes[idx]; it.notes = it.notes.filter((_, i) => i !== idx); audit('Item', itemId, 'Note removed · ' + (n ? n.text.slice(0, 40) : '')); commit(); return { ok: true }; };
+  A.setBinFlag = (type, flag, val) => {
+    if (!Q.can('binEdit')) return { ok: false, msg: 'Your role cannot change bin types' };
+    const t = (db().binTypes[type] = { ...Q.binFlags(type) });
+    t[flag] = !!val;
+    audit('Config change', type, `Bin type rule: ${flag} → ${val ? 'Yes' : 'No'} (on-hand and available totals recalculated)`);
+    commit();
+    return { ok: true };
+  };
+  A.setOrderLimit = (itemId, site, lim) => {
+    const it = Q.item(itemId);
+    it.limits = { ...(it.limits || {}) };
+    if (!lim || (!+lim.perOrder && !+lim.perPeriod)) delete it.limits[site];
+    else it.limits[site] = { perOrder: +lim.perOrder || 0, perPeriod: +lim.perPeriod || 0, days: +lim.days || 30 };
+    audit('Item', itemId, `Order limit at ${Q.site(site).short}: ${it.limits[site] ? `${it.limits[site].perOrder || '—'} per order · ${it.limits[site].perPeriod || '—'} per ${it.limits[site].days} days` : 'removed'}`);
+    commit();
+    return { ok: true };
+  };
+  // FlowTrac "Warehouse Transfer Needs": a warehouse below its minimum while another holds stock above its maximum.
+  Q.transferNeeds = (site) => {
+    const out = [];
+    const whs = db().warehouses;
+    db().items.filter((i) => !i.kit).forEach((it) => {
+      whs.forEach((to) => {
+        const [mn, mx] = Q.whMM(to.id, it.id);
+        if (!(mn > 0)) return;
+        const have = Q.available(to.site, it.id, to.id);
+        if (have >= mn) return;
+        const need = U.r4((mx || mn) - have);
+        whs.filter((w) => w.id !== to.id).forEach((from) => {
+          const [, fmx] = Q.whMM(from.id, it.id);
+          const fav = Q.available(from.site, it.id, from.id);
+          const surplus = U.r4(fav - (fmx || 0));
+          // consigned stock never moves between different customers: only within a site, or out of Chemico's own hub stock
+          const allowed = from.site === to.site || from.site === 'slp' || (Q.site(from.site) || {}).hub;
+          if (allowed && fmx > 0 && surplus > 0 && (from.site === site || to.site === site)) out.push({ item: it.id, fromSite: from.site, fromWh: from.id, toSite: to.site, toWh: to.id, have, min: mn, max: mx, surplus, qty: U.r4(Math.min(surplus, need)) });
+        });
+      });
+    });
+    return out;
   };
   A.setApproved = (item, bins) => { db().approved[item] = bins; audit('Config change', item, 'Approved bins: ' + bins.join(', ')); commit(); };
   A.setWhMM = (wh, item, mn, mx) => {
@@ -14845,6 +15010,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     if (!Q.bin(site, to)) return { ok: false, msg: 'Unknown bin ' + to };
     const have = stockIn(site, item, from, lot);
     if (have < qty) return { ok: false, msg: `Only ${U.qty(have)} in ${from}` };
+    if (!Q.binCan(site, from, 'transfer')) return { ok: false, msg: `Stock in ${from} (${Q.bin(site, from).type}) cannot be moved — bin type rule` };
+    if (!Q.binCan(site, to, 'receive') && !Q.binHeld(site, to)) return { ok: false, msg: `${to} (${Q.bin(site, to).type}) does not accept stock — bin type rule` };
     const l = Q.lot(lot);
     if (l && l.hold && !Q.binHeld(site, to)) return { ok: false, msg: 'Lot is on hold — it can only move into a quarantine bin' };
     if (!Q.isApproved(site, item, to)) {
@@ -14912,16 +15079,26 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   A.savePO = (po, isNew) => {
     po.lines = po.lines.filter((l) => l.item && +l.ord > 0).map((l) => ({ rec: 0, ...l, ord: U.r4(l.ord), cost: +l.cost || 0 }));
     if (!po.lines.length) return { ok: false, msg: 'Add at least one line' };
+    // One vendor per PO, each item once per PO — so the ERP import never fails
+    const dup = po.lines.find((l, i) => po.lines.findIndex((x) => x.item === l.item) !== i);
+    if (dup) return { ok: false, msg: `${dup.item} is on this PO twice. Each item goes on a PO once — combine the quantities.` };
     const zero = po.lines.find((l) => !(l.cost > 0));
     if (zero && Q.settings(po.site).zeroCost === 'Block') return { ok: false, msg: `Line ${zero.item} has $0 cost. Enter the cost before saving.` };
     if (isNew) {
       po.id = nextId('po', 'PO-');
-      po.status = 'Open';
       po.source = po.source || 'Manual';
-      po.erp = Q.modOn('poToPo', po.site) || Q.modOn('poToSo', po.site) ? 'Queued for ' + Q.site(po.site).erp : '—';
       db().pos.unshift(po);
-      if (Q.modOn('poToPo', po.site) || Q.modOn('poToSo', po.site)) queue(po.site, Q.modOn('poToSo', po.site) ? 'poToSo' : 'poToPo', po.id, Q.modOn('poToSo', po.site) ? 'Sales order' : 'Purchase order', U.sum(po.lines, (l) => l.ord * l.cost));
-      audit('Purchase order', po.id, `PO created · ${Q.vendor(po.vendor).name} · ${po.lines.length} lines`, '', po.site);
+      const val = U.sum(po.lines, (l) => l.ord * l.cost), lim = +(Q.settings(po.site).poApproval || 0);
+      if (lim > 0 && val > lim) {
+        po.status = 'Awaiting approval';
+        po.erp = '— (sent after approval)';
+        notify(po.site, `${po.id} needs approval`, `${Q.vendor(po.vendor).name} · ${U.money0(val)} (limit ${U.money0(lim)})`, 'Site Supervisor', 'approvals', 'approval');
+        audit('Purchase order', po.id, `PO created · ${Q.vendor(po.vendor).name} · ${po.lines.length} lines · ${U.money0(val)} is over the ${U.money0(lim)} limit — waiting for approval`, '', po.site);
+      } else {
+        po.status = 'Open';
+        sendPO(po);
+        audit('Purchase order', po.id, `PO created · ${Q.vendor(po.vendor).name} · ${po.lines.length} lines`, '', po.site);
+      }
     } else {
       const i = db().pos.findIndex((x) => x.id === po.id);
       db().pos[i] = po;
@@ -14929,6 +15106,23 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     }
     commit();
     return { ok: true, po };
+  };
+  function sendPO(po) {
+    po.erp = Q.modOn('poToPo', po.site) || Q.modOn('poToSo', po.site) ? 'Queued for ' + Q.site(po.site).erp : '—';
+    if (Q.modOn('poToPo', po.site) || Q.modOn('poToSo', po.site)) queue(po.site, Q.modOn('poToSo', po.site) ? 'poToSo' : 'poToPo', po.id, Q.modOn('poToSo', po.site) ? 'Sales order' : 'Purchase order', U.sum(po.lines, (l) => l.ord * l.cost));
+  }
+  // FlowTrac "Order Authorization": POs above the site limit wait for a supervisor before they reach the ERP.
+  A.decidePO = (id, approve, comment = '') => {
+    const po = db().pos.find((p) => p.id === id);
+    if (!po || po.status !== 'Awaiting approval') return { ok: false, msg: 'This PO is not waiting for approval' };
+    if (!Q.can('approvePO', po.site)) return { ok: false, msg: 'Your role cannot approve purchase orders' };
+    if (!approve && !comment) return { ok: false, msg: 'A comment is required to reject' };
+    po.approvedBy = me(); po.approvedAt = U.now();
+    if (approve) { po.status = 'Open'; sendPO(po); }
+    else { po.status = 'Void'; po.notes = 'Rejected: ' + comment; po.erp = '—'; }
+    audit('Approval', id, approve ? 'PO approved · sent to ' + Q.site(po.site).erp : 'PO rejected', comment, po.site);
+    commit();
+    return { ok: true };
   };
   A.setPOStatus = (id, status, reason) => {
     const po = db().pos.find((p) => p.id === id);
@@ -14947,30 +15141,45 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const po = poId ? db().pos.find((p) => p.id === poId) : null;
     const out = [];
     for (const ln of lines) {
-      if (!(+ln.qty > 0)) continue;
+      const good = +ln.qty > 0 ? +ln.qty : 0, dmg = +ln.dmg > 0 ? +ln.dmg : 0;
+      if (!good && !dmg) continue;
+      if (dmg && !ln.dmgReason) return { ok: false, msg: `${ln.item}: choose a reason for the damaged quantity` };
       const it = Q.item(ln.item);
       if (!it) return { ok: false, msg: 'Unknown item ' + ln.item };
       if (it.lotReq && !ln.mfrLot) return { ok: false, msg: `${it.id}: manufacturer lot is required` };
       if (it.expReq && !ln.mfrExp && !ln.custExp) return { ok: false, msg: `${it.id}: an expiration date is required` };
-      if (it.serial && (ln.serials || []).length !== Math.round(+ln.qty)) return { ok: false, msg: `${it.id}: scan one serial number per unit (${Math.round(+ln.qty)} needed)` };
+      if (it.serial && (ln.serials || []).length !== Math.round(good)) return { ok: false, msg: `${it.id}: scan one serial number per unit (${Math.round(good)} needed)` };
       const cost = ln.cost != null && ln.cost !== '' ? +ln.cost : po ? (po.lines[ln.idx] || {}).cost : it.cost;
       if (!(cost > 0) && set.zeroCost === 'Block') return { ok: false, msg: `${it.id}: unit cost is $0. Fix the PO cost before receiving.` };
       let bin = ln.bin;
       if (set.receiveTo !== 'Final bin') bin = Q.bins(site).find((b) => b.type === 'Receiving staging' && (!ln.wh || b.wh === ln.wh))?.code || bin;
       if (!Q.bin(site, bin)) return { ok: false, msg: 'Choose a bin for ' + it.id };
+      if (!Q.binCan(site, bin, 'receive')) return { ok: false, msg: `${bin} (${Q.bin(site, bin).type}) cannot receive stock — bin type rule` };
       if (!Q.isApproved(site, it.id, bin)) {
         if (set.binEnforce === 'Block') return { ok: false, msg: `${bin} is not approved for ${it.id}. Site rule blocks it.` };
         if (!ln.override) return { ok: false, msg: `${bin} is not approved for ${it.id}. Give an override reason.` };
         audit('Override', bin, `Receipt of ${it.id} into non-approved bin ${bin}`, ln.override, site);
       }
       const conv = (it.uoms.find((u) => u.code === ln.uom) || { conv: 1 }).conv;
-      const stdQty = U.r4(+ln.qty * conv);
+      const stdQty = U.r4(good * conv), dmgQty = U.r4(dmg * conv);
       const lot = newLot(site, it.id, { mfrLot: ln.mfrLot || '—', mfg: ln.mfg, mfrExp: ln.mfrExp, custExp: ln.custExp, cost, ref: poId || packingSlip || 'No PO', serials: (ln.serials || []).map((sn) => ({ sn, bin, status: 'In stock' })) });
-      addStock(site, it.id, bin, lot.sys, stdQty);
-      const t = txn({ site, type: 'Receipt', item: it.id, lot: lot.sys, from: poId || 'No PO · ' + (packingSlip || '—'), to: bin, qty: stdQty, ref: poId || packingSlip || '', src, reason: ln.uom && ln.uom !== it.uom ? `${ln.qty} ${ln.uom} × ${conv}` : '' });
-      out.push({ lot, txn: t });
-      if (po) po.lines[ln.idx].rec = U.r4((po.lines[ln.idx].rec || 0) + stdQty);
-      if (Q.modOn('r2r', site)) queue(site, 'r2r', poId || t.id, 'Receipt', stdQty * cost);
+      let t = null;
+      if (stdQty > 0) {
+        addStock(site, it.id, bin, lot.sys, stdQty);
+        t = txn({ site, type: 'Receipt', item: it.id, lot: lot.sys, from: poId || 'No PO · ' + (packingSlip || '—'), to: bin, qty: stdQty, ref: poId || packingSlip || '', src, reason: ln.uom && ln.uom !== it.uom ? `${good} ${ln.uom} × ${conv}` : '' });
+      }
+      if (dmgQty > 0) {
+        // FlowTrac puts damaged goods in a Damaged bin; here they go to the warehouse's quarantine bin (not available) with the reason.
+        const wh = (Q.bin(site, bin) || {}).wh;
+        const qb = Q.bins(site, wh).find((b) => b.type === 'Quarantine / inspection') || Q.bins(site).find((b) => b.type === 'Quarantine / inspection');
+        addStock(site, it.id, qb.code, lot.sys, dmgQty);
+        const td = txn({ site, type: 'Receipt · damaged', item: it.id, lot: lot.sys, from: poId || 'No PO · ' + (packingSlip || '—'), to: qb.code, qty: dmgQty, ref: poId || packingSlip || '', src, reason: ln.dmgReason });
+        t = t || td;
+        audit('Receipt', poId || 'No PO', `${U.qty(dmgQty)} ${it.uom} of ${it.id} received damaged into ${qb.code}`, ln.dmgReason, site);
+      }
+      out.push({ lot, txn: t, damaged: dmgQty });
+      if (po) { const pl = po.lines[ln.idx]; const before = pl.rec || 0; pl.rec = U.r4(before + stdQty + dmgQty); if (dmgQty) pl.dmg = U.r4((pl.dmg || 0) + dmgQty); if (pl.rec > pl.ord) { audit('Over-receipt', poId, `${it.id}: received ${U.qty(pl.rec)} against ${U.qty(pl.ord)} ordered (+${U.qty(U.r4(pl.rec - Math.max(before, pl.ord)))})`, packingSlip ? 'Packing slip ' + packingSlip : '', site); out[out.length - 1].over = true; } }
+      if (Q.modOn('r2r', site)) queue(site, 'r2r', poId || t.id, 'Receipt', (stdQty + dmgQty) * cost);
     }
     if (!out.length) return { ok: false, msg: 'Enter a quantity to receive' };
     if (po) {
@@ -15271,6 +15480,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     site = site || S.nav.siteId;
     lines = lines.filter((l) => l.item && +l.qty > 0).map((l) => ({ item: l.item, qty: U.r4(l.qty), picked: 0 }));
     if (!lines.length) return { ok: false, msg: 'Add at least one item' };
+    for (const l of lines) { const chk = Q.limitCheck(site, l.item, l.qty); if (chk) return { ok: false, msg: chk }; }
     const requester = onBehalf || me();
     const o = { id: type === 'Requisition' && Q.modOn('portal', site) ? nextId('rq', 'RQ-') : nextId('so', 'SO-'), site, type, dept, cc: cc || (Q.user().cc || {})[site] || '', requester, enteredBy: onBehalf ? me() : '', created: U.now(), need: need || U.addDays(CMIS.TODAY, 2), status: 'draft', lines, hist: [], note };
     db().orders.unshift(o);
@@ -15278,6 +15488,29 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     if (submit) return A.orderAct(o.id, 'submit');
     commit();
     return { ok: true, order: o };
+  };
+  // FlowTrac "Pick Accounts" limits: most a customer may order per order and per period of N days.
+  Q.orderLimit = (site, item) => ((Q.item(item) || {}).limits || {})[site] || null;
+  Q.orderedInPeriod = (site, item, days) => {
+    const since = U.addDays(CMIS.TODAY, -days);
+    return U.r4(U.sum(db().orders.filter((o) => o.site === site && !['draft', 'cancelled'].includes(o.status) && (o.created || '').slice(0, 10) >= since).flatMap((o) => o.lines).filter((l) => l.item === item), (l) => l.qty));
+  };
+  Q.limitCheck = (site, item, qty) => {
+    const lim = Q.orderLimit(site, item);
+    if (!lim) return '';
+    const u = (Q.item(item) || {}).uom || '', es = S.nav.lang === 'es', days = lim.days || 30;
+    if (lim.perOrder && qty > lim.perOrder) return es ? `${item}: máximo ${lim.perOrder} ${u} por pedido` : `${item}: at most ${lim.perOrder} ${u} per order for this customer`;
+    if (lim.perPeriod) {
+      const done = Q.orderedInPeriod(site, item, days), left = U.qty(Math.max(0, lim.perPeriod - done));
+      if (done + qty > lim.perPeriod) return es ? `${item}: el límite es ${lim.perPeriod} ${u} cada ${days} días — ya se pidieron ${U.qty(done)}, quedan ${left}` : `${item}: limit is ${lim.perPeriod} ${u} per ${days} days — ${U.qty(done)} already ordered, ${left} left`;
+    }
+    return '';
+  };
+  Q.limitText = (site, item) => {
+    const lim = Q.orderLimit(site, item);
+    if (!lim) return '';
+    const es = S.nav.lang === 'es', days = lim.days || 30, left = lim.perPeriod ? U.qty(Math.max(0, lim.perPeriod - Q.orderedInPeriod(site, item, days))) : '';
+    return [lim.perOrder ? (es ? `Máx. ${lim.perOrder} por pedido` : `Max ${lim.perOrder} per order`) : '', lim.perPeriod ? (es ? `${left} disponibles en ${days} días` : `${left} left in ${days} days`) : ''].filter(Boolean).join(' · ');
   };
   A.orderAct = (id, act, comment = '') => {
     const o = db().orders.find((x) => x.id === id);
@@ -15883,6 +16116,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   UI.binOpts = (site, filter) => CMIS.Q.bins(site).filter((b) => !filter || filter(b)).map((b) => ({ v: b.code, l: `${b.code} · ${b.type}${b.dept ? ' · ' + b.dept : ''}` }));
   UI.lotLabel = (sys) => { const l = CMIS.Q.lot(sys); return l ? `${sys} · mfr ${l.mfrLot}${CMIS.Q.expOf(l) ? ' · exp ' + CMIS.Q.expOf(l) : ''}` : sys; };
   UI.stockOpts = (site, item, bin) => CMIS.Q.invAt(site).filter((r) => r.item === item && (!bin || r.bin === bin)).map((r) => ({ v: r.bin + '|' + r.lot, l: `${r.bin} · ${UI.lotLabel(r.lot)} · ${U.qty(r.qty)} on hand` }));
+  // FlowTrac "pop-up notes": notes flagged pop-up show wherever the item is received, moved, issued or ordered.
+  UI.PopNotes = ({ items }) => {
+    const ids = [...new Set((items || []).filter(Boolean))];
+    const notes = ids.flatMap((id) => { const it = CMIS.Q.item(id); return it ? (it.notes || []).filter((n) => n.popup).map((n) => ({ id, n })) : []; });
+    if (!notes.length) return null;
+    return html`<div class="callout warn popnote" data-popnote="1"><${UI.Icon} n="ph-note" /><div>${notes.map(({ id, n }) => html`<div><b>${id}:</b> ${n.text}${n.file ? html` <span class="muted small">· ${CMIS.S.nav.lang === 'es' ? 'adjunto' : 'attached'}: ${n.file}</span>` : ''}</div>`)}</div></div>`;
+  };
   UI.ItemCell = ({ id }) => { const it = CMIS.Q.item(id); return html`<div class="stack" style=${{ gap: 0 }}><span style=${{ fontWeight: 600 }}>${id}</span><span class="muted small">${it ? it.name : ''}</span></div>`; };
   UI.LotCell = ({ sys }) => { const l = CMIS.Q.lot(sys); return html`<div class="stack" style=${{ gap: 0 }}><span class="num" style=${{ fontWeight: 600 }}>${sys}</span><span class="muted small">mfr ${l ? l.mfrLot : '—'}</span></div>`; };
 })();
@@ -15943,6 +16183,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     if (Q.can('t2')) db.orders.filter((o) => o.site === site && o.status === 'pending_s2').forEach((o) => out.push({ type: 'Order · Tier 2', o }));
     if (Q.can('approveVar')) db.countLines.filter((l) => l.site === site && l.status === 'pending').forEach((l) => out.push({ type: 'Count variance', l }));
     if (Q.can('approveUnpost')) db.unpostReqs.filter((r) => r.site === site && r.status === 'Pending').forEach((r) => out.push({ type: 'Unpost', r }));
+    if (Q.can('approvePO')) db.pos.filter((p) => p.site === site && p.status === 'Awaiting approval').forEach((p) => out.push({ type: 'Purchase order', p }));
     return out;
   }
   CMIS.pendingApprovals = pendingApprovals;
@@ -16005,7 +16246,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       // a scanned label ItemCode~MfrLot~Exp jumps to the lot
       const lab = U.parseLabel(q);
       if (lab) db.lots.filter((l) => l.site === site && l.item === lab.item && l.mfrLot === lab.lot).forEach((l) => res.push({ icon: 'ph-barcode', t: `${l.sys} · ${l.item}`, s: 'Label scan → lot', go: () => A.go('lots', l.sys) }));
-      db.items.filter((i) => [i.id, i.name, i.barcode, i.mpn, ...i.aliases.filter((a) => a.site === site).map((a) => a.part)].join(' ').toLowerCase().includes(qq)).slice(0, 6).forEach((i) => res.push({ icon: 'ph-package', t: `${i.id} · ${i.name}`, s: i.aliases.find((a) => a.site === site && a.part.toLowerCase().includes(qq)) ? 'Customer part ' + i.aliases.find((a) => a.site === site).part : 'Item', go: () => A.go('items', i.id) }));
+      db.items.filter((i) => [i.id, i.name, i.barcode, i.mpn, ...(i.alts || []), ...i.aliases.filter((a) => a.site === site).map((a) => a.part)].join(' ').toLowerCase().includes(qq)).slice(0, 6).forEach((i) => res.push({ icon: 'ph-package', t: `${i.id} · ${i.name}`, s: i.aliases.find((a) => a.site === site && a.part.toLowerCase().includes(qq)) ? 'Customer part ' + i.aliases.find((a) => a.site === site).part : 'Item', go: () => A.go('items', i.id) }));
       db.lots.filter((l) => l.site === site && (l.sys + ' ' + l.mfrLot).toLowerCase().includes(qq)).slice(0, 6).forEach((l) => res.push({ icon: 'ph-stack', t: `${l.sys} · mfr ${l.mfrLot}`, s: `Lot · ${l.item}`, go: () => A.go('lots', l.sys) }));
       Q.bins(site).filter((b) => (b.code + ' ' + b.barcode).toLowerCase().includes(qq)).slice(0, 5).forEach((b) => res.push({ icon: 'ph-archive', t: b.code, s: `Bin · ${b.type}`, go: () => A.go('bins', b.code) }));
       db.orders.filter((o) => o.site === site && o.id.toLowerCase().includes(qq)).slice(0, 4).forEach((o) => res.push({ icon: 'ph-truck', t: o.id, s: `Order · ${o.dept}`, go: () => A.go(CMIS.screenOpen('outbound') ? 'outbound' : 'portal', o.id) }));
@@ -16250,7 +16491,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         ${(prefs.waiting !== false || prefs.recent !== false) && html`<${UI.Section} title=${prefs.waiting !== false ? 'Waiting on someone' : 'Recent activity'}>
           ${prefs.waiting !== false && html`
           ${appr.slice(0, 5).map((p) => {
-            const t = p.o ? { icon: 'ph-seal-check', title: `${p.o.id} · ${p.o.dept}`, sub: `${p.type} · ${U.money0(Q.orderValue(p.o))} · ${p.o.requester}`, st: U.chip('Your decision', 'warn') } : p.l ? { icon: 'ph-clipboard-text', title: `${p.l.cc} · ${p.l.bin} · ${p.l.item}`, sub: `Count variance: expected ${U.qty(p.l.exp)}, counted ${U.qty(p.l.cnt)}`, st: U.chip('Approve', 'warn') } : { icon: 'ph-arrow-u-up-left', title: `Unpost ${p.r.txn}`, sub: p.r.reason, st: U.chip('Approve', 'warn') };
+            const t = p.o ? { icon: 'ph-seal-check', title: `${p.o.id} · ${p.o.dept}`, sub: `${p.type} · ${U.money0(Q.orderValue(p.o))} · ${p.o.requester}`, st: U.chip('Your decision', 'warn') } : p.l ? { icon: 'ph-clipboard-text', title: `${p.l.cc} · ${p.l.bin} · ${p.l.item}`, sub: `Count variance: expected ${U.qty(p.l.exp)}, counted ${U.qty(p.l.cnt)}`, st: U.chip('Approve', 'warn') } : p.p ? { icon: 'ph-receipt', title: `${p.p.id} · ${Q.vendor(p.p.vendor).name}`, sub: `PO over the approval limit · ${U.money0(U.sum(p.p.lines, (l) => l.ord * l.cost))}`, st: U.chip('Approve', 'warn') } : { icon: 'ph-arrow-u-up-left', title: `Unpost ${p.r.txn}`, sub: p.r.reason, st: U.chip('Approve', 'warn') };
             return html`<button class="row nowrap top" style=${{ background: 'none', border: 'none', padding: '8px 0', cursor: 'pointer', textAlign: 'left', color: 'var(--color-text)' }} onClick=${() => A.go('approvals')}>
               <${UI.Icon} n=${t.icon} c="var(--color-accent-700)" /><span class="stack" style=${{ gap: 0, flex: 1 }}><span style=${{ fontWeight: 600 }}>${t.title}</span><span class="muted small">${t.sub}</span></span><${UI.Tag} chip=${t.st} /></button>`;
           })}
@@ -16325,6 +16566,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const orders = items.filter((x) => x.o);
     const counts = items.filter((x) => x.l);
     const unposts = items.filter((x) => x.r);
+    const pos = items.filter((x) => x.p);
+    const [poRej, setPoRej] = useState(null);
+    const [poOpen, setPoOpen] = useState(null);
     const set = Q.settings();
     return html`
       ${!items.length && html`<${UI.Empty} icon="ph-seal-check">Inbox clear. New requests arrive here and by ${set.notify.toLowerCase()}.<//>`}
@@ -16338,6 +16582,16 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           { key: 'step', label: 'Step', text: (o) => (o.status === 'pending_s1' ? 'Supervisor 1' : 'Supervisor 2') },
           { key: 'since', label: 'Since', text: (o) => (o.hist[o.hist.length - 1] || {}).when || o.created },
           { key: 'go', label: '', sort: false, render: (o) => html`<${UI.Btn} small kind="primary" onClick=${() => setOpen(o.id)}>Review<//>` },
+        ]} />
+      <//>`}
+      ${pos.length > 0 && html`<${UI.Section} title="Purchase orders over the approval limit" kicker=${`POs above ${U.money0(set.poApproval)} wait here before they reach ${Q.site().erp}`}>
+        <${UI.DataTable} id="appr-pos" rows=${pos.map((x) => x.p)} onRow=${(p) => setPoOpen(p.id)} exportName="POs waiting for approval" cols=${[
+          { key: 'id', label: 'PO', render: (p) => html`<b>${p.id}</b>` },
+          { key: 'vendor', label: 'Vendor', text: (p) => Q.vendor(p.vendor).name },
+          { key: 'lines', label: 'Lines', text: (p) => p.lines.map((l) => `${U.qty(l.ord)} × ${l.item}`).join(', ') },
+          { key: 'val', label: 'Value', align: 'right', text: (p) => U.money0(U.sum(p.lines, (l) => l.ord * l.cost)), sortVal: (p) => U.sum(p.lines, (l) => l.ord * l.cost) },
+          { key: 'ordered', label: 'Created' },
+          { key: 'a', label: '', sort: false, render: (p) => html`<div class="row nowrap"><${UI.Btn} small kind="primary" onClick=${(e) => { e.stopPropagation(); UI.act(A.decidePO(p.id, true), 'PO approved · sent to the ERP'); }}>Approve<//><${UI.Btn} small onClick=${(e) => { e.stopPropagation(); setPoRej(p.id); }}>Reject<//></div>` },
         ]} />
       <//>`}
       ${counts.length > 0 && html`<${UI.Section} title="Count variances over the threshold" kicker=${`Over ${set.variance}% needs a supervisor`}>
@@ -16356,10 +16610,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         ]} />
       <//>`}
       ${open && CMIS.OrderDrawer && html`<${CMIS.OrderDrawer} id=${open} onClose=${() => setOpen(null)} />`}
+      ${poOpen && CMIS.PODrawer && html`<${CMIS.PODrawer} id=${poOpen} onClose=${() => setPoOpen(null)} />`}
+      ${poRej && html`<${UI.Confirm} title=${'Reject ' + poRej} reason reasonLabel="Comment (kept on the PO)" okLabel="Reject" onOk=${(r) => UI.act(A.decidePO(poRej, false, r), 'PO rejected')} onClose=${() => setPoRej(null)} />`}
       ${rej && html`<${UI.Confirm} title="Reject unpost request" reason reasonLabel="Comment (sent to the requester)" okLabel="Reject" onOk=${(r) => UI.act(A.decideUnpost(rej, false, r), 'Request rejected')} onClose=${() => setRej(null)} />`}
     `;
   }
-  CMIS.screen('approvals', { title: 'Approvals', icon: 'ph-seal-check', kicker: 'Overview', desc: 'Decisions waiting on you at this site: orders, count variances and unpost requests.', render: Approvals });
+  CMIS.screen('approvals', { title: 'Approvals', icon: 'ph-seal-check', kicker: 'Overview', desc: 'Decisions waiting on you at this site: orders, purchase orders over the limit, count variances and unpost requests.', render: Approvals });
 })();
 
 </script>
@@ -16376,13 +16632,16 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const [open, setOpen] = useState(param && Q.item(param) ? param : null);
     const [edit, setEdit] = useState(null);
     const rows = S.db.items;
+    const held = (S.db.erpHolds || []).filter((h) => h.status === 'Held');
     return html`
+      ${held.length > 0 && Q.roleAt() === 'Chemico Admin' && html`<${UI.Callout} keep kind="warn">${held.length} Standard UOM change(s) from the ERP are held and not applied (${held.map((h) => `${h.item || h.code}: ${h.from} → ${h.to}`).join(', ')}). <a href="#" onClick=${(e) => { e.preventDefault(); A.go('integrations'); }}>Review in Integrations</a><//>`}
       <${UI.DataTable} id="items" rows=${rows} onRow=${(r) => setOpen(r.id)} selected=${open} exportName="Item master" placeholder="Search code, description, customer part, barcode, MPN"
         tools=${html`${Q.can('m:imports') && html`<${UI.Btn} icon="ph-upload-simple" onClick=${() => A.go('imports')}>Import<//>`}${Q.can('itemEdit') && html`<${UI.Btn} kind="primary" icon="ph-plus" onClick=${() => setEdit('new')}>New item<//>`}`}
         cols=${[
           { key: 'id', label: 'Item', render: (r) => html`<b>${r.id}</b>` },
           { key: 'name', label: 'Description' },
           { key: 'alias', label: 'Customer part', text: (r) => (r.aliases.find((a) => a.site === site) || {}).part || '' },
+          { key: 'prog', label: 'Program', text: () => Q.programOf(site).name, hide: true },
           { key: 'cat', label: 'Category', filter: 'select' },
           { key: 'uom', label: 'Std UOM' },
           { key: 'erp', label: 'ERP item', text: (r) => `${r.erpSys} · ${r.erpCode}`, filter: 'select', hide: true },
@@ -16401,16 +16660,23 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
   function ItemForm({ id, onClose }) {
     const isNew = !id;
-    const base = isNew ? { id: '', name: '', uom: 'EA', erpSys: Q.site().erp, erpCode: '', mfr: '', mpn: '', barcode: '', container: '', size: '', haz: { cls: 'None', un: '—', signal: '—', sds: '', sdsDate: '' }, shelf: 12, cost: '', price: '', cat: '', storage: 'Shelf', expRule: 'Earlier of the two', status: 'Active', lotReq: true, expReq: true, serial: false, kit: false, comps: [], aliases: [], vendors: [], uoms: [], fn: {} } : U.clone(Q.item(id));
+    const base = isNew ? { id: '', name: '', uom: 'EA', erpSys: Q.site().erp, erpCode: '', mfr: '', mpn: '', barcode: '', container: '', size: '', haz: { cls: 'None', un: '—', signal: '—', sds: '', sdsDate: '' }, shelf: 12, cost: '', price: '', cat: '', storage: 'Shelf', expRule: 'Earlier of the two', status: 'Active', lotReq: true, expReq: true, serial: false, trackBy: 'Lot & quantity', ownership: 'Stock', ownedBy: '', alts: [], notes: [], limits: {}, kit: false, comps: [], aliases: [], vendors: [], uoms: [], fn: {} } : U.clone(Q.item(id));
+    if (!base.trackBy) base.trackBy = base.serial ? 'Serial' : base.lotReq ? 'Lot & quantity' : 'Quantity only';
     const [f, setF] = useState(base);
     const [err, setErr] = useState('');
     const set = (k) => (v) => setF({ ...f, [k]: v });
     const hasTx = !isNew && S.db.txns.some((t) => t.item === id);
     const cats = [...new Set(S.db.items.map((i) => i.cat))];
+    const erpRec = Q.erpItem(f.erpSys, f.erpCode);
+    const pickErp = (code) => { const r = Q.erpItem(f.erpSys, code); setF(r && isNew ? { ...f, erpCode: code, uom: r.uom, name: f.name || r.desc, container: f.container || r.container, size: f.size || r.size, cost: f.cost || r.cost || '' } : { ...f, erpCode: code }); };
     const save = () => {
       if (!f.id.trim() || !f.name.trim()) return setErr('Customer item code and description are required');
       if (!(+f.cost > 0)) return setErr('Unit cost must be above $0 — $0 lots break ERP posting');
-      const it = { ...f, id: f.id.trim(), cost: +f.cost, price: +f.price || 0, shelf: +f.shelf || 0 };
+      if (f.ownership === 'Account owned' && !f.ownedBy) return setErr('Choose the customer that owns this item');
+      if (f.expRule === 'Receipt date + N days' && !(+f.expDays > 0)) return setErr('Enter N days for the receipt-date expiry rule');
+      const it = { ...f, id: f.id.trim(), cost: +f.cost, price: +f.price || 0, shelf: +f.shelf || 0, serial: f.trackBy === 'Serial', alts: (f.altText != null ? f.altText.split(',') : f.alts || []).map((x) => x.trim()).filter(Boolean) };
+      delete it.altText;
+      if (it.ownership !== 'Account owned') it.ownedBy = '';
       if (isNew) { it.uoms = [{ code: it.uom, name: it.uom, conv: 1 }]; it.fn = { pick: it.uom, receive: it.uom, count: it.uom, issue: it.uom }; }
       const r = A.saveItem(it, isNew);
       if (!r.ok) return setErr(r.msg);
@@ -16421,18 +16687,22 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       ${err && html`<${UI.Callout} kind="bad">${err}<//>`}
       <h5 style=${{ margin: 0 }}>1 · ERP item</h5>
       <div class="form-grid">
-        <${UI.Field} label="ERP"><${UI.Seg} name="erp" value=${f.erpSys} onChange=${set('erpSys')} options=${['Sage', 'P21']} /><//>
-        <${UI.Field} label="ERP item code" req hint=${hasTx ? 'Link locked — this item has transactions. Only the Sage → P21 cutover can change it.' : 'Pulled from the ERP item master'}><${UI.Input} value=${f.erpCode} disabled=${hasTx} onChange=${set('erpCode')} /><//>
+        <${UI.Field} label="ERP">${hasTx ? html`<${UI.Input} value=${f.erpSys} disabled=${true} />` : html`<${UI.Seg} name="erp" value=${f.erpSys} onChange=${(v) => setF({ ...f, erpSys: v, erpCode: '' })} options=${['Sage', 'P21']} />`}<//>
+        <${UI.Field} label="ERP item code" req hint=${hasTx ? 'Link locked for everyone — this item has transactions. Only the Sage → P21 cutover can change it.' : 'Choose from the ERP item master (type to search)'}><input class="input w" list="erp-master" value=${f.erpCode} disabled=${hasTx} placeholder=${f.erpSys === 'Sage' ? 'CH2001' : 'CH-2101'} onInput=${(e) => pickErp(e.target.value)} /><datalist id="erp-master">${Q.erpItems(f.erpSys).filter((x) => x.code === f.erpCode || !S.db.items.some((i) => i.erpSys === x.sys && i.erpCode === x.code)).map((x) => html`<option value=${x.code}>${x.desc} · ${x.uom}</option>`)}</datalist><//>
         <${UI.Field} label="Standard UOM" req hint="From the ERP item"><${UI.Input} value=${f.uom} disabled=${!isNew} onChange=${set('uom')} /><//>
         <${UI.Field} label="Unit cost (USD)" req><${UI.Num} step="0.01" value=${f.cost} onChange=${set('cost')} /><//>
         <${UI.Field} label="Sell price (USD)"><${UI.Num} step="0.01" value=${f.price} onChange=${set('price')} /><//>
       </div>
+      ${f.erpCode && (erpRec ? html`<div class="panel tight flat erp-rec"><${UI.KV} rows=${[['ERP description', erpRec.desc], ['Standard UOM', erpRec.uom], ['Container', `${erpRec.container || '—'} ${erpRec.size || ''}`], ['ERP cost', U.money(erpRec.cost)]]} /><span class="muted small">Read-only. Pulled from ${f.erpSys}.</span></div>` : html`<${UI.Callout} keep kind="warn">Not found in ${f.erpSys}. Try ${Q.erpUnlinked(f.erpSys).slice(0, 3).map((x) => x.code).join(', ')}.<//>`)}
       <h5 style=${{ margin: '8px 0 0' }}>2 · Customer item</h5>
       <div class="form-grid">
         <${UI.Field} label="Customer item code" req><${UI.Input} value=${f.id} disabled=${!isNew} onChange=${set('id')} placeholder="CH-1020" /><//>
         <${UI.Field} label="Description" req span2><${UI.Input} value=${f.name} onChange=${set('name')} /><//>
         <${UI.Field} label="Category"><input class="input w" list="cats" value=${f.cat} onInput=${(e) => set('cat')(e.target.value)} /><datalist id="cats">${cats.map((c) => html`<option value=${c} />`)}</datalist><//>
         <${UI.Field} label="Status"><${UI.Seg} name="st" value=${f.status} onChange=${set('status')} options=${['Active', 'Inactive']} /><//>
+        <${UI.Field} label="Stock type" hint="Account owned = the customer owns the stock; Chemico manages it"><${UI.Seg} name="own" value=${f.ownership} onChange=${set('ownership')} options=${['Stock', 'Account owned']} /><//>
+        ${f.ownership === 'Account owned' && html`<${UI.Field} label="Owned by" req><${UI.Select} value=${f.ownedBy} placeholder="Choose customer…" onChange=${set('ownedBy')} options=${S.db.customers.map((c) => ({ v: c.id, l: c.name }))} /><//>`}
+        <${UI.Field} label="Alternate part numbers" span2 hint="Interchangeable numbers (other manufacturers). Comma-separated. Search and scan find the item by any of them."><${UI.Input} value=${f.altText != null ? f.altText : (f.alts || []).join(', ')} onChange=${set('altText')} placeholder="PR1776B2-6OZ, PPG-PR1776-6" /><//>
       </div>
       <h5 style=${{ margin: '8px 0 0' }}>Packaging and identification</h5>
       <div class="form-grid">
@@ -16444,13 +16714,16 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         <${UI.Field} label="Storage requirement"><${UI.Select} value=${f.storage} onChange=${set('storage')} options=${['Shelf', 'Flammable cabinet', 'Aerosol cage', 'Cold storage 2–8 °C', 'Freezer −40 °C', 'Floor']} /><//>
       </div>
       <h5 style=${{ margin: '8px 0 0' }}>Lot and expiration</h5>
+      <div class="form-grid">
+        <${UI.Field} label="Track by" span2 hint=${hasTx ? 'Locked — this item has transactions. Changing it would break lot history.' : 'How each unit is identified in stock'}>${hasTx ? html`<${UI.Input} value=${f.trackBy} disabled=${true} />` : html`<${UI.Seg} name="trk" value=${f.trackBy} onChange=${(v) => setF({ ...f, trackBy: v, serial: v === 'Serial', lotReq: v === 'Quantity only' ? false : f.lotReq })} options=${['Quantity only', 'Lot & quantity', 'Serial']} />`}<//>
+      </div>
       <div class="row" style=${{ gap: '24px' }}>
-        <${UI.Check} checked=${f.lotReq} onChange=${set('lotReq')} label="Manufacturer lot required at receipt" />
+        <${UI.Check} checked=${f.lotReq} disabled=${f.trackBy === 'Quantity only'} onChange=${set('lotReq')} label="Manufacturer lot required at receipt" />
         <${UI.Check} checked=${f.expReq} onChange=${set('expReq')} label="Expiration required" />
-        <${UI.Check} checked=${f.serial} onChange=${set('serial')} label="Serial numbers (one per unit)" />
       </div>
       <div class="form-grid">
-        <${UI.Field} label="Expiry used for status and FEFO"><${UI.Select} value=${f.expRule} onChange=${set('expRule')} options=${['Earlier of the two', 'Customer expiration', 'Manufacturer expiration', 'None']} /><//>
+        <${UI.Field} label="Expiry used for status and FEFO"><${UI.Select} value=${f.expRule} onChange=${set('expRule')} options=${['Earlier of the two', 'Customer expiration', 'Manufacturer expiration', 'Receipt date + N days', 'Entered at receipt', 'None']} /><//>
+        ${f.expRule === 'Receipt date + N days' && html`<${UI.Field} label="N days" req><${UI.Num} step="1" value=${f.expDays || ''} onChange=${set('expDays')} /><//>`}
         <${UI.Field} label="Shelf life (months)"><${UI.Num} step="1" value=${f.shelf} onChange=${set('shelf')} /><//>
       </div>
       <${UI.Callout} kind="info">A system lot is always created on receipt, even when the manufacturer lot is not required.<//>
@@ -16464,7 +16737,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     if (!it) return null;
     const tabs = [
       { k: 'overview', l: 'Overview' }, { k: 'uom', l: 'UOMs' }, { k: 'vendors', l: 'Vendors' }, { k: 'aliases', l: 'Customer parts', n: it.aliases.length },
-      { k: 'haz', l: 'Hazmat & SDS' }, { k: 'storage', l: 'Storage & min/max' }, { k: 'activity', l: 'Stock & activity' },
+      { k: 'notes', l: 'Notes', n: (it.notes || []).length }, { k: 'limits', l: 'Order limits', n: Object.keys(it.limits || {}).length }, { k: 'haz', l: 'Hazmat & SDS' }, { k: 'storage', l: 'Storage & min/max' }, { k: 'activity', l: 'Stock & activity' },
       ...(it.kit ? [{ k: 'kit', l: 'Components' }] : []),
     ];
     return html`<${UI.Drawer} wide title=${`${it.id} · ${it.name}`} sub=${`${it.erpSys} item ${it.erpCode} · ${it.container} ${it.size} · std UOM ${it.uom}`} onClose=${onClose}
@@ -16476,10 +16749,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           <${UI.Stat} label="Available" value=${U.qty(Q.available(site, id))} sub="Excludes holds and expired" />
           <${UI.Stat} label="On PO / on open pick" value=${`${U.qty(Q.onPO(site, id))} / ${U.qty(Q.onPick(site, id))}`} />
         </div>
-        <${UI.KV} rows=${[['Manufacturer', it.mfr], ['Manufacturer part #', it.mpn], ['Barcode', it.barcode], ['Container', `${it.container} · ${it.size}`], ['Storage', it.storage], ['Lot tracking', it.lotReq ? 'Manufacturer lot required' : 'System lot only'], ['Expiration', it.expReq ? `Required · status uses ${it.expRule.toLowerCase()}` : 'Not tracked'], ['Shelf life', it.shelf ? it.shelf + ' months' : '—'], ['Unit cost / price', `${U.money(it.cost)} / ${U.money(it.price)}`], ['Primary vendor', Q.vendor(Q.primaryVendor(id)).name], it.packOf && ['Repack of', `${it.packOf.item} · 1 ${Q.item(it.packOf.item).uom} = ${it.packOf.factor} ${it.uom}`]]} />`}
+        <${UI.KV} rows=${[['Manufacturer', it.mfr], ['Manufacturer part #', it.mpn], ['Barcode', it.barcode], ['Container', `${it.container} · ${it.size}`], ['Storage', it.storage], ['Track by', it.trackBy || (it.serial ? 'Serial' : 'Lot & quantity')], ['Lot tracking', it.lotReq ? 'Manufacturer lot required' : 'System lot only'], ['Stock type', it.ownership === 'Account owned' ? `Account owned · ${(S.db.customers.find((c) => c.id === it.ownedBy) || { name: it.ownedBy }).name}` : 'Chemico stock'], ['Alternate part #', (it.alts || []).join(', ') || '—'], ['Expiration', it.expReq ? `Required · status uses ${it.expRule.toLowerCase()}` : 'Not tracked'], ['Shelf life', it.shelf ? it.shelf + ' months' : '—'], ['Unit cost / price', `${U.money(it.cost)} / ${U.money(it.price)}`], ['Primary vendor', Q.vendor(Q.primaryVendor(id)).name], it.packOf && ['Repack of', `${it.packOf.item} · 1 ${Q.item(it.packOf.item).uom} = ${it.packOf.factor} ${it.uom}`]]} />`}
       ${tab === 'uom' && html`<${UomTab} it=${it} />`}
       ${tab === 'vendors' && html`<${VendorTab} it=${it} />`}
       ${tab === 'aliases' && html`<${AliasTab} it=${it} />`}
+      ${tab === 'notes' && html`<${NotesTab} it=${it} />`}
+      ${tab === 'limits' && html`<${LimitsTab} it=${it} />`}
       ${tab === 'haz' && html`<${HazTab} it=${it} />`}
       ${tab === 'storage' && html`<${StorageTab} it=${it} />`}
       ${tab === 'activity' && html`<${ActivityTab} it=${it} />`}
@@ -16489,7 +16764,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
   function UomTab({ it }) {
     const [rows, setRows] = useState(U.clone(it.uoms));
-    const [fn, setFn] = useState({ ...it.fn });
+    const [fn, setFn] = useState({ ...it.fn, count: (it.fn || {}).pick || (it.fn || {}).count });
+    const [up, setUp] = useState('');
+    const isAdm = Q.roleAt() === 'Chemico Admin';
     const can = Q.can('itemEdit');
     const save = () => {
       if (rows.some((r) => !r.code || !(+r.conv > 0))) return CMIS.toast('Every UOM needs a code and a conversion above 0', 'bad');
@@ -16500,13 +16777,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       <table class="table"><thead><tr><th>UOM</th><th>Name</th><th class="right">= ${it.uom}</th><th></th></tr></thead>
         <tbody>${rows.map((r, i) => html`<tr><td><${UI.Input} value=${r.code} disabled=${!can || r.code === it.uom} onChange=${(v) => { const n = [...rows]; n[i] = { ...r, code: v.toUpperCase() }; setRows(n); }} style=${{ width: '100px' }} /></td><td><${UI.Input} value=${r.name} disabled=${!can} onChange=${(v) => { const n = [...rows]; n[i] = { ...r, name: v }; setRows(n); }} /></td><td class="right"><${UI.Num} value=${r.conv} disabled=${!can || r.code === it.uom} onChange=${(v) => { const n = [...rows]; n[i] = { ...r, conv: v }; setRows(n); }} style=${{ width: '120px' }} /></td><td>${r.code !== it.uom && can && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => setRows(rows.filter((_, j) => j !== i))} />`}</td></tr>`)}</tbody></table>
       <h5 style=${{ margin: '10px 0 0' }}>UOM used by each function</h5>
-      <div class="form-grid">${['receive', 'pick', 'count', 'issue'].map((k) => html`<${UI.Field} label=${k[0].toUpperCase() + k.slice(1)}><${UI.Select} value=${fn[k] || it.uom} disabled=${!can} onChange=${(v) => setFn({ ...fn, [k]: v })} options=${rows.map((r) => r.code).filter(Boolean)} /><//>`)}</div>
+      <div class="form-grid">${[['receive', 'Receive'], ['pick', 'Pick and count'], ['issue', 'Issue']].map(([k, l]) => html`<${UI.Field} label=${l} hint=${k === 'pick' ? 'Count and Pick share one UOM (Chemico confirmed)' : ''}><${UI.Select} value=${fn[k] || it.uom} disabled=${!can} onChange=${(v) => setFn(k === 'pick' ? { ...fn, pick: v, count: v } : { ...fn, [k]: v })} options=${rows.map((r) => r.code).filter(Boolean)} /><//>`)}</div>
+      ${isAdm ? html`<div class="panel tight flat"><div class="row"><b>Upload UOMs</b><span class="muted small">Admins only · one row per UOM: code, name, conversion to ${it.uom} (up to 4 decimals)</span></div><${UI.Text} value=${up} onChange=${setUp} placeholder=${'CS, Case of 12, 12\nDR, Drum, 55.0000'} /><div class="row end"><${UI.Btn} small icon="ph-upload-simple" onClick=${() => { const r = A.uploadUoms(it.id, up); if (UI.act(r, (x) => `${x.n} UOM row(s) uploaded`).ok) { setUp(''); setRows(U.clone(Q.item(it.id).uoms)); } }}>Upload<//></div></div>` : html`<span class="muted small">Upload of UOMs is for Chemico Admins only; set UOMs by hand here.</span>`}
       <${UI.Callout} kind="info">A pick recorded in ${fn.pick || it.uom} is stored as ${it.uom}. Example: 2 ${rows[1] ? rows[1].code : it.uom} = ${rows[1] ? U.qty(2 * rows[1].conv) : 2} ${it.uom}.<//>
     <//>`;
   }
   function VendorTab({ it }) {
     const [rows, setRows] = useState(U.clone(it.vendors));
-    const can = Q.can('itemEdit');
+    const can = false; // On hold · Sprint 7 (Chemico): preview only until P21 vendor handling is clear
     const save = () => { const x = U.clone(it); x.vendors = rows.filter((r) => r.v); if (x.vendors.length && !x.vendors.some((r) => r.primary)) x.vendors[0].primary = true; UI.act(A.saveItem(x), 'Vendors saved'); };
     return html`<${UI.Section} title="Allowed vendors" kicker="Primary vendor comes from the ERP. Orders can go to any allowed vendor." actions=${can && html`<${UI.Btn} small icon="ph-plus" onClick=${() => setRows([...rows, { v: '', primary: !rows.length, uom: it.uom }])}>Add vendor<//><${UI.Btn} small kind="primary" onClick=${save}>Save<//>`}>
       <table class="table"><thead><tr><th>Vendor</th><th>Role</th><th>Order UOM</th><th>Lead time</th><th></th></tr></thead>
@@ -16515,16 +16793,46 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         <td><${UI.Select} value=${r.uom} disabled=${!can} onChange=${(v) => { const n = [...rows]; n[i] = { ...r, uom: v }; setRows(n); }} options=${it.uoms.map((u) => u.code)} /></td><td class="num">${(S.db.vendors.find((v) => v.id === r.v) || {}).lead || '—'} days</td>
         <td>${can && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => setRows(rows.filter((_, j) => j !== i))} />`}</td></tr>`)}</tbody></table>
       ${!rows.length && html`<p class="muted">No vendors — ${it.kit ? 'kits are built in-house' : it.packOf ? 'repacked in-house' : 'add one'}.</p>`}
+      <${UI.Callout} keep kind="warn"><b>On hold · Sprint 7.</b> Preview only. Chemico is holding allowed vendors until it is clearer how P21 handles vendors; it moves to Vendor maintenance (Sprint 7). The primary vendor comes from the ERP.<//>
       <${UI.Callout} kind="info">Sage has one receive UOM per item, so the primary vendor’s UOM must match it today. P21 allows one per vendor per item.<//>
+    <//>`;
+  }
+  function NotesTab({ it }) {
+    const [f, setF] = useState({ text: '', popup: true, file: '' });
+    const can = Q.can('itemEdit');
+    const notes = it.notes || [];
+    return html`<${UI.Section} title="Item notes" kicker="Pop-up notes show on receiving, moves, issues and orders for this item">
+      ${notes.map((n, i) => html`<div class="panel tight" style=${{ marginBottom: '8px' }}><div class="row"><b>${n.popup ? 'Pop-up note' : 'Note'}</b>${n.popup && html`<${UI.Tag} kind="warn">Pops up<//>`}<span class="spacer"></span><span class="muted small">${n.by} · ${n.at}</span>${can && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => UI.act(A.removeItemNote(it.id, i), 'Note removed')} />`}</div><div>${n.text}</div>${n.file && html`<div class="small muted"><i class="ph ph-paperclip"></i> ${n.file}</div>`}</div>`)}
+      ${!notes.length && html`<div class="muted">No notes yet.</div>`}
+      ${can && html`<div class="panel tight flat"><div class="form-grid">
+        <${UI.Field} label="Note" req span2><${UI.Text} value=${f.text} onChange=${(v) => setF({ ...f, text: v })} placeholder="Handling instruction, customer requirement…" /><//>
+        <${UI.Field} label="Attached file name" hint="Prototype keeps the name only"><${UI.Input} value=${f.file} onChange=${(v) => setF({ ...f, file: v })} placeholder="SDS-1002 rev 7.pdf" /><//>
+      </div><div class="row"><${UI.Check} checked=${f.popup} onChange=${(v) => setF({ ...f, popup: v })} label="Pop up when this item is used" /><span class="spacer"></span><${UI.Btn} kind="primary" icon="ph-plus" onClick=${() => { if (UI.act(A.addItemNote(it.id, f), 'Note added').ok) setF({ text: '', popup: true, file: '' }); }}>Add note<//></div></div>`}
+    <//>`;
+  }
+  function LimitsTab({ it }) {
+    const can = Q.can('itemEdit');
+    const [f, setF] = useState({ site: Q.siteId(), perOrder: '', perPeriod: '', days: 30 });
+    const lim = it.limits || {};
+    return html`<${UI.Section} title="Customer order limits" kicker="The most a site's users may order of this item — per order and per rolling period">
+      <table class="table"><thead><tr><th>Site</th><th class="right">Max per order</th><th class="right">Max per period</th><th class="right">Period (days)</th><th class="right">Ordered in period</th><th></th></tr></thead><tbody>
+      ${Object.entries(lim).map(([s, l]) => html`<tr><td>${Q.site(s).short}</td><td class="right num">${l.perOrder || '—'}</td><td class="right num">${l.perPeriod || '—'}</td><td class="right num">${l.days}</td><td class="right num">${U.qty(Q.orderedInPeriod(s, it.id, l.days))} ${it.uom}</td><td>${can && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => UI.act(A.setOrderLimit(it.id, s, null), 'Limit removed')} />`}</td></tr>`)}
+      ${!Object.keys(lim).length && html`<tr><td colspan="6" class="muted">No limits — users can order any quantity.</td></tr>`}</tbody></table>
+      ${can && html`<div class="panel tight flat"><div class="form-grid">
+        <${UI.Field} label="Site"><${UI.Select} value=${f.site} onChange=${(v) => setF({ ...f, site: v })} options=${S.db.sites.map((s) => ({ v: s.id, l: s.short }))} /><//>
+        <${UI.Field} label=${'Max per order (' + it.uom + ')'}><${UI.Num} step="1" value=${f.perOrder} onChange=${(v) => setF({ ...f, perOrder: v })} /><//>
+        <${UI.Field} label=${'Max per period (' + it.uom + ')'}><${UI.Num} step="1" value=${f.perPeriod} onChange=${(v) => setF({ ...f, perPeriod: v })} /><//>
+        <${UI.Field} label="Period (days)"><${UI.Num} step="1" value=${f.days} onChange=${(v) => setF({ ...f, days: v })} /><//>
+      </div><div class="row end"><${UI.Btn} kind="primary" icon="ph-floppy-disk" onClick=${() => UI.act(A.setOrderLimit(it.id, f.site, f), 'Limit saved')}>Save limit<//></div></div>`}
     <//>`;
   }
   function AliasTab({ it }) {
     const [f, setF] = useState({ site: Q.siteId(), part: '', desc: '', uom: it.uom, dept: '' });
     const can = Q.can('itemEdit');
-    const add = () => { if (!f.part) return CMIS.toast('Enter the customer part number', 'bad'); if (S.db.items.some((x) => x.aliases.some((a) => a.site === f.site && a.part === f.part))) return CMIS.toast('That part number is already used at this site', 'bad'); const x = U.clone(it); x.aliases.push({ ...f }); UI.act(A.saveItem(x), 'Customer part added · searchable and scannable'); setF({ ...f, part: '', desc: '' }); };
-    return html`<${UI.Section} title="Customer part numbers" kicker="Customers search, scan and order by their own part numbers">
-      <table class="table"><thead><tr><th>Site</th><th>Customer part #</th><th>Customer description</th><th>UOM</th><th>Default department</th><th></th></tr></thead>
-      <tbody>${it.aliases.map((a, i) => html`<tr><td>${Q.site(a.site).short}</td><td class="mono">${a.part}</td><td>${a.desc}</td><td>${a.uom}</td><td>${a.dept || '—'}</td><td>${can && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => { const x = U.clone(it); x.aliases.splice(i, 1); UI.act(A.saveItem(x), 'Removed'); }} />`}</td></tr>`)}
+    const add = () => { if (!f.part) return CMIS.toast('Enter the customer part number', 'bad'); if (S.db.items.some((x) => x.aliases.some((a) => Q.programOf(a.site).id === Q.programOf(f.site).id && a.part === f.part))) return CMIS.toast(`That customer item code is already used in program ${Q.programOf(f.site).name}`, 'bad'); const x = U.clone(it); x.aliases.push({ ...f }); UI.act(A.saveItem(x), 'Customer part added · searchable and scannable'); setF({ ...f, part: '', desc: '' }); };
+    return html`<${UI.Section} title="Customer part numbers" kicker="Customers search, scan and order by their own part numbers · a code is unique within its program">
+      <table class="table"><thead><tr><th>Program · site</th><th>Customer part #</th><th>Customer description</th><th>UOM</th><th>Default department</th><th></th></tr></thead>
+      <tbody>${it.aliases.map((a, i) => html`<tr><td>${Q.programOf(a.site).name} · ${Q.site(a.site).short}</td><td class="mono">${a.part}</td><td>${a.desc}</td><td>${a.uom}</td><td>${a.dept || '—'}</td><td>${can && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => { const x = U.clone(it); x.aliases.splice(i, 1); UI.act(A.saveItem(x), 'Removed'); }} />`}</td></tr>`)}
       ${!it.aliases.length && html`<tr><td colspan="6" class="muted">No customer part numbers yet.</td></tr>`}</tbody></table>
       ${can && html`<div class="panel tight flat"><div class="form-grid">
         <${UI.Field} label="Site"><${UI.Select} value=${f.site} onChange=${(v) => setF({ ...f, site: v })} options=${S.db.sites.map((s) => ({ v: s.id, l: s.short }))} /><//>
@@ -16693,7 +17001,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         ${!under.length && html`<tr><td colspan="6" class="muted">Every bin is at or above its minimum.</td></tr>`}</tbody></table>
         ${under.length > 0 && Q.can('po') && html`<div class="row"><${UI.Btn} kind="primary" icon="ph-shopping-cart" onClick=${() => A.go('reorder')}>Reorder these (keeps the bin on each PO line)<//></div>`}
       <//>`}
-      ${tab === 'types' && html`<div class="grid g3">${Object.entries(TYPE_RULES).map(([t, r]) => html`<div class="panel tight"><div class="row"><b>${t}</b><span class="spacer"></span><span class="tag tag-neutral">${bins.filter((b) => b.type === t).length} bins</span></div><span class="small">${r}</span></div>`)}</div>`}
+      ${tab === 'types' && html`<${UI.Callout} keep kind="info">Each bin type says what its stock counts as. Changing a flag recalculates on-hand and available for every bin of that type, at every site.<//>
+        <div class="dt-wrap"><table class="table" id="bintype-flags"><thead><tr><th>Bin type</th><th>Rule</th><th class="right">Bins here</th><th>Counts as on hand</th><th>Available to pick</th><th>Can move out</th><th>Can receive into</th></tr></thead><tbody>
+        ${Object.entries(TYPE_RULES).map(([t, r]) => { const fl = Q.binFlags(t); const can = Q.can('binEdit'); return html`<tr data-type=${t}><td><b>${t}</b></td><td class="small">${r}</td><td class="right num">${bins.filter((b) => b.type === t).length}</td>
+          ${['onHand', 'avail', 'transfer', 'receive'].map((k) => html`<td><${UI.Switch} on=${fl[k]} disabled=${!can} title=${k} onClick=${() => UI.act(A.setBinFlag(t, k, !fl[k]), `${t}: rule updated`)} /></td>`)}</tr>`; })}
+        </tbody></table></div>`}
       ${open && Q.bin(site, open) && html`<${BinDrawer} code=${open} onClose=${() => setOpen(null)} onEdit=${() => setEdit(open)} onPrint=${() => setPrint([Q.bin(site, open)])} />`}
       ${edit && html`<${BinForm} code=${edit === 'new' ? null : edit} onClose=${() => setEdit(null)} />`}
       ${print && html`<${CMIS.LabelSheet} kind="bin" rows=${print} onClose=${() => setPrint(null)} />`}
@@ -16986,6 +17298,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         rows.push({ id: 'BIN|' + b.code + '|' + itId, wh: b.wh, bin: b.code, it, mn, mx, av: oh, po: 0, tr: 0, sug: Math.max(0, U.r4(mx - oh)), below: oh < mn, src: 'Bin ' + b.code });
       });
     });
+    const pastDue = S.db.pos.filter((p) => p.site === site && ['Open', 'Partial'].includes(p.status) && p.due < CMIS.TODAY);
     const val = (r) => (qty[r.id] != null ? qty[r.id] : r.sug);
     const vendorOf = (r) => ven[r.id] || Q.primaryVendor(r.it.id) || '';
     const chosen = rows.filter((r) => +val(r) > 0 && vendorOf(r));
@@ -16994,7 +17307,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       if (!chosen.length) return CMIS.toast('Nothing to order', 'bad');
       const made = [];
       for (const [v, rs] of Object.entries(byVendor)) {
-        const res = A.savePO({ site, vendor: v, wh: rs[0].wh, ordered: CMIS.TODAY, due: U.addDays(CMIS.TODAY, Q.vendor(v).lead || 5), source: 'Reorder', lines: rs.map((r) => ({ item: r.it.id, ord: +val(r), cost: r.it.cost, uom: r.it.uom, bin: r.bin || Q.approvedBins(r.it.id)[0] || '' })) }, true);
+        const merged = [];
+        rs.forEach((r) => { const bin = r.bin || Q.approvedBins(r.it.id)[0] || ''; const m = merged.find((x) => x.item === r.it.id); if (m) { m.ord = U.r4(m.ord + +val(r)); m.bins.push({ bin, qty: +val(r) }); } else merged.push({ item: r.it.id, ord: +val(r), cost: r.it.cost, uom: r.it.uom, bin, bins: [{ bin, qty: +val(r) }] }); });
+        merged.forEach((m) => { if (m.bins.length < 2) delete m.bins; });
+        const res = A.savePO({ site, vendor: v, wh: rs[0].wh, ordered: CMIS.TODAY, due: U.addDays(CMIS.TODAY, Q.vendor(v).lead || 5), source: 'Reorder', lines: merged }, true);
         if (!res.ok) return CMIS.toast(res.msg, 'bad');
         made.push(res.po.id);
       }
@@ -17007,6 +17323,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'reorder', l: 'Reorder', icon: 'ph-shopping-cart', n: rows.filter((r) => r.below).length }, { k: 'mm', l: 'Min / max maintenance', icon: 'ph-sliders-horizontal' }]} />
       ${tab === 'reorder' && html`
         <${UI.Callout} kind="info">An item is below minimum when <b>available + on PO + in transit</b> is under min — the same rule on every screen and report. Suggested quantity refills to max.<//>
+        ${pastDue.length > 0 && html`<div class="callout warn past-due"><${UI.Icon} n="ph-warning" /><div>${pastDue.length} open PO${pastDue.length === 1 ? ' is' : 's are'} past due (${pastDue.map((p) => p.id).join(', ')}) and still count in On PO. Check they will arrive, or void them, before reordering. <a href="#" onClick=${(e) => { e.preventDefault(); A.go('purchasing'); }}>Review in Purchase orders</a></div></div>`}
         <${UI.DataTable} id="reorder" rows=${rows} empty="Nothing to reorder. Items appear here when available stock plus open POs drops below min." exportName="Reorder suggestions"
           tools=${html`<${UI.Check} checked=${all} onChange=${setAll} label="Show items above min" />${Q.can('po') && html`<${UI.Btn} kind="primary" icon="ph-receipt" disabled=${!chosen.length} onClick=${create}>Create ${Object.keys(byVendor).length || ''} PO${Object.keys(byVendor).length === 1 ? '' : 's'}<//>`}`}
           cols=${[
@@ -17127,7 +17444,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   const { html, U, UI, Q, A, S } = CMIS;
   const { useState } = React;
 
-  const REASONS = ['Damaged', 'Count correction', 'Found stock', 'Spill / leak', 'Sample / QC', 'Customer use not recorded', 'Other'];
+  const REASONS = ['Damaged', 'Count correction', 'Customer usage', 'Found stock', 'Downpack', 'Spill / leak', 'Sample / QC', 'Customer use not recorded', 'Other'];
 
   /* ── shared: pick a stock row ──────────────────────────────────── */
   function StockPick({ site, item, setItem, src, setSrc, usableOnly, itemFilter }) {
@@ -17135,7 +17452,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     return html`<div class="form-grid">
       <${UI.Field} label="Item" req><${UI.Select} value=${item} placeholder="Choose item…" onChange=${(v) => { setItem(v); setSrc(''); }} options=${UI.itemOpts((i) => Q.invAt(site).some((r) => r.item === i.id) && (!itemFilter || itemFilter(i)))} /><//>
       <${UI.Field} label="From bin · lot" req span2 hint="Sorted first-expiry-first-out"><${UI.Select} value=${src} placeholder=${item ? 'Choose stock…' : 'Choose an item first'} onChange=${setSrc} options=${opts} /><//>
-    </div>`;
+    </div><${UI.PopNotes} items=${[item]} />`;
   }
 
   /* ── Move bin to bin (and putaway) ─────────────────────────────── */
@@ -17208,7 +17525,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const site = Q.siteId();
     const set = Q.settings();
     const toStaging = set.receiveTo !== 'Final bin';
-    const init = po ? po.lines.map((l, idx) => ({ idx, item: l.item, ordered: l.ord, rec: l.rec, qty: U.r4(Math.max(0, l.ord - l.rec)), uom: Q.item(l.item).uom, mfrLot: '', mfrExp: '', custExp: '', mfg: '', bin: l.bin, override: '', serials: [], cost: l.cost })).filter((l) => l.qty > 0) : [{ idx: null, item: '', qty: '', uom: '', mfrLot: '', mfrExp: '', custExp: '', mfg: '', bin: '', override: '', serials: [], cost: '' }];
+    const init = po ? po.lines.map((l, idx) => ({ idx, item: l.item, ordered: l.ord, rec: l.rec, split: l.bins && l.bins.length > 1 ? l.bins.map((b) => `${b.bin} × ${U.qty(b.qty)}`).join(', ') : '', qty: U.r4(Math.max(0, l.ord - l.rec)), uom: Q.item(l.item).uom, mfrLot: '', mfrExp: '', custExp: '', mfg: '', bin: l.bin, override: '', serials: [], cost: l.cost })).filter((l) => l.qty > 0) : [{ idx: null, item: '', qty: '', uom: '', mfrLot: '', mfrExp: '', custExp: '', mfg: '', bin: '', override: '', serials: [], cost: '' }];
     const [lines, setLines] = useState(init);
     const [slip, setSlip] = useState('');
     const [scan, setScan] = useState('');
@@ -17238,25 +17555,29 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         ${!po && html`<${UI.Field} label="Vendor (optional)"><${UI.Select} value=${vendor} placeholder="—" onChange=${setVendor} options=${S.db.vendors.map((v) => ({ v: v.id, l: v.name }))} /><//>`}
       </div>
       ${toStaging && html`<${UI.Callout} keep kind="info">Site rule: receive into staging, then put away. Lines post to the staging bin.<//>`}
+      <${UI.PopNotes} items=${lines.map((l) => l.item)} />
+      ${po && lines.some((l) => (+l.qty || 0) + (+l.dmg || 0) > U.r4(l.ordered - l.rec)) && html`<div class="callout warn over-receipt"><${UI.Icon} n="ph-warning" /><div>You are receiving more than is open on this PO (${lines.filter((l) => (+l.qty || 0) + (+l.dmg || 0) > U.r4(l.ordered - l.rec)).map((l) => l.item).join(', ')}). Check the packing slip; the over-receipt is logged when you post.</div></div>`}
       <div class="dt-wrap"><table class="table" style=${{ fontSize: '13px' }}>
-        <thead><tr><th>Item</th>${po && html`<th class="right">Open</th>`}<th>Qty</th><th>UOM</th><th>Mfr lot</th><th>Mfr expiry</th><th>Cust expiry</th><th>Into bin</th><th>Unit cost</th><th></th></tr></thead>
+        <thead><tr><th>Item</th>${po && html`<th class="right">Open</th>`}<th>Qty good</th><th>Damaged</th><th>UOM</th><th>Mfr lot</th><th>Mfr expiry</th><th>Cust expiry</th><th>Into bin</th><th>Unit cost</th><th></th></tr></thead>
         <tbody>${lines.map((l, i) => { const it = Q.item(l.item); const bad = it && l.bin && !Q.isApproved(site, l.item, l.bin) && !toStaging; return html`
-          <tr><td style=${{ minWidth: '190px' }}>${po ? html`<${UI.ItemCell} id=${l.item} />` : html`<${UI.Select} value=${l.item} placeholder="Item…" onChange=${(v) => upd(i, { item: v, uom: Q.item(v).uom, cost: Q.item(v).cost, bin: Q.approvedBins(v)[0] || '' })} options=${UI.itemOpts((x) => !x.kit)} />`}</td>
+          <tr><td style=${{ minWidth: '190px' }}>${po ? html`<${UI.ItemCell} id=${l.item} />${l.split ? html`<div class="small muted">For bins: ${l.split}</div>` : ''}` : html`<${UI.Select} value=${l.item} placeholder="Item…" onChange=${(v) => upd(i, { item: v, uom: Q.item(v).uom, cost: Q.item(v).cost, bin: Q.approvedBins(v)[0] || '' })} options=${UI.itemOpts((x) => !x.kit)} />`}</td>
             ${po && html`<td class="right num">${U.qty(l.ordered - l.rec)}</td>`}
             <td><input class="input w num" type="number" step="0.0001" style=${{ width: '90px' }} value=${l.qty} onInput=${(e) => upd(i, { qty: e.target.value })} /></td>
+            <td><input class="input w num dmg-qty" type="number" step="0.0001" min="0" style=${{ width: '80px' }} value=${l.dmg || ''} placeholder="0" onInput=${(e) => upd(i, { dmg: e.target.value })} />
+              ${+l.dmg > 0 && html`<select class="input w dmg-reason" style=${{ marginTop: '4px', width: '130px' }} value=${l.dmgReason || ''} onChange=${(e) => upd(i, { dmgReason: e.target.value })}><option value="">Reason…</option>${['Dented / crushed', 'Leaking', 'Broken seal', 'Label missing', 'Wet / contaminated', 'Temperature excursion'].map((r) => html`<option>${r}</option>`)}</select>`}</td>
             <td><select class="input w" style=${{ width: '90px' }} value=${l.uom} onChange=${(e) => upd(i, { uom: e.target.value })}>${(it ? it.uoms : []).map((u) => html`<option value=${u.code}>${u.code}${u.conv !== 1 ? ' (' + u.conv + ')' : ''}</option>`)}</select></td>
             <td><input class="input w" style=${{ width: '120px', borderColor: it && it.lotReq && !l.mfrLot ? 'oklch(0.46 0.16 25)' : undefined }} value=${l.mfrLot} placeholder=${it && !it.lotReq ? 'optional' : 'required'} onInput=${(e) => upd(i, { mfrLot: e.target.value })} /></td>
             <td><input class="input w" type="date" style=${{ width: "140px" }} value=${l.mfrExp} onInput=${(e) => upd(i, { mfrExp: e.target.value })} /></td>
             <td><input class="input w" type="date" style=${{ width: "140px" }} value=${l.custExp} onInput=${(e) => upd(i, { custExp: e.target.value })} /></td>
-            <td style=${{ minWidth: '140px' }}><select class="input w" value=${toStaging ? '' : l.bin} disabled=${toStaging} onChange=${(e) => upd(i, { bin: e.target.value })}>${toStaging ? html`<option>Staging</option>` : html`<option value="">Bin…</option>${Q.bins(site, po ? po.wh : null).filter((b) => !Q.binHeld(site, b.code)).map((b) => html`<option value=${b.code}>${b.code}${l.item && Q.modOn('ulaControls') && !Q.isApproved(site, l.item, b.code) ? ' · not approved' : ''}</option>`)}`}</select>
+            <td style=${{ minWidth: '140px' }}><select class="input w" value=${toStaging ? '' : l.bin} disabled=${toStaging} onChange=${(e) => upd(i, { bin: e.target.value })}>${toStaging ? html`<option>Staging</option>` : html`<option value="">Bin…</option>${Q.bins(site, po ? po.wh : null).filter((b) => !Q.binHeld(site, b.code) && Q.binCan(site, b.code, 'receive')).map((b) => html`<option value=${b.code}>${b.code}${l.item && Q.modOn('ulaControls') && !Q.isApproved(site, l.item, b.code) ? ' · not approved' : ''}</option>`)}`}</select>
               ${bad && (set.binEnforce === 'Block' ? html`<div class="small" style=${{ color: 'oklch(0.46 0.16 25)' }}>Blocked</div>` : html`<input class="input w" style=${{ marginTop: '4px' }} placeholder="Override reason" value=${l.override} onInput=${(e) => upd(i, { override: e.target.value })} />`)}</td>
             <td><input class="input w num" type="number" step="0.01" style=${{ width: '90px', borderColor: !(+l.cost > 0) ? 'oklch(0.46 0.16 25)' : undefined }} value=${l.cost} onInput=${(e) => upd(i, { cost: e.target.value })} /></td>
             <td>${!po && lines.length > 1 && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => setLines(lines.filter((_, j) => j !== i))} />`}</td>
           </tr>
-          ${it && it.serial && html`<tr><td colspan="10"><input class="input w mono" placeholder=${`Scan ${Math.round(+l.qty || 0)} serial number(s), separated by spaces`} value=${l.serialText || ''} onInput=${(e) => upd(i, { serialText: e.target.value })} /></td></tr>`}`; })}</tbody>
+          ${it && it.serial && html`<tr><td colspan="11"><input class="input w mono" placeholder=${`Scan ${Math.round(+l.qty || 0)} serial number(s), separated by spaces`} value=${l.serialText || ''} onInput=${(e) => upd(i, { serialText: e.target.value })} /></td></tr>`}`; })}</tbody>
       </table></div>
       ${!po && html`<div><${UI.Btn} small icon="ph-plus" onClick=${() => setLines([...lines, { idx: null, item: '', qty: '', uom: '', mfrLot: '', mfrExp: '', custExp: '', bin: '', override: '', serials: [], cost: '' }])}>Add line<//></div>`}
-      <span class="muted small">Each line creates a new system lot. Zero-cost lines are blocked (site rule) so no $0 lots reach the ERP.</span>
+      <span class="muted small">Each line creates a new system lot. Damaged units go to the warehouse's quarantine bin with the reason, count against the PO, and are not available. Zero-cost lines are blocked (site rule) so no $0 lots reach the ERP.</span>
     <//>`;
   };
 
@@ -17378,8 +17699,23 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const [add, setAdd] = useState(false);
     const rows = S.db.transfers.filter((t) => t.fromSite === site || t.toSite === site);
     const st = { Draft: 'neutral', 'In transit': 'warn', Received: 'ok' };
+    const [tab, setTab] = useState('list');
+    const [pre, setPre] = useState(null);
+    const needs = Q.transferNeeds(site);
     return html`
-      <${UI.DataTable} id="tos" rows=${rows} onRow=${(t) => setOpen(t.id)} selected=${open} exportName="Transfer orders" tools=${Q.can('transfer') && html`<${UI.Btn} kind="primary" icon="ph-plus" onClick=${() => setAdd(true)}>New transfer<//>`} cols=${[
+      <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'list', l: 'Transfer orders', icon: 'ph-truck', n: rows.length }, { k: 'needs', l: 'Suggested transfers', icon: 'ph-lightbulb', n: needs.length }]} />
+      ${tab === 'needs' && html`<${UI.Callout} keep kind="info">A warehouse is below its minimum while another holds stock above its maximum. Suggested qty = the smaller of the surplus and what brings the short warehouse back to its maximum. Only within a site or from Chemico's own hub stock — consigned stock never moves between customers.<//>
+        <${UI.DataTable} id="to-needs" rows=${needs} rowKey=${(n) => n.item + n.fromWh + n.toWh} exportName="Suggested transfers" cols=${[
+          { key: 'item', label: 'Item', render: (n) => html`<${UI.ItemCell} id=${n.item} />` },
+          { key: 'toWh', label: 'Short warehouse', text: (n) => `${n.toWh} · ${Q.site(n.toSite).short}` },
+          { key: 'have', label: 'Available / min / max', align: 'right', text: (n) => `${U.qty(n.have)} / ${U.qty(n.min)} / ${U.qty(n.max)}` },
+          { key: 'fromWh', label: 'Surplus at', text: (n) => `${n.fromWh} · ${Q.site(n.fromSite).short}` },
+          { key: 'surplus', label: 'Above max', align: 'right', text: (n) => U.qty(n.surplus) },
+          { key: 'qty', label: 'Suggested', align: 'right', render: (n) => html`<b>${U.qty(n.qty)}</b>` },
+          { key: 'a', label: '', sort: false, render: (n) => n.fromSite === site ? (Q.can('transfer') && html`<${UI.Btn} small kind="primary" onClick=${() => setPre({ fromWh: n.fromWh, toWh: n.toWh, lines: [{ item: n.item, qty: String(n.qty), toBin: '' }] })}>Create transfer<//>`) : html`<span class="muted small">Ask ${Q.site(n.fromSite).short} to ship</span>` },
+        ]} />`}
+      ${pre && html`<${NewTransfer} init=${pre} onClose=${() => { setPre(null); setTab('list'); }} />`}
+      ${tab === 'list' && html`<${UI.DataTable} id="tos" rows=${rows} onRow=${(t) => setOpen(t.id)} selected=${open} exportName="Transfer orders" tools=${Q.can('transfer') && html`<${UI.Btn} kind="primary" icon="ph-plus" onClick=${() => setAdd(true)}>New transfer<//>`} cols=${[
         { key: 'id', label: 'Transfer', render: (t) => html`<b>${t.id}</b>` },
         { key: 'dir', label: 'Direction', filter: 'select', text: (t) => (t.fromSite === site && t.toSite === site ? 'Within site' : t.fromSite === site ? 'Outgoing' : 'Incoming') },
         { key: 'from', label: 'From', text: (t) => t.fromWh }, { key: 'to', label: 'To', text: (t) => t.toWh },
@@ -17387,16 +17723,17 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         { key: 'created', label: 'Created' }, { key: 'carrier', label: 'Carrier' },
         { key: 'status', label: 'Status', filter: 'select', render: (t) => html`<${UI.Tag} kind=${st[t.status]}>${t.status}<//>` },
       ]} />
+      `}
       ${add && html`<${NewTransfer} onClose=${() => setAdd(false)} />`}
       ${open && html`<${TODrawer} id=${open} onClose=${() => setOpen(null)} />`}
     `;
   }
-  function NewTransfer({ onClose }) {
+  function NewTransfer({ onClose, init }) {
     const site = Q.siteId();
-    const [fromWh, setFromWh] = useState(Q.whs(site)[0].id);
-    const [toWh, setToWh] = useState('');
+    const [fromWh, setFromWh] = useState((init && init.fromWh) || Q.whs(site)[0].id);
+    const [toWh, setToWh] = useState((init && init.toWh) || '');
     const [carrier, setCarrier] = useState('');
-    const [lines, setLines] = useState([{ item: '', qty: '', toBin: '' }]);
+    const [lines, setLines] = useState((init && init.lines) || [{ item: '', qty: '', toBin: '' }]);
     const toW = S.db.warehouses.find((w) => w.id === toWh);
     const upd = (i, p) => { const n = [...lines]; n[i] = { ...n[i], ...p }; setLines(n); };
     return html`<${UI.Dialog} xwide title="New warehouse transfer" sub="Stock leaves the source when shipped, is in transit until received, and the receiving site gets its own system lot carrying the same manufacturer lot." onClose=${onClose} actions=${html`<${UI.Btn} onClick=${onClose}>Cancel<//><${UI.Btn} kind="primary" onClick=${() => { if (!toW) return CMIS.toast('Choose the destination', 'bad'); if (UI.act(A.saveTO({ fromSite: site, fromWh, toSite: toW.site, toWh, carrier: carrier || (toW.site === site ? 'Internal' : ''), lines }), (r) => `${r.to.id} created as draft`).ok) onClose(); }}>Create transfer<//>`}>
@@ -17552,7 +17889,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   const { useState } = React;
   const tr = (x) => CMIS.tr(x), L = (x) => CMIS.label(x);
 
-  const PO_KIND = { Open: 'info', Partial: 'warn', Complete: 'ok', Void: 'neutral', Stale: 'bad' };
+  const PO_KIND = { 'Awaiting approval': 'warn', Open: 'info', Partial: 'warn', Complete: 'ok', Void: 'neutral', Stale: 'bad' };
 
   /* ════════════════ PURCHASE ORDERS ════════════════ */
   function Purchasing({ param }) {
@@ -17608,18 +17945,24 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const [act, setAct] = useState(null);
     const [rec, setRec] = useState(false);
     if (!p) return null;
-    const receipts = S.db.txns.filter((t) => t.ref === id && t.type === 'Receipt');
+    const receipts = S.db.txns.filter((t) => t.ref === id && (t.type === 'Receipt' || t.type === 'Receipt · damaged'));
+    const canApprove = p.status === 'Awaiting approval' && Q.can('approvePO', p.site);
+    const [rej, setRej] = useState(false);
     const canRec = ['Open', 'Partial', 'Stale'].includes(p.status) && Q.can('receive');
     return html`<${UI.Drawer} wide title=${'Purchase order ' + p.id} sub=${`${Q.vendor(p.vendor).name} · ${p.erp} · ordered ${p.ordered} · due ${p.due}`} onClose=${onClose} tags=${html`<${UI.Tag} kind=${PO_KIND[p.status]}>${p.status}<//>${p.source && html`<${UI.Tag} kind="neutral">${p.source}<//>`}`}
       actions=${html`${canRec && html`<${UI.Btn} kind="primary" icon="ph-tray-arrow-down" onClick=${() => setRec(true)}>Receive<//>`}${Q.can('po') && ['Open', 'Partial', 'Stale'].includes(p.status) && html`<${UI.Menu} label="More"><button onClick=${onEdit}><${UI.Icon} n="ph-pencil-simple" s=${16} />Edit PO</button><button onClick=${() => setAct('Stale')}><${UI.Icon} n="ph-clock" s=${16} />Mark stale</button><button onClick=${() => setAct('Complete')}><${UI.Icon} n="ph-check" s=${16} />Close short (complete)</button><button onClick=${() => setAct('Void')}><${UI.Icon} n="ph-x-circle" s=${16} />Void</button><//>`}`}>
+      ${p.status === 'Awaiting approval' && html`<${UI.Callout} keep kind="warn">Over the site's PO approval limit (${U.money0(Q.settings(p.site).poApproval)}). Not sent to ${Q.site(p.site).erp} until a supervisor approves.${canApprove ? html` <div class="row" style=${{ marginTop: '6px' }}><${UI.Btn} small kind="primary" onClick=${() => UI.act(A.decidePO(p.id, true), 'PO approved · sent to the ERP')}>Approve<//><${UI.Btn} small onClick=${() => setRej(true)}>Reject<//></div>` : ''}<//>`}
+      ${p.approvedBy && html`<div class="small muted">${p.status === 'Void' ? 'Rejected' : 'Approved'} by ${p.approvedBy} · ${p.approvedAt}</div>`}
       ${p.notes && html`<${UI.Callout} keep kind=${p.status === 'Stale' ? 'warn' : 'info'}>${p.notes}<//>`}
-      <table class="table"><thead><tr><th>Item</th><th class="right">Ordered</th><th class="right">Received</th><th class="right">Open</th><th class="right">Unit cost</th><th>For bin</th></tr></thead><tbody>${p.lines.map((l) => html`<tr><td><${UI.ItemCell} id=${l.item} /></td><td class="right num">${U.qty(l.ord)}</td><td class="right num">${U.qty(l.rec)}</td><td class="right num">${U.qty(Math.max(0, l.ord - l.rec))}</td><td class="right num" style=${{ color: l.cost > 0 ? null : 'oklch(0.46 0.16 25)' }}>${U.money(l.cost)}</td><td>${l.bin || '—'}</td></tr>`)}</tbody>
+      <table class="table"><thead><tr><th>Item</th><th class="right">Ordered</th><th class="right">Received</th><th class="right">Open</th><th class="right">Unit cost</th><th>For bin</th></tr></thead><tbody>${p.lines.map((l) => html`<tr><td><${UI.ItemCell} id=${l.item} /></td><td class="right num">${U.qty(l.ord)}</td><td class="right num">${U.qty(l.rec)}${l.dmg ? html`<div class="small" style=${{ color: 'oklch(0.46 0.16 25)' }}>${U.qty(l.dmg)} damaged</div>` : ''}</td><td class="right num">${U.qty(Math.max(0, l.ord - l.rec))}</td><td class="right num" style=${{ color: l.cost > 0 ? null : 'oklch(0.46 0.16 25)' }}>${U.money(l.cost)}</td><td>${l.bins && l.bins.length > 1 ? l.bins.map((b) => `${b.bin} × ${U.qty(b.qty)}`).join(', ') : l.bin || '—'}</td></tr>`)}</tbody>
         <tfoot><tr><td>Total</td><td class="right num">${U.qty(U.sum(p.lines, (l) => l.ord))}</td><td class="right num">${U.qty(U.sum(p.lines, (l) => l.rec))}</td><td></td><td class="right num">${U.money(U.sum(p.lines, (l) => l.ord * l.cost))}</td><td></td></tr></tfoot></table>
       <${UI.Section} title="Receipts">${receipts.map((t) => html`<div class="row small"><span class="num muted">${t.ts}</span><b>${t.item}</b><span>${U.qty(t.qty)} → ${t.to}</span><span class="muted">lot ${t.lot}</span><span class="muted">${t.user}</span></div>`)}${!receipts.length && html`<span class="muted">Nothing received yet.</span>`}${(p.packingSlips || []).length > 0 && html`<span class="muted small">Packing slips: ${p.packingSlips.join(', ')}</span>`}<//>
       ${act && html`<${UI.Confirm} title=${`${act === 'Void' ? 'Void' : act === 'Stale' ? 'Mark stale' : 'Close'} ${p.id}`} body=${act === 'Void' ? 'Only POs with nothing received can be voided. The ERP is notified.' : act === 'Stale' ? 'Stale POs stay open for receiving but are flagged for follow-up with the vendor.' : 'Open quantities are cancelled; received lines stay.'} reason okLabel="Confirm" danger=${act === 'Void'} onOk=${(r) => UI.act(A.setPOStatus(id, act, r), 'PO ' + act.toLowerCase())} onClose=${() => setAct(null)} />`}
       ${rec && html`<${CMIS.ReceiveForm} po=${p} onClose=${() => setRec(false)} />`}
+      ${rej && html`<${UI.Confirm} title=${'Reject ' + p.id} reason reasonLabel="Comment (kept on the PO)" okLabel="Reject" onOk=${(r) => UI.act(A.decidePO(p.id, false, r), 'PO rejected')} onClose=${() => setRej(false)} />`}
     <//>`;
   }
+  CMIS.PODrawer = PODrawer;
   CMIS.screen('purchasing', { title: 'Purchase orders', icon: 'ph-receipt', kicker: 'Orders', desc: 'Create and track purchase orders: open, partial, complete, void and stale — mirrored to the ERP.', render: Purchasing });
 
   /* ════════════════ RECEIVING ════════════════ */
@@ -17631,7 +17974,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const open = S.db.pos.filter((p) => p.site === site && ['Open', 'Partial', 'Stale'].includes(p.status));
     const tos = S.db.transfers.filter((t) => t.toSite === site && t.status === 'In transit');
     const staged = Q.invAt(site).filter((r) => (Q.bin(site, r.bin) || {}).type === 'Receiving staging');
-    const receipts = S.db.txns.filter((t) => t.site === site && ['Receipt', 'Transfer in'].includes(t.type));
+    const receipts = S.db.txns.filter((t) => t.site === site && ['Receipt', 'Receipt · damaged', 'Transfer in'].includes(t.type));
     const set = Q.settings();
     return html`
       <div class="row"><${UI.Tag} kind="info">Receive into: ${set.receiveTo}<//><${UI.Tag} kind="info">Non-approved bins: ${set.binEnforce}<//><${UI.Tag} kind="info">$0 cost: ${set.zeroCost}<//><span class="spacer"></span>${Q.can('receive') && html`<${UI.Btn} icon="ph-arrow-square-in" onClick=${() => setPut(true)}>Put away${staged.length ? ` (${staged.length})` : ''}<//><${UI.Btn} icon="ph-tray-arrow-down" onClick=${() => setRec('nopo')}>Receive without PO<//>`}</div>
@@ -17707,6 +18050,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           <td class="right num">${l.item ? U.qty(Q.available(site, l.item)) : ''}</td><td><input class="input w num" type="number" step="0.0001" style=${{ width: '100px' }} value=${l.qty} onInput=${(e) => upd(i, { qty: e.target.value })} /></td>
           <td class="right num">${l.item ? U.money(Q.price(l.item)) : ''}</td><td class="right num">${U.money((+l.qty || 0) * Q.price(l.item))}</td><td>${lines.length > 1 && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => setLines(lines.filter((_, j) => j !== i))} />`}</td></tr>`)}
       </tbody><tfoot><tr><td colspan="4">Total</td><td class="right num">${U.money(val)}</td><td></td></tr></tfoot></table>
+      ${lines.filter((l) => l.item && Q.orderLimit(site, l.item)).map((l) => { const lim = Q.orderLimit(site, l.item); const msg = +l.qty > 0 ? Q.limitCheck(site, l.item, +l.qty) : ''; return html`<${UI.Callout} keep kind=${msg ? 'bad' : 'info'}>${msg || `${l.item}: limit ${lim.perOrder ? lim.perOrder + ' per order' : ''}${lim.perOrder && lim.perPeriod ? ' · ' : ''}${lim.perPeriod ? `${lim.perPeriod} per ${lim.days} days (${U.qty(Q.orderedInPeriod(site, l.item, lim.days))} ordered so far)` : ''}`}<//>`; })}
+      <${UI.PopNotes} items=${lines.map((l) => l.item)} />
       <div class="row"><${UI.Btn} small icon="ph-plus" onClick=${() => setLines([...lines, { item: '', qty: '' }])}>Add line<//>${Q.modOn('approvals') && val > Q.settings().tier2 && html`<${UI.Tag} kind="warn">Over ${U.money0(Q.settings().tier2)} — needs Tier 2<//>`}</div>
     <//>`;
   }
@@ -17823,12 +18168,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           <div class="grid g3">${cat.map((it) => { const a = it.aliases.find((x) => x.site === site); const av = Q.available(site, it.id); return html`<div class="panel tight">
             <span class="kicker" style=${{ fontSize: '11px' }}>${a ? a.part : it.id}</span><b>${a ? a.desc : it.name}</b><span class="muted small">${it.id} · ${it.container} ${it.size}</span>
             <div class="row"><span class="num">${U.money(it.price)} / ${it.uom}</span><span class="spacer"></span><${UI.Tag} kind=${av > 0 ? 'ok' : 'warn'}>${av > 0 ? tr('In stock') : tr('Backorder')}<//></div>
+            ${Q.orderLimit(site, it.id) && html`<span class="small limit-note" style=${{ color: 'oklch(0.42 0.12 60)' }}>${Q.limitText(site, it.id)}</span>`}
             <div class="row nowrap"><${UI.Btn} small icon="ph-minus" disabled=${!cart[it.id]} onClick=${() => setCart({ ...cart, [it.id]: Math.max(0, (cart[it.id] || 0) - 1) })} /><span class="num" style=${{ minWidth: '30px', textAlign: 'center', fontWeight: 700 }}>${cart[it.id] || 0}</span><${UI.Btn} small kind="primary" icon="ph-plus" onClick=${() => setCart({ ...cart, [it.id]: (cart[it.id] || 0) + 1 })} /></div>
           </div>`; })}${!cat.length && html`<${UI.Empty}>${S.nav.lang === 'es' ? 'No hay artículos en el catálogo de ' + dept : 'No items in the ' + dept + ' catalog.'}<//>`}</div>
         </div>
         <${UI.Panel} title="Requisition" style=${{ position: 'sticky', top: '90px' }}>
           ${lines.map(([k, v]) => html`<div class="row nowrap"><span style=${{ flex: 1 }}>${k} · ${Q.itemName(k)}</span><span class="num">${v} × ${U.money(Q.price(k))}</span><${UI.Btn} small kind="ghost" icon="ph-x" onClick=${() => setCart({ ...cart, [k]: 0 })} /></div>`)}
           ${!lines.length && html`<span class="muted">${tr('Tap + on an item to add it.')}</span>`}
+          ${lines.map(([k, v]) => Q.limitCheck(site, k, v)).filter(Boolean).map((m) => html`<div class="callout bad limit-bad"><${UI.Icon} n="ph-warning" /><div>${m}</div></div>`)}
+          <${UI.PopNotes} items=${lines.map(([k]) => k)} />
           <div class="row"><b>${tr('Total')}</b><span class="spacer"></span><b class="num">${U.money(total)}</b></div>
           ${Q.modOn('approvals') && html`<span class="muted small">${total > Q.settings().tier2 ? (S.nav.lang === 'es' ? `Más de ${U.money0(Q.settings().tier2)}: Supervisor 1 y luego Supervisor 2` : `Over ${U.money0(Q.settings().tier2)}: Supervisor 1 then Supervisor 2`) : tr('Goes to Supervisor 1 for approval')}</span>`}
           <${UI.Btn} kind="primary" disabled=${!lines.length || !Q.can('requisition')} onClick=${submit}>Submit requisition<//>
@@ -18082,6 +18430,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             <${UI.Field} label="Supervisor 1 (Tier 1)"><${UI.Select} value=${set.t1} disabled=${!can} onChange=${s('t1')} options=${approvers('t1').length ? approvers('t1') : [{ v: set.t1, l: Q.user(set.t1).name }]} /><//>
             <${UI.Field} label="Supervisor 2 (Tier 2)"><${UI.Select} value=${set.t2} disabled=${!can} onChange=${s('t2')} options=${approvers('t2').length ? approvers('t2') : [{ v: set.t2, l: Q.user(set.t2).name }]} /><//>
             <${UI.Field} label="Tier 2 required above (USD)"><${UI.Num} step="1" value=${set.tier2} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'tier2', +v)} /><//>
+        <${UI.Field} label="PO approval required above (USD)" hint="0 = off. POs over this wait in Approvals before they go to the ERP."><${UI.Num} step="1" value=${set.poApproval || 0} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'poApproval', +v)} /><//>
             <${UI.Field} label="Approval notifications"><${UI.Select} value=${set.notify} disabled=${!can} onChange=${s('notify')} options=${['Email + in-app', 'In-app only', 'Email only']} /><//>
             <${UI.Field} label="Scanner reference data refresh"><${UI.Select} value=${set.refData} disabled=${!can} onChange=${s('refData')} options=${['Every 4 h', 'Every shift', 'On login only']} /><//>
             <${UI.Field} label="Receive into"><${UI.Select} value=${set.receiveTo} disabled=${!can} onChange=${s('receiveTo')} options=${['Final bin', 'Staging, then put away']} /><//>
@@ -18343,7 +18692,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         <${UI.Panel} title="Power BI"><${UI.KV} rows=${[['Status', 'Planned · open item T6'], ['Dataset', 'CMIS usage & stock (daily refresh)']]} /><//>
       </div>
       <${UI.Panel} title="Other FlowTrac connectors" cls="flat"><div class="row">${['Xero', 'QuickBooks', 'Shopify', 'ShipStation'].map((n) => html`<span class="tag tag-neutral">${n} · not used — confirm with Chemico</span>`)}</div><span class="muted small">FlowTrac had these connectors. CMIS keeps Sage and P21 as the systems of record; the others can be added as flows on the same queue if the client needs them.</span><//>
-      <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'flows', l: 'Flows', icon: 'ph-flow-arrow' }, { k: 'queue', l: 'ERP queue', icon: 'ph-queue', n: q.filter((x) => x.status !== 'Sent').length }, { k: 'mig', l: 'Clearspider migration', icon: 'ph-database' }]} />
+      <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'flows', l: 'Flows', icon: 'ph-flow-arrow' }, { k: 'queue', l: 'ERP queue', icon: 'ph-queue', n: q.filter((x) => x.status !== 'Sent').length }, { k: 'sync', l: 'ERP item sync', icon: 'ph-arrows-clockwise', n: (S.db.erpHolds || []).filter((h) => h.status === 'Held').length }, { k: 'cut', l: 'Sage → P21 cutover', icon: 'ph-swap' }, { k: 'mig', l: 'Clearspider migration', icon: 'ph-database' }]} />
       ${tab === 'flows' && html`<table class="table"><thead><tr><th>Flow</th><th>What it does</th><th>Status</th><th>Last sync</th><th class="right">Records · 24 h</th><th></th></tr></thead><tbody>${flows.map((m) => { const on = Q.modOn(m.k); const rs = q.filter((x) => x.flow === m.k); return html`<tr><td><b>${m.label}</b></td><td class="small">${m.desc}</td><td><${UI.Tag} kind=${on ? 'ok' : 'neutral'}>${on ? 'On' : 'Off'}<//></td><td class="num">${rs[0] ? rs[0].sent || rs[0].created : '—'}</td><td class="right num">${rs.length}</td><td>${on && html`<${UI.Btn} small onClick=${() => UI.act(A.syncNow(sid, m.k), (r) => `${r.n} sent`)}>Sync now<//>`}</td></tr>`; })}</tbody></table>`}
       ${tab === 'queue' && html`
         <${UI.Callout} kind="info">Records are checked before they enter the queue: $0 amounts and empty GL accounts are blocked here, not sent (FlowTrac let 383 such records pile up).<//>
@@ -18364,8 +18713,44 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         ${mig === 3 && html`<div><${UI.Btn} kind="primary" onClick=${() => stepMig(4)}>Cut over<//></div>`}
         ${mig === 4 && html`<${UI.Callout} kind="ok">Cut over complete. Clearspider is read-only for this site.<//>`}
       <//>`}
+      ${tab === 'sync' && html`<${ErpSync} />`}
+      ${tab === 'cut' && html`<${Cutover} />`}
       ${fix && html`<${FixQueue} x=${fix} onClose=${() => setFix(null)} />`}
     `;
+  }
+  function ErpSync() {
+    const holds = S.db.erpHolds || [];
+    const adm = Q.roleAt() === 'Chemico Admin';
+    return html`<${UI.Section} title="ERP item sync" kicker="ERP item master housed in CMIS and kept in sync">
+      <table class="table"><thead><tr><th>ERP</th><th>How often</th><th>How</th><th class="right">Items in master</th><th></th></tr></thead><tbody>
+        <tr><td><b>Sage 100</b></td><td>Twice a month</td><td>Excel upload, as done today in FlowTrac</td><td class="right num">${Q.erpItems('Sage').length}</td><td>${adm && html`<${UI.Btn} small onClick=${() => UI.act(A.erpSync('Sage'), (r) => r.msg)}>Simulate Sage upload<//>`}</td></tr>
+        <tr><td><b>P21</b></td><td>On every change</td><td>Pushed automatically (API options to be reviewed)</td><td class="right num">${Q.erpItems('P21').length}</td><td>${adm && html`<${UI.Btn} small onClick=${() => UI.act(A.erpSync('P21'), (r) => r.msg)}>Simulate P21 change<//>`}</td></tr>
+      </tbody></table>
+      <${UI.Callout} keep kind="info">A Standard UOM change from the ERP is <b>never applied</b>: every stored quantity is in the Standard UOM. It is held here and the Admins are alerted. Other header fields (description, container) update automatically.<//>
+      <h5 style=${{ margin: '6px 0 0' }}>Held changes</h5>
+      <table class="table" id="erp-holds"><thead><tr><th>When</th><th>ERP</th><th>Item</th><th>Change</th><th>Status</th><th></th></tr></thead><tbody>
+        ${holds.map((h) => html`<tr><td class="nw">${h.at}</td><td>${h.sys}</td><td><b>${h.item || h.code}</b></td><td>Standard UOM ${h.from} → ${h.to}</td><td><${UI.Tag} kind=${h.status === 'Held' ? 'warn' : 'neutral'}>${h.status}<//></td><td>${h.status === 'Held' && adm && html`<${UI.Btn} small onClick=${() => UI.act(A.ackErpHold(h.id), 'Acknowledged · CMIS keeps the current UOM')}>Acknowledge<//>`}</td></tr>`)}
+        ${!holds.length && html`<tr><td colspan="6" class="muted">Nothing held.</td></tr>`}
+      </tbody></table>
+    <//>`;
+  }
+  function Cutover() {
+    const rows = Q.cutoverRows();
+    const adm = Q.roleAt() === 'Chemico Admin';
+    const done = !!S.db.cutover.done;
+    return html`<${UI.Section} title="Sage → P21 cutover" kicker="The only way an item with transactions can change its ERP link. Stored quantities never change.">
+      ${done ? html`<${UI.Callout} keep kind="ok">Cutover ran ${S.db.cutover.done}. Items now link to P21; the Sage link is kept for history.<//>` : html`<${UI.Callout} keep kind="info">Check the P21 item for each Sage item. Two CMIS items may point to the same P21 item (consolidated) — each keeps its own stock. A different Standard UOM blocks the run.<//>`}
+      <${UI.DataTable} id="cutover" rows=${rows} exportName="Sage to P21 cutover" cols=${[
+        { key: 'id', label: 'CMIS item', render: (r) => html`<${UI.ItemCell} id=${r.id} />` },
+        { key: 'sage', label: 'Sage item' },
+        { key: 'p21', label: 'P21 item', render: (r) => r.done || !adm ? html`<b>${r.p21}</b>` : html`<input class="input w" style=${{ width: '120px' }} value=${r.p21} onChange=${(e) => A.setCutoverTarget(r.id, e.target.value)} />` },
+        { key: 'p21Desc', label: 'P21 description', text: (r) => (r.found ? r.p21Desc : 'Not found in P21') },
+        { key: 'chk', label: 'Check', render: (r) => (!r.found ? html`<${UI.Tag} kind="bad">Not found<//>` : !r.uomOk ? html`<${UI.Tag} kind="bad">UOM ${r.p21Uom} ≠ ${r.uom}<//>` : r.consolidated.length ? html`<${UI.Tag} kind="info">Consolidated with ${r.consolidated.join(', ')}<//>` : html`<${UI.Tag} kind="ok">OK<//>`) },
+        { key: 'oh', label: 'Stored qty', align: 'right', text: (r) => `${U.qty(r.oh)} ${r.uom}` },
+        { key: 'st', label: 'Linked to', text: (r) => (r.done ? 'P21' : 'Sage') },
+      ]} />
+      ${adm && html`<div class="row end">${done ? html`<${UI.Btn} kind="ghost" onClick=${() => UI.act(A.undoCutover(), 'Cutover undone (demo)')}>Undo (demo)<//>` : html`<${UI.Btn} kind="primary" icon="ph-swap" onClick=${() => UI.act(A.runCutover(), (r) => `${r.n} item(s) moved to P21 · stored quantities unchanged`)}>Run cutover<//>`}</div>`}
+    <//>`;
   }
   function FixQueue({ x, onClose }) {
     const [gl, setGl] = useState(x.gl || '');
