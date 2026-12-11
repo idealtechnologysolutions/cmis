@@ -27,7 +27,7 @@
       const raw = localStorage.getItem(KEY(env));
       if (raw) {
         const d = JSON.parse(raw);
-        if (d && d.v === 5) return d;
+        if (d && d.v === 6) return d;
       }
     } catch (e) {}
     return CMIS.seed();
@@ -129,7 +129,7 @@
   Q.rowAvail = (r) => !Q.binHeld(r.site, r.bin) && Q.lotUsable(Q.lot(r.lot));
   Q.onHand = (site, item, wh) => U.r4(U.sum(Q.invAt(site).filter((r) => r.item === item && Q.binCan(r.site, r.bin, 'onHand') && (!wh || (Q.bin(site, r.bin) || {}).wh === wh)), (r) => r.qty));
   Q.available = (site, item, wh) => U.r4(U.sum(Q.invAt(site).filter((r) => r.item === item && Q.rowAvail(r) && (!wh || (Q.bin(site, r.bin) || {}).wh === wh)), (r) => r.qty));
-  Q.onPO = (site, item) => U.r4(U.sum(db().pos.filter((p) => p.site === site && ['Open', 'Partial'].includes(p.status)).flatMap((p) => p.lines).filter((l) => l.item === item), (l) => l.ord - l.rec));
+  Q.onPO = (site, item) => U.r4(U.sum(db().pos.filter((p) => p.site === site && ['Open', 'Backordered'].includes(p.status)).flatMap((p) => p.lines).filter((l) => l.item === item), (l) => l.ord - l.rec));
   Q.onPick = (site, item) => U.r4(U.sum(db().orders.filter((o) => o.site === site && ['released', 'picking'].includes(o.status)).flatMap((o) => o.lines).filter((l) => l.item === item), (l) => l.qty - (l.picked || 0)));
   Q.picked = (site, item) => U.r4(U.sum(db().orders.filter((o) => o.site === site && o.status === 'picking').flatMap((o) => o.lines).filter((l) => l.item === item), (l) => l.picked || 0));
   Q.inTransit = (site, item) => U.r4(U.sum(db().transfers.filter((t) => t.toSite === site && t.status === 'In transit').flatMap((t) => t.lines).filter((l) => l.item === item), (l) => l.qty - (l.rec || 0)));
@@ -139,16 +139,21 @@
   Q.orderValue = (o) => U.sum(o.lines, (l) => l.qty * ((Q.item(l.item) || {}).price || 0));
   Q.price = (item) => (Q.item(item) || {}).price || 0;
   Q.approvedBins = (item) => db().approved[item] || [];
-  Q.isApproved = (site, item, bin) => {
-    if (!Q.modOn('ulaControls', site)) return true;
-    const b = Q.bin(site, bin);
-    if (b && ['Receiving staging', 'Quarantine / inspection', 'Expired / waste staging'].includes(b.type)) return true;
-    return Q.approvedBins(item).includes(bin);
+  // Chemico (10 Dec): item control is a setting on each bin — Free for all, Restricted (approved items only) or Warning (allowed, logged).
+  Q.binControl = (site, code) => {
+    const b = Q.bin(site, code);
+    if (!b) return 'Free';
+    if (b.control) return b.control;
+    if (['Receiving staging', 'Quarantine / inspection', 'Expired / waste staging'].includes(b.type)) return 'Free';
+    return Q.modOn('ulaControls', site) ? 'Restricted' : 'Free';
   };
+  Q.isApproved = (site, item, bin) => Q.binControl(site, bin) === 'Free' || Q.approvedBins(item).includes(bin);
+  Q.costsOn = (site) => Q.settings(site).costs !== 'Off';
   // Below-min uses ONE rule everywhere (FlowTrac had two): available + on PO + in transit < min.
+  Q.outbound = (site, item) => U.r4(U.sum(db().orders.filter((o) => o.site === site && ['released', 'picking'].includes(o.status)).flatMap((o) => o.lines).filter((l) => l.item === item), (l) => l.qty - (l.picked || 0)));
   Q.belowMin = (site, wh, item) => {
     const [mn] = Q.whMM(wh, item);
-    return mn > 0 && Q.available(site, item, wh) + Q.onPO(site, item) + Q.inTransit(site, item) < mn;
+    return mn > 0 && Q.available(site, item, wh) + Q.onPO(site, item) + Q.inTransit(site, item) - Q.outbound(site, item) < mn;
   };
 
   /* ── access ──────────────────────────────────────────────────────── */
@@ -349,6 +354,18 @@
     const shared = db().items.filter((x) => x.id !== i.id && (x.prevErp ? x.erpCode : db().cutover.map[x.id]) === target && target);
     return { id: i.id, sage: i.prevErp ? i.prevErp.code : i.erpCode, p21: target, p21Desc: p ? p.desc : '', found: !!p, uomOk: !p || p.uom === i.uom, p21Uom: p ? p.uom : '', consolidated: shared.map((x) => x.id), done: !!i.prevErp, oh: U.sum(db().inv.filter((r) => r.item === i.id), (r) => r.qty), uom: i.uom };
   });
+  A.saveProgram = ({ id, name, sites }) => {
+    if (!name || !name.trim()) return { ok: false, msg: 'Name the program' };
+    if (!(sites || []).length) return { ok: false, msg: 'Choose at least one site' };
+    db().programs = db().programs || [];
+    const taken = db().programs.find((p) => p.id !== id && p.sites.some((s) => sites.includes(s)));
+    if (taken) return { ok: false, msg: `${Q.site(sites.find((s) => taken.sites.includes(s))).short} is already in program ${taken.name}` };
+    if (id) Object.assign(db().programs.find((p) => p.id === id), { name: name.trim(), sites });
+    else db().programs.push({ id: U.uid('PG-'), name: name.trim(), sites });
+    audit('Program', name.trim(), (id ? 'Program updated · ' : 'Program created · ') + sites.map((s) => Q.site(s).short).join(', '));
+    commit();
+    return { ok: true };
+  };
   A.setCutoverTarget = (itemId, code) => { db().cutover.map[itemId] = (code || '').trim(); commit(); return { ok: true }; };
   A.runCutover = () => {
     if (!isAdmin()) return { ok: false, msg: 'Only a Chemico Admin can run the cutover' };
@@ -466,8 +483,7 @@
     const l = Q.lot(lot);
     if (l && l.hold && !Q.binHeld(site, to)) return { ok: false, msg: 'Lot is on hold — it can only move into a quarantine bin' };
     if (!Q.isApproved(site, item, to)) {
-      const mode = Q.settings(site).binEnforce;
-      if (mode === 'Block') return { ok: false, msg: `${to} is not an approved bin for ${item}. Site rule blocks it.`, blocked: true };
+      if (Q.binControl(site, to) === 'Restricted') return { ok: false, msg: `${to} only takes approved items, and ${item} is not approved for it.`, blocked: true };
       if (!override) return { ok: false, msg: `${to} is not an approved bin for ${item}. Give an override reason.`, needOverride: true };
       audit('Override', to, `${type} of ${item} to non-approved bin ${to}`, override, site);
     }
@@ -534,7 +550,7 @@
     const dup = po.lines.find((l, i) => po.lines.findIndex((x) => x.item === l.item) !== i);
     if (dup) return { ok: false, msg: `${dup.item} is on this PO twice. Each item goes on a PO once — combine the quantities.` };
     const zero = po.lines.find((l) => !(l.cost > 0));
-    if (zero && Q.settings(po.site).zeroCost === 'Block') return { ok: false, msg: `Line ${zero.item} has $0 cost. Enter the cost before saving.` };
+    if (zero && Q.costsOn(po.site) && Q.settings(po.site).zeroCost === 'Block') return { ok: false, msg: `Line ${zero.item} has $0 cost. Enter the cost before saving.` };
     if (isNew) {
       po.id = nextId('po', 'PO-');
       po.source = po.source || 'Manual';
@@ -601,13 +617,13 @@
       if (it.expReq && !ln.mfrExp && !ln.custExp) return { ok: false, msg: `${it.id}: an expiration date is required` };
       if (it.serial && (ln.serials || []).length !== Math.round(good)) return { ok: false, msg: `${it.id}: scan one serial number per unit (${Math.round(good)} needed)` };
       const cost = ln.cost != null && ln.cost !== '' ? +ln.cost : po ? (po.lines[ln.idx] || {}).cost : it.cost;
-      if (!(cost > 0) && set.zeroCost === 'Block') return { ok: false, msg: `${it.id}: unit cost is $0. Fix the PO cost before receiving.` };
+      if (Q.costsOn(site) && !(cost > 0) && set.zeroCost === 'Block') return { ok: false, msg: `${it.id}: unit cost is $0. Fix the PO cost before receiving.` };
       let bin = ln.bin;
       if (set.receiveTo !== 'Final bin') bin = Q.bins(site).find((b) => b.type === 'Receiving staging' && (!ln.wh || b.wh === ln.wh))?.code || bin;
       if (!Q.bin(site, bin)) return { ok: false, msg: 'Choose a bin for ' + it.id };
       if (!Q.binCan(site, bin, 'receive')) return { ok: false, msg: `${bin} (${Q.bin(site, bin).type}) cannot receive stock — bin type rule` };
       if (!Q.isApproved(site, it.id, bin)) {
-        if (set.binEnforce === 'Block') return { ok: false, msg: `${bin} is not approved for ${it.id}. Site rule blocks it.` };
+        if (Q.binControl(site, bin) === 'Restricted') return { ok: false, msg: `${bin} only takes approved items, and ${it.id} is not approved for it.` };
         if (!ln.override) return { ok: false, msg: `${bin} is not approved for ${it.id}. Give an override reason.` };
         audit('Override', bin, `Receipt of ${it.id} into non-approved bin ${bin}`, ln.override, site);
       }
@@ -634,7 +650,7 @@
     }
     if (!out.length) return { ok: false, msg: 'Enter a quantity to receive' };
     if (po) {
-      po.status = po.lines.every((l) => l.rec >= l.ord) ? 'Complete' : 'Partial';
+      po.status = po.lines.every((l) => l.rec >= l.ord) ? 'Complete' : 'Backordered'; // Chemico: one PO marked Backordered, no -2 split
       po.packingSlips = [...(po.packingSlips || []), packingSlip].filter(Boolean);
     }
     audit('Receipt', poId || 'No PO', `${out.length} line(s) received · lots ${out.map((o) => o.lot.sys).join(', ')}`, packingSlip ? 'Packing slip ' + packingSlip : '', site);
@@ -887,11 +903,16 @@
       const exp = stockIn(c.site, x.item, x.bin, x.lot);
       const cnt = U.r4(x.cnt);
       const pct = exp ? (Math.abs(cnt - exp) / exp) * 100 : cnt ? 100 : 0;
-      let status = cnt === exp ? 'match' : pct <= thr ? 'auto' : 'pending';
+      let status = cnt === exp ? 'match' : !(thr > 0) || pct <= thr ? 'auto' : 'pending';
       if (usageMode && cnt < exp) status = 'usage';
+      // Count-ups follow the bin's item control, like any stock entering a bin (Chemico, 10 Dec)
+      if (status === 'auto' && cnt > exp && !Q.isApproved(c.site, x.item, x.bin)) {
+        if (Q.binControl(c.site, x.bin) === 'Restricted') status = 'blocked';
+        else audit('Override', x.bin, `Count added ${U.qty(cnt - exp)} of ${x.item} to non-approved bin ${x.bin}`, 'Count ' + ccId, c.site);
+      }
       const line = { id: ccId + '-' + i, cc: ccId, site: c.site, bin: x.bin, item: x.item, lot: x.lot, exp, cnt, status };
       db().countLines.push(line);
-      if (status === 'auto') A.adjust({ site: c.site, item: x.item, lot: x.lot, bin: x.bin, delta: cnt - exp, reason: 'Count correction', type: 'Count adjust', silent: true, ref: ccId, src });
+      if (status === 'auto') A.adjust({ site: c.site, item: x.item, lot: x.lot, bin: x.bin, delta: cnt - exp, reason: `Counted ${U.qty(cnt)}, expected ${U.qty(exp)}`, type: 'Count', silent: true, ref: ccId, src });
       if (status === 'usage') {
         const b = Q.bin(c.site, x.bin) || {};
         addStock(c.site, x.item, x.bin, x.lot, cnt - exp);
@@ -902,7 +923,8 @@
     c.counted = U.now();
     c.status = db().countLines.some((l) => l.cc === ccId && l.status === 'pending') ? 'Counted' : 'Closed';
     const pend = db().countLines.filter((l) => l.cc === ccId && l.status === 'pending').length;
-    audit('Cycle count', ccId, `${counted.length} lines counted · ${pend} variance(s) over ${thr}% waiting for approval`, '', c.site);
+    const blocked = db().countLines.filter((l) => l.cc === ccId && l.status === 'blocked').length;
+    audit('Cycle count', ccId, `${counted.length} lines counted${thr > 0 ? ` · ${pend} variance(s) over ${thr}% waiting for approval` : ''}${blocked ? ` · ${blocked} count-up(s) not posted: item not approved for a restricted bin` : ''}`, '', c.site);
     if (pend) notify(c.site, `${ccId}: ${pend} variance(s) need approval`, c.target, 'Site Supervisor', 'counts', 'approval');
     commit();
     return { ok: true, pend };
@@ -915,7 +937,7 @@
       const delta = U.r4(l.cnt - cur);
       if (delta) {
         addStock(l.site, l.item, l.bin, l.lot, delta);
-        txn({ site: l.site, type: 'Count adjust', item: l.item, lot: l.lot, from: delta < 0 ? l.bin : '—', to: delta > 0 ? l.bin : '—', qty: delta, reason: 'Count variance approved', ref: l.cc });
+        txn({ site: l.site, type: 'Count', item: l.item, lot: l.lot, from: delta < 0 ? l.bin : '—', to: delta > 0 ? l.bin : '—', qty: delta, reason: `Counted ${U.qty(l.cnt)}, expected ${U.qty(l.exp)} · variance approved`, ref: l.cc });
       }
       l.status = 'approved';
     } else l.status = 'recount';
@@ -1244,7 +1266,7 @@
       else if (s.type === 'Count') res = A.recordCount(s.cc, s.lines, 'Scanner');
       else if (s.type === 'RFID') {
         res = { ok: true };
-        s.lines.forEach((ln) => { const cur = stockIn(s.site, ln.item, s.from, ln.lot); if (cur !== ln.cnt) A.adjust({ site: s.site, item: ln.item, lot: ln.lot, bin: s.from, delta: ln.cnt - cur, reason: 'RFID count', type: 'Count adjust', src: 'Scanner · RFID', silent: true }); });
+        s.lines.forEach((ln) => { const cur = stockIn(s.site, ln.item, s.from, ln.lot); if (cur !== ln.cnt) A.adjust({ site: s.site, item: ln.item, lot: ln.lot, bin: s.from, delta: ln.cnt - cur, reason: 'RFID count', type: 'Count', src: 'Scanner · RFID', silent: true }); });
       }
       S.nav.userId = prev;
       if (res && res.ok) {

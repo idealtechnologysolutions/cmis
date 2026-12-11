@@ -154,12 +154,12 @@
     // quantity step
     return html`<div class="sc-body">${title}
       <div class="panel tight"><b>${d.item} · ${Q.itemName(d.item)}</b><span class="small">${d.from ? 'From ' + d.from : ''}${d.to ? ' → ' + d.to : ''}</span>${d.lot && html`<span class="small">Lot ${d.lot}</span>`}</div>
-      ${approvedWarn && html`<${UI.Callout} kind=${Q.settings().binEnforce === 'Block' ? 'bad' : 'warn'}>${d.to} is not an approved bin for ${d.item}. Approved: ${Q.approvedBins(d.item).join(', ')}.${Q.settings().binEnforce === 'Block' ? ' Blocked by site rule.' : ''}<//>`}
-      ${approvedWarn && Q.settings().binEnforce !== 'Block' && html`<input class="input w" placeholder="Override reason" value=${d.override || ''} onInput=${(e) => set({ override: e.target.value })} />`}
+      ${approvedWarn && html`<${UI.Callout} kind=${Q.binControl(Q.siteId(), d.to) === 'Restricted' ? 'bad' : 'warn'}>${d.to} is not an approved bin for ${d.item}. Approved: ${Q.approvedBins(d.item).join(', ')}.${Q.binControl(Q.siteId(), d.to) === 'Restricted' ? ' Restricted bin — not allowed.' : ''}<//>`}
+      ${approvedWarn && Q.binControl(Q.siteId(), d.to) !== 'Restricted' && html`<input class="input w" placeholder="Override reason" value=${d.override || ''} onInput=${(e) => set({ override: e.target.value })} />`}
       ${kind === 'issue' && html`<${UI.Field} label="Department"><${UI.Select} value=${d.to || ''} placeholder="Choose…" onChange=${(v) => set({ to: v })} options=${Q.site().depts} /><//>`}
       ${kind === 'adjust' && html`<${UI.Field} label="Reason"><${UI.Select} value=${d.reason || ''} placeholder="Choose…" onChange=${(v) => set({ reason: v })} options=${['Damaged', 'Count correction', 'Found stock', 'Spill / leak']} /><//>`}
       <${UI.Field} label=${kind === 'adjust' ? 'Change (+ / −)' : t('qty')}><input class="input w num" type="number" step="0.0001" style=${{ fontSize: '22px' }} value=${d.qty ?? ''} onInput=${(e) => set({ qty: e.target.value })} /><//>
-      <${UI.Btn} kind="primary" disabled=${!d.qty || (approvedWarn && (Q.settings().binEnforce === 'Block' || !d.override)) || (kind === 'issue' && !d.to) || (kind === 'adjust' && !d.reason)} onClick=${() => onSave({ type: { receive: 'Receive', putaway: 'Putaway', move: 'Move', issue: 'Issue', adjust: 'Adjust' }[kind], item: d.item, lot: d.lot, from: d.from, to: d.to, qty: +d.qty, override: d.override, reason: d.reason, mfrLot: d.mfrLot, mfrExp: d.mfrExp, serials: d.serials })}>${t('save')}<//>
+      <${UI.Btn} kind="primary" disabled=${!d.qty || (approvedWarn && (Q.binControl(Q.siteId(), d.to) === 'Restricted' || !d.override)) || (kind === 'issue' && !d.to) || (kind === 'adjust' && !d.reason)} onClick=${() => onSave({ type: { receive: 'Receive', putaway: 'Putaway', move: 'Move', issue: 'Issue', adjust: 'Adjust' }[kind], item: d.item, lot: d.lot, from: d.from, to: d.to, qty: +d.qty, override: d.override, reason: d.reason, mfrLot: d.mfrLot, mfrExp: d.mfrExp, serials: d.serials })}>${t('save')}<//>
     </div>`;
   }
 

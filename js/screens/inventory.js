@@ -113,12 +113,12 @@
     const rows = [];
     Q.whs(site).forEach((w) => S.db.items.filter((i) => i.status === 'Active').forEach((it) => {
       const [mn, mx] = Q.whMM(w.id, it.id);
-      const av = Q.available(site, it.id, w.id), po = Q.onPO(site, it.id), tr = Q.inTransit(site, it.id);
+      const av = Q.available(site, it.id, w.id), po = Q.onPO(site, it.id), tr = Q.inTransit(site, it.id), out = Q.outbound(site, it.id);
       const below = Q.belowMin(site, w.id, it.id);
       if (!below && !all) return;
       if (!S.db.inv.some((r) => r.site === site && r.item === it.id) && !below) return;
-      const sug = Math.max(0, U.r4(mx - (av + po + tr)));
-      rows.push({ id: w.id + '|' + it.id, wh: w.id, it, mn, mx, av, po, tr, sug, below, src: 'Warehouse' });
+      const sug = Math.max(0, U.r4(mx - (av + po + tr - out)));
+      rows.push({ id: w.id + '|' + it.id, wh: w.id, it, mn, mx, av, po, tr, out, sug, below, src: 'Warehouse' });
     }));
     // ULA: bins under their own min — order keeps the bin on the PO line
     if (ula) Q.bins(site).filter((b) => Q.binMM(site, b.code)).forEach((b) => {
@@ -128,10 +128,10 @@
         const oh = U.sum(Q.invAt(site).filter((r) => r.bin === b.code && r.item === itId), (r) => r.qty);
         if (oh >= mn && !all) return;
         const it = Q.item(itId);
-        rows.push({ id: 'BIN|' + b.code + '|' + itId, wh: b.wh, bin: b.code, it, mn, mx, av: oh, po: 0, tr: 0, sug: Math.max(0, U.r4(mx - oh)), below: oh < mn, src: 'Bin ' + b.code });
+        rows.push({ id: 'BIN|' + b.code + '|' + itId, wh: b.wh, bin: b.code, it, mn, mx, av: oh, po: 0, tr: 0, out: 0, sug: Math.max(0, U.r4(mx - oh)), below: oh < mn, src: 'Bin ' + b.code });
       });
     });
-    const pastDue = S.db.pos.filter((p) => p.site === site && ['Open', 'Partial'].includes(p.status) && p.due < CMIS.TODAY);
+    const pastDue = S.db.pos.filter((p) => p.site === site && ['Open', 'Backordered'].includes(p.status) && p.due < CMIS.TODAY);
     const val = (r) => (qty[r.id] != null ? qty[r.id] : r.sug);
     const vendorOf = (r) => ven[r.id] || Q.primaryVendor(r.it.id) || '';
     const chosen = rows.filter((r) => +val(r) > 0 && vendorOf(r));
@@ -155,7 +155,7 @@
     return html`
       <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'reorder', l: 'Reorder', icon: 'ph-shopping-cart', n: rows.filter((r) => r.below).length }, { k: 'mm', l: 'Min / max maintenance', icon: 'ph-sliders-horizontal' }]} />
       ${tab === 'reorder' && html`
-        <${UI.Callout} kind="info">An item is below minimum when <b>available + on PO + in transit</b> is under min — the same rule on every screen and report. Suggested quantity refills to max.<//>
+        <${UI.Callout} kind="info">An item is below minimum when <b>available + on PO + in transit − outbound still to pick</b> is under min — the same rule on every screen and report. Suggested quantity refills to max.<//>
         ${pastDue.length > 0 && html`<div class="callout warn past-due"><${UI.Icon} n="ph-warning" /><div>${pastDue.length} open PO${pastDue.length === 1 ? ' is' : 's are'} past due (${pastDue.map((p) => p.id).join(', ')}) and still count in On PO. Check they will arrive, or void them, before reordering. <a href="#" onClick=${(e) => { e.preventDefault(); A.go('purchasing'); }}>Review in Purchase orders</a></div></div>`}
         <${UI.DataTable} id="reorder" rows=${rows} empty="Nothing to reorder. Items appear here when available stock plus open POs drops below min." exportName="Reorder suggestions"
           tools=${html`<${UI.Check} checked=${all} onChange=${setAll} label="Show items above min" />${Q.can('po') && html`<${UI.Btn} kind="primary" icon="ph-receipt" disabled=${!chosen.length} onClick=${create}>Create ${Object.keys(byVendor).length || ''} PO${Object.keys(byVendor).length === 1 ? '' : 's'}<//>`}`}
@@ -166,10 +166,11 @@
             { key: 'av', label: 'Available', align: 'right', text: (r) => U.qty(r.av) },
             { key: 'op', label: 'On open pick', align: 'right', text: (r) => U.qty(Q.onPick(site, r.it.id)), opt: true },
             { key: 'po', label: 'On PO', align: 'right', text: (r) => U.qty(r.po) },
+            { key: 'out', label: 'Outbound (to pick)', align: 'right', text: (r) => U.qty(r.out || 0) },
             { key: 'use', label: 'Used · 30 d', align: 'right', text: (r) => U.qty(Q.usage(site, r.it.id)) },
             { key: 'doh', label: 'Days on hand', align: 'right', opt: true, text: (r) => { const u = Q.usage(site, r.it.id); return u ? Math.round((r.av / u) * 30) : '—'; } },
             { key: 'mm', label: 'Min / max', text: (r) => `${r.mn} / ${r.mx}` },
-            { key: 'vendor', label: 'Vendor', sort: false, text: (r) => Q.vendor(vendorOf(r)).name, render: (r) => r.it.vendors.length ? html`<select class="input w" style=${{ minWidth: '170px' }} value=${vendorOf(r)} onChange=${(e) => setVen({ ...ven, [r.id]: e.target.value })}>${r.it.vendors.map((v) => html`<option value=${v.v}>${Q.vendor(v.v).name}${v.primary ? ' (primary)' : ''}</option>`)}</select>` : html`<span class="muted small">${r.it.kit ? 'Build kit' : 'Repack'}</span>` },
+            { key: 'vendor', label: 'Vendor', sort: false, text: (r) => Q.vendor(vendorOf(r)).name, render: (r) => r.it.vendors.length ? html`<select class="input w" style=${{ minWidth: '170px' }} value=${vendorOf(r)} onChange=${(e) => setVen({ ...ven, [r.id]: e.target.value })}>${r.it.vendors.map((v) => html`<option value=${v.v}>${Q.vendor(v.v).name}${v.primary ? ' (primary)' : ''}</option>`)}</select>` : html`<span class="muted small">${Q.modOn('kits') ? (r.it.kit ? 'Build kit' : 'Repack') : 'No vendor set'}</span>` },
             { key: 'q', label: 'Order qty', sort: false, text: (r) => val(r), render: (r) => html`<input class="input w num" type="number" step="0.0001" style=${{ width: '100px' }} value=${val(r)} disabled=${!Q.can('po') || !r.it.vendors.length} onInput=${(e) => setQty({ ...qty, [r.id]: e.target.value })} />` },
           ]} />
         ${chosen.length > 0 && html`<div class="grid g3">${Object.entries(byVendor).map(([v, rs]) => html`<div class="panel tight"><b>${Q.vendor(v).name}</b><span class="muted small">${rs.length} line(s) · ${U.money0(U.sum(rs, (r) => val(r) * r.it.cost))} · lead ${Q.vendor(v).lead} days</span></div>`)}</div>`}

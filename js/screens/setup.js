@@ -19,12 +19,13 @@
         <div class="stack lg">${Object.entries(groups).map(([g, ms]) => html`<${UI.Panel} title=${g}>${ms.map((m) => html`<div class="row nowrap top" style=${{ padding: '6px 0', borderBottom: '1px solid var(--color-neutral-200)' }}><${UI.Switch} on=${Q.modOn(m.k)} disabled=${!can} onClick=${() => A.toggleMod(sid, m.k)} title=${m.label} /><div class="stack" style=${{ gap: 0, flex: 1 }}><b>${m.label}</b><span class="muted small">${m.desc}</span></div></div>`)}<//>`)}</div>
         <${UI.Panel} title="Rules for this site">
           <div class="form-grid">
-            <${UI.Field} label="Non-approved bin" hint="ULA controls"><${UI.Select} value=${set.binEnforce} disabled=${!can} onChange=${s('binEnforce')} options=${[{ v: 'Warn', l: 'Warn, override with reason' }, { v: 'Block', l: 'Block' }]} /><//>
-            <${UI.Field} label="Count variance needing approval (%)"><${UI.Num} step="1" value=${set.variance} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'variance', +v)} /><//>
+            <${UI.Field} label="Count differences needing approval (%)" hint="0 = off: counts post straight away and stay auditable (Chemico: not needed for ULA and US sites)"><${UI.Num} step="1" value=${set.variance} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'variance', +v)} /><//>
+            <${UI.Field} label="Keep cost and price" hint="Off for US sites (fields kept empty); on in Mexico for approvals"><${UI.Select} value=${set.costs || 'Off'} disabled=${!can} onChange=${s('costs')} options=${[{ v: 'Off', l: 'Off — no cost or price' }, { v: 'On', l: 'On — by system lot' }]} /><//>
+            <${UI.Field} label="Record damaged goods at receipt" hint="Not used at ULA or US sites today"><${UI.Select} value=${set.damagedAtReceipt ? 'yes' : 'no'} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'damagedAtReceipt', v === 'yes')} options=${[{ v: 'no', l: 'No' }, { v: 'yes', l: 'Yes — to quarantine with a reason' }]} /><//>
             <${UI.Field} label="Supervisor 1 (Tier 1)"><${UI.Select} value=${set.t1} disabled=${!can} onChange=${s('t1')} options=${approvers('t1').length ? approvers('t1') : [{ v: set.t1, l: Q.user(set.t1).name }]} /><//>
             <${UI.Field} label="Supervisor 2 (Tier 2)"><${UI.Select} value=${set.t2} disabled=${!can} onChange=${s('t2')} options=${approvers('t2').length ? approvers('t2') : [{ v: set.t2, l: Q.user(set.t2).name }]} /><//>
             <${UI.Field} label="Tier 2 required above (USD)"><${UI.Num} step="1" value=${set.tier2} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'tier2', +v)} /><//>
-        <${UI.Field} label="PO approval required above (USD)" hint="0 = off. POs over this wait in Approvals before they go to the ERP."><${UI.Num} step="1" value=${set.poApproval || 0} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'poApproval', +v)} /><//>
+        <${UI.Field} label="PO approval required above (USD)" hint="0 = off (Chemico: not needed — approvals come from the customer's own chain on orders)."><${UI.Num} step="1" value=${set.poApproval || 0} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'poApproval', +v)} /><//>
             <${UI.Field} label="Approval notifications"><${UI.Select} value=${set.notify} disabled=${!can} onChange=${s('notify')} options=${['Email + in-app', 'In-app only', 'Email only']} /><//>
             <${UI.Field} label="Scanner reference data refresh"><${UI.Select} value=${set.refData} disabled=${!can} onChange=${s('refData')} options=${['Every 4 h', 'Every shift', 'On login only']} /><//>
             <${UI.Field} label="Receive into"><${UI.Select} value=${set.receiveTo} disabled=${!can} onChange=${s('receiveTo')} options=${['Final bin', 'Staging, then put away']} /><//>
@@ -33,7 +34,7 @@
             <${UI.Field} label="Lot & expiration level" hint="Open point with Chemico"><${UI.Select} value=${set.lotLevel} disabled=${!can} onChange=${s('lotLevel')} options=${['Item', 'Customer + warehouse']} /><//>
             <${UI.Field} label="Expiry warning (days)"><${UI.Num} step="1" value=${set.expiryWarn} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'expiryWarn', +v)} /><//>
             <${UI.Field} label="PO is stale after (days late)"><${UI.Num} step="1" value=${set.staleDays} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'staleDays', +v)} /><//>
-            <${UI.Field} label="$0 cost on PO lines and receipts"><${UI.Select} value=${set.zeroCost} disabled=${!can} onChange=${s('zeroCost')} options=${['Block', 'Warn']} /><//>
+            <${UI.Field} label="$0 cost on PO lines and receipts" hint="Only when cost is kept"><${UI.Select} value=${set.zeroCost} disabled=${!can} onChange=${s('zeroCost')} options=${['Block', 'Warn']} /><//>
             <${UI.Field} label="Default language"><${UI.Select} value=${set.lang} disabled=${!can} onChange=${s('lang')} options=${[{ v: 'en', l: 'English' }, { v: 'es', l: 'Español' }]} /><//>
           </div>
           <span class="muted small">Every change is saved at once and written to the audit log.</span>
@@ -178,12 +179,26 @@
   CMIS.screen('users', { title: 'Users & roles', icon: 'ph-users', kicker: 'Setup', desc: 'People, their sites and cost centers, site groups, and exactly what each role may do — including custom roles.', render: Users });
 
   /* ════════════════ CUSTOMERS & VENDORS ════════════════ */
+  function Programs({ can }) {
+    const [f, setF] = useState(null);
+    const progs = S.db.programs || [];
+    return html`<${UI.Section} title="Programs" kicker="Group a customer's sites. A customer item code is unique within its program. Programs are created as they are needed." actions=${can && html`<${UI.Btn} kind="primary" icon="ph-plus" onClick=${() => setF({ name: '', sites: [] })}>New program<//>`}>
+      <table class="table" id="programs"><thead><tr><th>Program</th><th>Sites</th><th></th></tr></thead><tbody>
+      ${progs.map((p) => html`<tr><td><b>${p.name}</b></td><td>${p.sites.map((s) => Q.site(s).short).join(', ')}</td><td>${can && html`<${UI.Btn} small onClick=${() => setF(U.clone(p))}>Edit<//>`}</td></tr>`)}
+      ${!progs.length && html`<tr><td colspan="3" class="muted">No programs yet.</td></tr>`}</tbody></table>
+      ${f && html`<${UI.Dialog} title=${f.id ? 'Edit program' : 'New program'} onClose=${() => setF(null)} actions=${html`<${UI.Btn} onClick=${() => setF(null)}>Cancel<//><${UI.Btn} kind="primary" onClick=${() => { if (UI.act(A.saveProgram(f), 'Program saved').ok) setF(null); }}>Save<//>`}>
+        <${UI.Field} label="Name" req><${UI.Input} value=${f.name} onChange=${(v) => setF({ ...f, name: v })} placeholder="Honeywell Aerospace" /><//>
+        <${UI.Field} label="Sites"><div class="stack">${S.db.sites.map((s) => html`<${UI.Check} checked=${f.sites.includes(s.id)} onChange=${(on) => setF({ ...f, sites: on ? [...f.sites, s.id] : f.sites.filter((x) => x !== s.id) })} label=${s.name} />`)}</div><//>
+      <//>`}
+    <//>`;
+  }
   function Partners() {
     const [tab, setTab] = useState('vendors');
     const [edit, setEdit] = useState(null);
     const can = Q.can('po') || Q.can('manageUsers');
     return html`
-      <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'vendors', l: 'Vendors', icon: 'ph-truck', n: S.db.vendors.length }, { k: 'customers', l: 'Customers', icon: 'ph-factory', n: S.db.customers.length }]} />
+      <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'vendors', l: 'Vendors', icon: 'ph-truck', n: S.db.vendors.length }, { k: 'customers', l: 'Customers', icon: 'ph-factory', n: S.db.customers.length }, { k: 'programs', l: 'Programs', icon: 'ph-stack', n: (S.db.programs || []).length }]} />
+      ${tab === 'programs' && html`<${Programs} can=${Q.can('manageUsers')} />`}
       ${tab === 'vendors' && html`<${UI.DataTable} id="vendors" rows=${S.db.vendors} onRow=${(v) => can && setEdit({ kind: 'vendors', rec: v })} exportName="Vendors" tools=${can && html`<${UI.Btn} kind="primary" icon="ph-plus" onClick=${() => setEdit({ kind: 'vendors', rec: null })}>New vendor<//>`} cols=${[
         { key: 'name', label: 'Vendor', render: (v) => html`<b>${v.name}</b>` }, { key: 'erp', label: 'ERP vendor' }, { key: 'contact', label: 'Order e-mail' }, { key: 'phone', label: 'Phone' }, { key: 'terms', label: 'Terms' }, { key: 'lead', label: 'Lead time', text: (v) => v.lead + ' days' },
         { key: 'items', label: 'Items', text: (v) => S.db.items.filter((i) => i.vendors.some((x) => x.v === v.id)).length },
@@ -285,7 +300,7 @@
         <${UI.Panel} title="Sphera"><${UI.KV} rows=${[['Status', Q.modOn('sphera') ? 'On · SDS and hazmat pulled nightly' : 'Off for this site'], ['Last pull', Q.modOn('sphera') ? '2026-10-05 02:10' : '—']]} /><//>
         <${UI.Panel} title="Power BI"><${UI.KV} rows=${[['Status', 'Planned · open item T6'], ['Dataset', 'CMIS usage & stock (daily refresh)']]} /><//>
       </div>
-      <${UI.Panel} title="Other FlowTrac connectors" cls="flat"><div class="row">${['Xero', 'QuickBooks', 'Shopify', 'ShipStation'].map((n) => html`<span class="tag tag-neutral">${n} · not used — confirm with Chemico</span>`)}</div><span class="muted small">FlowTrac had these connectors. CMIS keeps Sage and P21 as the systems of record; the others can be added as flows on the same queue if the client needs them.</span><//>
+      <${UI.Panel} title="Other FlowTrac connectors" cls="flat"><div class="row">${['Xero', 'QuickBooks', 'Shopify', 'ShipStation'].map((n) => html`<span class="tag tag-neutral">${n} · out of scope</span>`)}</div><span class="muted small">Chemico confirmed (8 Dec 2026): CMIS connects to Sage and P21 only.</span><span class="muted small">FlowTrac had these connectors. CMIS keeps Sage and P21 as the systems of record; the others can be added as flows on the same queue if the client needs them.</span><//>
       <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'flows', l: 'Flows', icon: 'ph-flow-arrow' }, { k: 'queue', l: 'ERP queue', icon: 'ph-queue', n: q.filter((x) => x.status !== 'Sent').length }, { k: 'sync', l: 'ERP item sync', icon: 'ph-arrows-clockwise', n: (S.db.erpHolds || []).filter((h) => h.status === 'Held').length }, { k: 'cut', l: 'Sage → P21 cutover', icon: 'ph-swap' }, { k: 'mig', l: 'Clearspider migration', icon: 'ph-database' }]} />
       ${tab === 'flows' && html`<table class="table"><thead><tr><th>Flow</th><th>What it does</th><th>Status</th><th>Last sync</th><th class="right">Records · 24 h</th><th></th></tr></thead><tbody>${flows.map((m) => { const on = Q.modOn(m.k); const rs = q.filter((x) => x.flow === m.k); return html`<tr><td><b>${m.label}</b></td><td class="small">${m.desc}</td><td><${UI.Tag} kind=${on ? 'ok' : 'neutral'}>${on ? 'On' : 'Off'}<//></td><td class="num">${rs[0] ? rs[0].sent || rs[0].created : '—'}</td><td class="right num">${rs.length}</td><td>${on && html`<${UI.Btn} small onClick=${() => UI.act(A.syncNow(sid, m.k), (r) => `${r.n} sent`)}>Sync now<//>`}</td></tr>`; })}</tbody></table>`}
       ${tab === 'queue' && html`

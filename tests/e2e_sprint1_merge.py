@@ -26,6 +26,8 @@ with sync_playwright() as p:
     # 2 ERP item master
     r = E("CMIS.A.saveItem({id:'CH-3001', name:'x', uom:'EA', erpSys:'Sage', erpCode:'NOPE', cost:1, aliases:[], uoms:[], fn:{}, vendors:[], notes:[], alts:[], limits:{}, haz:{cls:'None'}}, true)")
     check('unknown ERP item refused with suggestions', r['ok'] is False and 'not found in Sage' in r['msg'] and 'CH2001' in r['msg'], r)
+    check('ULA runs on P21', E("CMIS.Q.site('ula').erp") == 'P21')
+    E("CMIS.A.setSite('std')")  # a Sage site for the Sage item-master checks
     E("CMIS.A.go('items')"); pg.wait_for_timeout(200)
     pg.click('button:has-text("New item")'); pg.wait_for_timeout(150)
     pg.fill('.dialog .field:has(label:has-text("ERP item code")) input', 'CH2003'); pg.wait_for_timeout(100)
@@ -34,6 +36,7 @@ with sync_playwright() as p:
     pg.fill('.dialog .field:has(label:has-text("ERP item code")) input', 'ZZZ'); pg.wait_for_timeout(100)
     check('not-found hint shown', 'Not found in Sage' in pg.inner_text('.dialog'))
     pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+    E("CMIS.A.setSite('ula')"); E("CMIS.A.go('items')"); pg.wait_for_timeout(150)
     r = E("(()=>{const x=CMIS.U.clone(CMIS.Q.item('CH-1004')); x.erpCode='CH2001'; return CMIS.A.saveItem(x)})()")
     check('ERP link locked once the item has transactions', r['ok'] is False and 'cutover' in r['msg'], r)
 
@@ -126,9 +129,9 @@ with sync_playwright() as p:
 
     # 11 past-due POs banner on reorder
     E("CMIS.A.go('reorder')"); pg.wait_for_timeout(200)
-    pd = E("CMIS.S.db.pos.filter(p=>p.site==='ula' && ['Open','Partial'].includes(p.status) && p.due < CMIS.TODAY).length")
+    pd = E("CMIS.S.db.pos.filter(p=>p.site==='ula' && ['Open','Backordered'].includes(p.status) && p.due < CMIS.TODAY).length")
     if pd == 0:
-        E("CMIS.S.db.pos.find(p=>p.site==='ula' && ['Open','Partial'].includes(p.status)).due='2026-09-20'"); E("CMIS.A.go('dashboard')"); E("CMIS.A.go('reorder')"); pg.wait_for_timeout(200)
+        E("CMIS.S.db.pos.find(p=>p.site==='ula' && ['Open','Backordered'].includes(p.status)).due='2026-09-20'"); E("CMIS.A.go('dashboard')"); E("CMIS.A.go('reorder')"); pg.wait_for_timeout(200)
     check('past-due PO banner on reorder', pg.locator('.past-due').count() == 1)
 
     # 12 adjustment reasons

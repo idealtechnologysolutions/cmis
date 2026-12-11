@@ -5,7 +5,7 @@
   const { useState } = React;
   const tr = (x) => CMIS.tr(x), L = (x) => CMIS.label(x);
 
-  const PO_KIND = { 'Awaiting approval': 'warn', Open: 'info', Partial: 'warn', Complete: 'ok', Void: 'neutral', Stale: 'bad' };
+  const PO_KIND = { 'Awaiting approval': 'warn', Open: 'info', Backordered: 'warn', Complete: 'ok', Void: 'neutral', Stale: 'bad' };
 
   /* ════════════════ PURCHASE ORDERS ════════════════ */
   function Purchasing({ param }) {
@@ -14,7 +14,7 @@
     const [edit, setEdit] = useState(null);
     const rows = S.db.pos.filter((p) => p.site === site);
     return html`
-      <div class="grid g4">${['Open', 'Partial', 'Stale', 'Complete'].map((s) => html`<${UI.Stat} label=${s} value=${rows.filter((p) => p.status === s).length} color=${s === 'Stale' && rows.some((p) => p.status === 'Stale') ? 'oklch(0.46 0.16 25)' : null} />`)}</div>
+      <div class="grid g4">${['Open', 'Backordered', 'Stale', 'Complete'].map((s) => html`<${UI.Stat} label=${s} value=${rows.filter((p) => p.status === s).length} color=${s === 'Stale' && rows.some((p) => p.status === 'Stale') ? 'oklch(0.46 0.16 25)' : null} />`)}</div>
       <${UI.DataTable} id="pos" rows=${rows} onRow=${(p) => setOpen(p.id)} selected=${open} exportName="Purchase orders" tools=${Q.can('po') && html`<${UI.Btn} kind="primary" icon="ph-plus" onClick=${() => setEdit('new')}>New PO<//>`} cols=${[
         { key: 'id', label: 'PO', render: (p) => html`<b>${p.id}</b>` },
         { key: 'vendor', label: 'Vendor', text: (p) => Q.vendor(p.vendor).name, filter: 'select' },
@@ -64,10 +64,11 @@
     const receipts = S.db.txns.filter((t) => t.ref === id && (t.type === 'Receipt' || t.type === 'Receipt · damaged'));
     const canApprove = p.status === 'Awaiting approval' && Q.can('approvePO', p.site);
     const [rej, setRej] = useState(false);
-    const canRec = ['Open', 'Partial', 'Stale'].includes(p.status) && Q.can('receive');
+    const canRec = ['Open', 'Backordered', 'Stale'].includes(p.status) && Q.can('receive');
     return html`<${UI.Drawer} wide title=${'Purchase order ' + p.id} sub=${`${Q.vendor(p.vendor).name} · ${p.erp} · ordered ${p.ordered} · due ${p.due}`} onClose=${onClose} tags=${html`<${UI.Tag} kind=${PO_KIND[p.status]}>${p.status}<//>${p.source && html`<${UI.Tag} kind="neutral">${p.source}<//>`}`}
       actions=${html`${canRec && html`<${UI.Btn} kind="primary" icon="ph-tray-arrow-down" onClick=${() => setRec(true)}>Receive<//>`}${Q.can('po') && ['Open', 'Partial', 'Stale'].includes(p.status) && html`<${UI.Menu} label="More"><button onClick=${onEdit}><${UI.Icon} n="ph-pencil-simple" s=${16} />Edit PO</button><button onClick=${() => setAct('Stale')}><${UI.Icon} n="ph-clock" s=${16} />Mark stale</button><button onClick=${() => setAct('Complete')}><${UI.Icon} n="ph-check" s=${16} />Close short (complete)</button><button onClick=${() => setAct('Void')}><${UI.Icon} n="ph-x-circle" s=${16} />Void</button><//>`}`}>
       ${p.status === 'Awaiting approval' && html`<${UI.Callout} keep kind="warn">Over the site's PO approval limit (${U.money0(Q.settings(p.site).poApproval)}). Not sent to ${Q.site(p.site).erp} until a supervisor approves.${canApprove ? html` <div class="row" style=${{ marginTop: '6px' }}><${UI.Btn} small kind="primary" onClick=${() => UI.act(A.decidePO(p.id, true), 'PO approved · sent to the ERP')}>Approve<//><${UI.Btn} small onClick=${() => setRej(true)}>Reject<//></div>` : ''}<//>`}
+      ${['Open', 'Backordered'].includes(p.status) && p.erp && p.erp !== '—' && html`<div class="small muted">Fees and charges are added to this order in ${Q.site(p.site).erp} only. Items still to come stay on this PO as Backordered — no split order.</div>`}
       ${p.approvedBy && html`<div class="small muted">${p.status === 'Void' ? 'Rejected' : 'Approved'} by ${p.approvedBy} · ${p.approvedAt}</div>`}
       ${p.notes && html`<${UI.Callout} keep kind=${p.status === 'Stale' ? 'warn' : 'info'}>${p.notes}<//>`}
       <table class="table"><thead><tr><th>Item</th><th class="right">Ordered</th><th class="right">Received</th><th class="right">Open</th><th class="right">Unit cost</th><th>For bin</th></tr></thead><tbody>${p.lines.map((l) => html`<tr><td><${UI.ItemCell} id=${l.item} /></td><td class="right num">${U.qty(l.ord)}</td><td class="right num">${U.qty(l.rec)}${l.dmg ? html`<div class="small" style=${{ color: 'oklch(0.46 0.16 25)' }}>${U.qty(l.dmg)} damaged</div>` : ''}</td><td class="right num">${U.qty(Math.max(0, l.ord - l.rec))}</td><td class="right num" style=${{ color: l.cost > 0 ? null : 'oklch(0.46 0.16 25)' }}>${U.money(l.cost)}</td><td>${l.bins && l.bins.length > 1 ? l.bins.map((b) => `${b.bin} × ${U.qty(b.qty)}`).join(', ') : l.bin || '—'}</td></tr>`)}</tbody>
@@ -87,13 +88,13 @@
     const [tab, setTab] = useState('due');
     const [rec, setRec] = useState(null);
     const [put, setPut] = useState(false);
-    const open = S.db.pos.filter((p) => p.site === site && ['Open', 'Partial', 'Stale'].includes(p.status));
+    const open = S.db.pos.filter((p) => p.site === site && ['Open', 'Backordered', 'Stale'].includes(p.status));
     const tos = S.db.transfers.filter((t) => t.toSite === site && t.status === 'In transit');
     const staged = Q.invAt(site).filter((r) => (Q.bin(site, r.bin) || {}).type === 'Receiving staging');
     const receipts = S.db.txns.filter((t) => t.site === site && ['Receipt', 'Receipt · damaged', 'Transfer in'].includes(t.type));
     const set = Q.settings();
     return html`
-      <div class="row"><${UI.Tag} kind="info">Receive into: ${set.receiveTo}<//><${UI.Tag} kind="info">Non-approved bins: ${set.binEnforce}<//><${UI.Tag} kind="info">$0 cost: ${set.zeroCost}<//><span class="spacer"></span>${Q.can('receive') && html`<${UI.Btn} icon="ph-arrow-square-in" onClick=${() => setPut(true)}>Put away${staged.length ? ` (${staged.length})` : ''}<//><${UI.Btn} icon="ph-tray-arrow-down" onClick=${() => setRec('nopo')}>Receive without PO<//>`}</div>
+      <div class="row"><${UI.Tag} kind="info">Receive into: ${set.receiveTo}<//><${UI.Tag} kind="info">Bin item control: set per bin<//>${Q.costsOn(site) ? html`<${UI.Tag} kind="info">$0 cost: ${set.zeroCost}<//>` : html`<${UI.Tag} kind="neutral">Costs not kept at this site<//>`}<span class="spacer"></span>${Q.can('receive') && html`<${UI.Btn} icon="ph-arrow-square-in" onClick=${() => setPut(true)}>Put away${staged.length ? ` (${staged.length})` : ''}<//><${UI.Btn} icon="ph-tray-arrow-down" onClick=${() => setRec('nopo')}>Receive without PO<//>`}</div>
       <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'due', l: 'Purchase orders to receive', icon: 'ph-receipt', n: open.length }, { k: 'to', l: 'Incoming transfers', icon: 'ph-truck', n: tos.length }, { k: 'hist', l: 'Receipts', icon: 'ph-list', n: receipts.length }]} />
       ${tab === 'due' && html`<${UI.DataTable} id="rcv" rows=${open} exportName="POs to receive" cols=${[
         { key: 'id', label: 'PO', render: (p) => html`<b>${p.id}</b>` }, { key: 'vendor', label: 'Vendor', text: (p) => Q.vendor(p.vendor).name, filter: 'select' }, { key: 'erp', label: 'ERP reference' },

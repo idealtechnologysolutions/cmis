@@ -13575,7 +13575,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     'Ordering for': 'Pedido para', 'cost center': 'centro de costos', 'Order': 'Pedido', 'Order items': 'Pedir', 'Search items, part numbers, lots, bins, orders — or scan a label': 'Buscar artículos, números de parte, lotes, pedidos — o escanee una etiqueta', 'My orders': 'Mis pedidos', 'Catalog & access': 'Catálogo y acceso', 'Search item or your part number': 'Buscar artículo o su número de parte', 'In stock': 'En existencia', 'Backorder': 'Pendiente', 'Requisition': 'Requisición', 'Tap + on an item to add it.': 'Toque + en un artículo para agregarlo.', 'Total': 'Total', 'Submit requisition': 'Enviar requisición', 'Goes to Supervisor 1 for approval': 'Va al Supervisor 1 para aprobación', 'Created': 'Creado', 'Department': 'Departamento', 'Items': 'Artículos', 'Value': 'Valor', 'Status': 'Estado', 'Approved items per department': 'Artículos aprobados por departamento', 'Reports customer roles can open': 'Reportes que pueden abrir los roles del cliente',
     // order status / orders
     'Open ': 'Abiertos', 'Closed': 'Cerrados', 'All': 'Todos', 'PO': 'OC', 'Item': 'Artículo', 'Vendor': 'Proveedor', 'Ordered': 'Pedido', 'Due': 'Vence', 'Qty': 'Cant.', 'Received': 'Recibido', 'Needed by': 'Necesario para', 'Requester': 'Solicitante', 'Cost center': 'Centro de costos', 'Type': 'Tipo', 'Unit': 'Unidad', 'Unit price': 'Precio unitario', 'Extended': 'Importe', 'Picked': 'Surtido', 'Available to order': 'Disponible para pedir', 'Order value': 'Valor del pedido', 'Approval timeline': 'Línea de aprobación', 'Order on behalf of': 'Pedido a nombre de', 'Needed by date': 'Fecha requerida',
-    'Draft': 'Borrador', 'Waiting · Tier 1': 'En espera · Nivel 1', 'Waiting · Tier 2': 'En espera · Nivel 2', 'Released': 'Liberado', 'Picking': 'En surtido', 'Shipped': 'Enviado', 'Cancelled': 'Cancelado', 'Partial': 'Parcial', 'Complete': 'Completo', 'Void': 'Anulado', 'Stale': 'Atrasado',
+    'Draft': 'Borrador', 'Backordered': 'Pendiente (backorder)', 'Waiting · Tier 1': 'En espera · Nivel 1', 'Waiting · Tier 2': 'En espera · Nivel 2', 'Released': 'Liberado', 'Picking': 'En surtido', 'Shipped': 'Enviado', 'Cancelled': 'Cancelado', 'Partial': 'Parcial', 'Complete': 'Completo', 'Void': 'Anulado', 'Stale': 'Atrasado',
     'Submitted': 'Enviado', 'Supervisor 1 approved': 'Aprobado por Supervisor 1', 'Supervisor 2 approved': 'Aprobado por Supervisor 2', 'Released to warehouse': 'Liberado al almacén', 'Rejected and returned': 'Rechazado y devuelto', 'Pick list created': 'Lista de surtido creada', 'Waiting on Supervisor 1': 'En espera del Supervisor 1', 'Waiting on Supervisor 2': 'En espera del Supervisor 2', 'Draft — not submitted yet': 'Borrador — aún no enviado',
     'Comment (required, sent to the requester)': 'Comentario (obligatorio, se envía al solicitante)',
     // misc labels
@@ -13617,7 +13617,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   CMIS.seed = function seed() {
     /* ── Sites, warehouses, departments ───────────────────────────── */
     const sites = [
-      { id: 'ula', name: 'ULA · Decatur', short: 'ULA', kind: 'Aerospace', erp: 'Sage', wh: ['ULA-MAIN', 'ULA-ANNEX'], cust: 'ULA Decatur Operations', depts: ['Machining', 'Paint', 'Assembly'], cp: 'ULA-PN-', prefix: 'ULA' },
+      { id: 'ula', name: 'ULA · Decatur', short: 'ULA', kind: 'Aerospace', erp: 'P21', wh: ['ULA-MAIN', 'ULA-ANNEX'], cust: 'ULA Decatur Operations', depts: ['Machining', 'Paint', 'Assembly'], cp: 'ULA-PN-', prefix: 'ULA' },
       { id: 'chi', name: 'Mexico Customer · Chihuahua', short: 'Chihuahua', kind: 'Mexico Customer', erp: 'P21', wh: ['CHI-01'], cust: 'Chihuahua Plant', depts: ['Paint Line 1', 'Paint Line 2', 'Maintenance'], cp: 'CHI-', prefix: 'CHI' },
       { id: 'mxl', name: 'Mexico Customer · Mexicali', short: 'Mexicali', kind: 'Mexico Customer', erp: 'P21', wh: ['MXL-01'], cust: 'Mexicali Plant', depts: ['Assembly', 'Quality', 'Maintenance'], cp: 'MXL-', prefix: 'MXL' },
       { id: 'slp', name: 'SLP Warehouse · San Luis Potosí', short: 'SLP', kind: 'Chemico Warehouse · Mexico', erp: 'P21', wh: ['SLP-01'], cust: 'Chemico Mexico (internal)', depts: ['Receiving', 'Shipping'], cp: 'SLP-', prefix: 'SLP' },
@@ -13654,7 +13654,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       { id: 'V-140', name: 'Baja Chemical Distribution', erp: 'P21 V-0388', contact: 'pedidos@bajachem.example', phone: '+52 686 555 0177', terms: 'Net 30', lead: 6, active: true },
     ];
     const customers = [
-      { id: 'C-ULA', name: 'ULA Decatur Operations', site: 'ula', erp: 'Sage C-1001', billTo: 'Decatur, AL', contact: 'stores@ula.example', active: true },
+      { id: 'C-ULA', name: 'ULA Decatur Operations', site: 'ula', erp: 'P21 C-1001', billTo: 'Decatur, AL', contact: 'stores@ula.example', active: true },
       { id: 'C-CHI', name: 'Chihuahua Plant', site: 'chi', erp: 'P21 C-2201', billTo: 'Chihuahua, CHH', contact: 'compras@cliente-mx.example', active: true },
       { id: 'C-MXL', name: 'Mexicali Plant', site: 'mxl', erp: 'P21 C-2202', billTo: 'Mexicali, BC', contact: 'compras@cliente-mx.example', active: true },
       { id: 'C-DEM', name: 'Demo Customer', site: 'std', erp: 'Sage C-9000', billTo: 'Demo', contact: 'demo@example.com', active: true },
@@ -13867,7 +13867,6 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     (() => {
       const it = (id) => items.find((x) => x.id === id);
       it('CH-1002').notes = [{ text: 'Flammable: keep away from heat and sparks. Ground and bond the drum before dispensing.', popup: true, file: 'SDS-1002 rev 7.pdf', by: 'Nick Lewis', at: '2026-09-12 10:05' }];
-      it('CH-1002').limits = { chi: { perOrder: 10, perPeriod: 30, days: 30 }, mxl: { perOrder: 10, perPeriod: 30, days: 30 } };
       it('CH-1003').alts = ['PR1776B2-6OZ', 'PPG-PR1776-6'];
       it('CH-1003').notes = [{ text: 'Store at 2–8 °C. Thaw 30 minutes before use; do not refreeze.', popup: true, file: '', by: 'Karen Holt', at: '2026-08-30 14:20' }];
       it('CH-1011').ownership = 'Account owned'; it('CH-1011').ownedBy = 'C-BOE';
@@ -13900,7 +13899,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     /* ── Modules and site settings ─────────────────────────────────── */
     const mods = [
       { k: 'ulaControls', label: 'ULA controls', short: 'ULA controls', desc: 'Approved bins, bin departments, bin min/max', g: 'Optional modules' },
-      { k: 'cycleCount', label: 'Cycle counts with variance approval', short: 'Cycle counts', desc: 'Scheduled counts by bin, item or cabinet; threshold approvals', g: 'Optional modules' },
+      { k: 'cycleCount', label: 'Cycle counts', short: 'Cycle counts', desc: 'Scheduled counts by bin, item or cabinet; optional approval threshold (off by default)', g: 'Optional modules' },
       { k: 'customReports', label: 'Custom report builder', short: 'Custom reports', desc: 'Pick fields, filters, schedule; export Excel/PDF', g: 'Optional modules' },
       { k: 'approvals', label: 'Outbound approvals · 2-tier', short: '2-tier approvals', desc: 'Requester → Supervisor 1 → Supervisor 2 → released', g: 'Optional modules' },
       { k: 'outbound', label: 'Outbound orders & shipping', short: 'Outbound', desc: 'Orders, picking, ship confirmation, returns', g: 'Optional modules' },
@@ -13910,7 +13909,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       { k: 'portal', label: 'Customer portal', short: 'Customer portal', desc: 'Kiosk ordering, requisitions, order history, report access', g: 'Optional modules' },
       { k: 'orderStatus', label: 'Customer order status', short: 'Order status', desc: 'Customers see open and closed POs for their facility, live from the ERP', g: 'Optional modules' },
       { k: 'countUsage', label: 'Count-based usage', short: 'Count usage', desc: 'Shortfall at a cycle count posts as usage, charged to the cabinet’s department', g: 'Optional modules' },
-      { k: 'kits', label: 'Kits, part out & downpacking', short: 'Kits', desc: 'Build kits from components, break them down, repack to smaller units', g: 'Optional modules' },
+      { k: 'kits', label: 'Kits, part out & downpacking', short: 'Kits', desc: 'Build kits from components, break them down, repack to smaller units. Not needed at ULA or US sites today', g: 'Optional modules' },
+      { k: 'pointInTime', label: 'Point in time', short: 'Point in time', desc: 'Rebuild stock as it stood at an earlier date and time. Not needed today', g: 'Optional modules' },
       { k: 'binTags', label: 'Bin tags & point of use', short: 'Bin tags', desc: 'Point-of-use, shop and RFID tag data on bins (Boeing)', g: 'Optional modules' },
       { k: 'coolant', label: 'Coolant analysis', short: 'Coolant', desc: 'Daily coolant rounds, washers, mix tank, mist checks', g: 'Optional modules' },
       { k: 'poToSo', label: 'PO → SO', short: 'PO→SO', desc: 'Customer PO creates an ERP sales order', g: 'Integrations' },
@@ -13919,9 +13919,9 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       { k: 'itemsSync', label: 'Items & vendors sync', short: 'Items sync', desc: 'ERP item master and vendors into CMIS', g: 'Integrations' },
       { k: 'sphera', label: 'Sphera compliance API', short: 'Sphera', desc: 'SDS and hazmat data from Sphera', g: 'Integrations' },
     ];
-    const base = { orderStatus: 0, countUsage: 0, ulaControls: 0, cycleCount: 1, customReports: 0, approvals: 0, outbound: 1, departments: 1, scanning: 0, rfid: 0, portal: 1, kits: 1, binTags: 0, coolant: 0, poToSo: 0, poToPo: 1, r2r: 1, itemsSync: 1, sphera: 0 };
+    const base = { orderStatus: 0, countUsage: 0, ulaControls: 0, cycleCount: 1, customReports: 0, approvals: 0, outbound: 1, departments: 1, scanning: 0, rfid: 0, portal: 1, kits: 0, pointInTime: 0, binTags: 0, coolant: 0, poToSo: 0, poToPo: 1, r2r: 1, itemsSync: 1, sphera: 0 };
     const modules = {
-      ula: { ...base, ulaControls: 1, customReports: 1, scanning: 1, portal: 0, poToSo: 1, poToPo: 0, r2r: 0 },
+      ula: { ...base, ulaControls: 1, customReports: 1, scanning: 1, portal: 0, outbound: 0, poToSo: 1, poToPo: 0, r2r: 0 },
       chi: { ...base, approvals: 1, coolant: 1 },
       mxl: { ...base, approvals: 1 },
       slp: { ...base, portal: 0 },
@@ -13929,8 +13929,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       boe: { ...base, scanning: 1, rfid: 1, sphera: 1, binTags: 1, portal: 0 },
       gm: { ...base, outbound: 0, countUsage: 1, orderStatus: 1, coolant: 1 },
     };
-    const sb = { poApproval: 0, binEnforce: 'Warn', variance: 5, tier2: 500, t1: 's1', t2: 's2', notify: 'Email + in-app', lang: 'en', refData: 'Every 4 h', receiveTo: 'Final bin', adjustLimit: 50, unpostApproval: true, lotLevel: 'Item', staleDays: 30, expiryWarn: 30, fefo: true, zeroCost: 'Block' };
-    const settings = { ula: { ...sb, binEnforce: 'Block', poApproval: 2500 }, chi: { ...sb, lang: 'es' }, mxl: { ...sb, lang: 'es' }, slp: { ...sb, lang: 'es' }, std: { ...sb }, boe: { ...sb, lotLevel: 'Customer + warehouse' }, gm: { ...sb, receiveTo: 'Staging, then put away' } };
+    const sb = { poApproval: 0, costs: 'Off', damagedAtReceipt: false, variance: 0, tier2: 500, t1: 's1', t2: 's2', notify: 'Email + in-app', lang: 'en', refData: 'Every 4 h', receiveTo: 'Final bin', adjustLimit: 50, unpostApproval: true, lotLevel: 'Item', staleDays: 30, expiryWarn: 30, fefo: true, zeroCost: 'Block' };
+    const settings = { ula: { ...sb }, chi: { ...sb, lang: 'es', costs: 'On' }, mxl: { ...sb, lang: 'es', costs: 'On' }, slp: { ...sb, lang: 'es', costs: 'On' }, std: { ...sb }, boe: { ...sb, lotLevel: 'Customer + warehouse' }, gm: { ...sb, receiveTo: 'Staging, then put away' } };
 
     /* ── Outbound orders ───────────────────────────────────────────── */
     const L = (item, qty) => ({ item, qty, picked: 0 });
@@ -13959,16 +13959,16 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     /* ── Purchase orders ───────────────────────────────────────────── */
     const P = (id, site, vendor, erp, ordered, due, status, lines, extra = {}) => ({ id, site, vendor, erp, ordered, due, status, lines: lines.map((l) => ({ cost: items.find((i) => i.id === l.item).cost, uom: items.find((i) => i.id === l.item).uom, ...l })), source: 'ERP', notes: '', ...extra });
     const pos = [
-      P('PO-77812', 'ula', 'V-100', 'Sage SO 55120', '2026-09-30', '2026-10-05', 'Open', [{ item: 'CH-1003', ord: 24, rec: 0, bin: 'A-03-04' }, { item: 'CH-1006', ord: 12, rec: 0, bin: 'A-01-04' }], { wh: 'ULA-MAIN' }),
-      P('PO-77790', 'ula', 'V-110', 'Sage SO 55088', '2026-09-26', '2026-10-03', 'Partial', [{ item: 'CH-1002', ord: 20, rec: 12, bin: 'A-01-01' }], { wh: 'ULA-MAIN' }),
-      P('PO-77755', 'ula', 'V-110', 'Sage SO 55011', '2026-09-20', '2026-09-28', 'Complete', [{ item: 'CH-1007', ord: 24, rec: 24, bin: 'A-02-05' }], { wh: 'ULA-MAIN' }),
-      P('PO-77701', 'ula', 'V-120', 'Sage SO 54902', '2026-08-18', '2026-08-25', 'Stale', [{ item: 'CH-1004', ord: 8, rec: 0, bin: 'A-02-03' }], { wh: 'ULA-MAIN', notes: 'Vendor confirmed back-order; no ship date' }),
+      P('PO-77812', 'ula', 'V-100', 'P21 SO 55120', '2026-09-30', '2026-10-05', 'Open', [{ item: 'CH-1003', ord: 24, rec: 0, bin: 'A-03-04' }, { item: 'CH-1006', ord: 12, rec: 0, bin: 'A-01-04' }], { wh: 'ULA-MAIN' }),
+      P('PO-77790', 'ula', 'V-110', 'P21 SO 55088', '2026-09-26', '2026-10-03', 'Backordered', [{ item: 'CH-1002', ord: 20, rec: 12, bin: 'A-01-01' }], { wh: 'ULA-MAIN' }),
+      P('PO-77755', 'ula', 'V-110', 'P21 SO 55011', '2026-09-20', '2026-09-28', 'Complete', [{ item: 'CH-1007', ord: 24, rec: 24, bin: 'A-02-05' }], { wh: 'ULA-MAIN' }),
+      P('PO-77701', 'ula', 'V-120', 'P21 SO 54902', '2026-08-18', '2026-08-25', 'Stale', [{ item: 'CH-1004', ord: 8, rec: 0, bin: 'A-02-03' }], { wh: 'ULA-MAIN', notes: 'Vendor confirmed back-order; no ship date' }),
       P('PO-60231', 'chi', 'V-130', 'P21 PO 60231', '2026-09-29', '2026-10-06', 'Open', [{ item: 'CH-1004', ord: 12, rec: 0, bin: 'R1-01' }, { item: 'CH-1005', ord: 30, rec: 0, bin: 'R1-02' }], { wh: 'CHI-01' }),
       P('PO-60219', 'chi', 'V-130', 'P21 PO 60219', '2026-09-24', '2026-10-01', 'Complete', [{ item: 'CH-1002', ord: 16, rec: 16, bin: 'R1-01' }], { wh: 'CHI-01' }),
       P('PO-60198', 'chi', 'V-130', 'P21 PO 60198', '2026-09-10', '2026-09-17', 'Void', [{ item: 'CH-1007', ord: 12, rec: 0, bin: 'R1-04' }], { wh: 'CHI-01', notes: 'Duplicate of PO-60201' }),
       P('PO-61104', 'mxl', 'V-140', 'P21 PO 61104', '2026-09-30', '2026-10-07', 'Open', [{ item: 'CH-1001', ord: 24, rec: 0, bin: 'B-02' }], { wh: 'MXL-01' }),
       P('PO-88437', 'gm', 'V-100', 'Sage PO 88437', '2026-10-02', '2026-10-09', 'Open', [{ item: 'CH-1003', ord: 12, rec: 0, bin: 'WZ-C07' }], { wh: 'WZV-01', dept: 'Maintenance' }),
-      P('PO-88431', 'gm', 'V-100', 'Sage PO 88431', '2026-09-29', '2026-10-04', 'Partial', [{ item: 'CH-1001', ord: 30, rec: 18, bin: 'WZ-C05' }, { item: 'CH-1006', ord: 12, rec: 0, bin: 'WZ-C02' }], { wh: 'WZV-01', dept: 'Body Shop' }),
+      P('PO-88431', 'gm', 'V-100', 'Sage PO 88431', '2026-09-29', '2026-10-04', 'Backordered', [{ item: 'CH-1001', ord: 30, rec: 18, bin: 'WZ-C05' }, { item: 'CH-1006', ord: 12, rec: 0, bin: 'WZ-C02' }], { wh: 'WZV-01', dept: 'Body Shop' }),
       P('PO-88422', 'gm', 'V-110', 'Sage PO 88422', '2026-09-30', '2026-10-07', 'Open', [{ item: 'CH-1005', ord: 40, rec: 0, bin: 'WZ-C01' }], { wh: 'WZV-01', dept: 'Paint Shop' }),
       P('PO-88410', 'gm', 'V-110', 'Sage PO 88410', '2026-09-24', '2026-10-03', 'Complete', [{ item: 'CH-1002', ord: 24, rec: 24, bin: 'WZ-C06' }], { wh: 'WZV-01', dept: 'General Assembly', received: '2026-10-03' }),
       P('PO-88402', 'gm', 'V-100', 'Sage PO 88402', '2026-09-18', '2026-09-26', 'Complete', [{ item: 'CH-1003', ord: 24, rec: 24, bin: 'WZ-C07' }], { wh: 'WZV-01', dept: 'Paint Shop', received: '2026-09-26' }),
@@ -14097,7 +14097,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       { id: 'J-06', name: 'Database backup (IT managed)', schedule: 'Daily 01:00', last: '2026-10-05 01:00', lastResult: 'OK · restore only through IT ticket', next: '2026-10-06 01:00', status: 'OK', active: true },
     ];
     const erpQueue = [
-      { id: 'Q-5001', site: 'ula', flow: 'poToSo', ref: 'PO-77812', type: 'Sales order', erp: 'Sage', created: '2026-09-30 10:02', status: 'Sent', msg: 'Sage SO 55120', amount: 1149.6, gl: '5100-ULA' },
+      { id: 'Q-5001', site: 'ula', flow: 'poToSo', ref: 'PO-77812', type: 'Sales order', erp: 'P21', created: '2026-09-30 10:02', status: 'Sent', msg: 'P21 SO 55120', amount: 1149.6, gl: '5100-ULA' },
       { id: 'Q-5002', site: 'chi', flow: 'r2r', ref: 'PO-60219', type: 'Receipt', erp: 'P21', created: '2026-10-03 10:11', status: 'Sent', msg: 'P21 receipt 88120', amount: 316.8, gl: '5100-MX' },
       { id: 'Q-5003', site: 'mxl', flow: 'r2r', ref: 'PO-61090', type: 'Receipt', erp: 'P21', created: '2026-10-02 09:31', status: 'Error', msg: 'P21 API timeout after 30 s', amount: 753.6, gl: '5100-MX' },
       { id: 'Q-5004', site: 'slp', flow: 'r2r', ref: 'PO-61122', type: 'Receipt', erp: 'P21', created: '2026-10-03 08:06', status: 'Blocked', msg: 'Validation: GL account is empty', amount: 608, gl: '' },
@@ -14123,7 +14123,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const usageF = { ula: 1, chi: 0.8, mxl: 0.6, slp: 1.5, std: 0.5, boe: 0.4, gm: 1.2 };
 
     return {
-      v: 5, binTypes, programs, erpItems, erpHolds: [], cutover: { map: cutMap, done: '' }, sites, warehouses, costCenters, vendors, customers, items, bins, lots, inv, binMM, whMM, approved, users, groups, roles, permList, mods, modules, settings,
+      v: 6, binTypes, programs, erpItems, erpHolds: [], cutover: { map: cutMap, done: '' }, sites, warehouses, costCenters, vendors, customers, items, bins, lots, inv, binMM, whMM, approved, users, groups, roles, permList, mods, modules, settings,
       orders, pos, transfers, counts, countLines, lastCount, reviews, txns, audit, savedReports, schedules, alerts, inbox, jobs, erpQueue, tiers, lotFields, usage30, usageF,
       returns: [], unpostReqs: [{ id: 'UP-01', site: 'ula', txn: 'T1004', reason: 'Wrong can recorded — the leaking can was from A-02-05', by: 'Marcus Reed', when: '2026-10-05 07:30', status: 'Pending' }],
       seq: { po: 77900, so: 24600, to: 1030, cc: 520, adj: 50, rt: 10, kit: 10, txn: 2000, rq: 7720 },
@@ -14163,7 +14163,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       const raw = localStorage.getItem(KEY(env));
       if (raw) {
         const d = JSON.parse(raw);
-        if (d && d.v === 5) return d;
+        if (d && d.v === 6) return d;
       }
     } catch (e) {}
     return CMIS.seed();
@@ -14265,7 +14265,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   Q.rowAvail = (r) => !Q.binHeld(r.site, r.bin) && Q.lotUsable(Q.lot(r.lot));
   Q.onHand = (site, item, wh) => U.r4(U.sum(Q.invAt(site).filter((r) => r.item === item && Q.binCan(r.site, r.bin, 'onHand') && (!wh || (Q.bin(site, r.bin) || {}).wh === wh)), (r) => r.qty));
   Q.available = (site, item, wh) => U.r4(U.sum(Q.invAt(site).filter((r) => r.item === item && Q.rowAvail(r) && (!wh || (Q.bin(site, r.bin) || {}).wh === wh)), (r) => r.qty));
-  Q.onPO = (site, item) => U.r4(U.sum(db().pos.filter((p) => p.site === site && ['Open', 'Partial'].includes(p.status)).flatMap((p) => p.lines).filter((l) => l.item === item), (l) => l.ord - l.rec));
+  Q.onPO = (site, item) => U.r4(U.sum(db().pos.filter((p) => p.site === site && ['Open', 'Backordered'].includes(p.status)).flatMap((p) => p.lines).filter((l) => l.item === item), (l) => l.ord - l.rec));
   Q.onPick = (site, item) => U.r4(U.sum(db().orders.filter((o) => o.site === site && ['released', 'picking'].includes(o.status)).flatMap((o) => o.lines).filter((l) => l.item === item), (l) => l.qty - (l.picked || 0)));
   Q.picked = (site, item) => U.r4(U.sum(db().orders.filter((o) => o.site === site && o.status === 'picking').flatMap((o) => o.lines).filter((l) => l.item === item), (l) => l.picked || 0));
   Q.inTransit = (site, item) => U.r4(U.sum(db().transfers.filter((t) => t.toSite === site && t.status === 'In transit').flatMap((t) => t.lines).filter((l) => l.item === item), (l) => l.qty - (l.rec || 0)));
@@ -14275,16 +14275,21 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   Q.orderValue = (o) => U.sum(o.lines, (l) => l.qty * ((Q.item(l.item) || {}).price || 0));
   Q.price = (item) => (Q.item(item) || {}).price || 0;
   Q.approvedBins = (item) => db().approved[item] || [];
-  Q.isApproved = (site, item, bin) => {
-    if (!Q.modOn('ulaControls', site)) return true;
-    const b = Q.bin(site, bin);
-    if (b && ['Receiving staging', 'Quarantine / inspection', 'Expired / waste staging'].includes(b.type)) return true;
-    return Q.approvedBins(item).includes(bin);
+  // Chemico (10 Dec): item control is a setting on each bin — Free for all, Restricted (approved items only) or Warning (allowed, logged).
+  Q.binControl = (site, code) => {
+    const b = Q.bin(site, code);
+    if (!b) return 'Free';
+    if (b.control) return b.control;
+    if (['Receiving staging', 'Quarantine / inspection', 'Expired / waste staging'].includes(b.type)) return 'Free';
+    return Q.modOn('ulaControls', site) ? 'Restricted' : 'Free';
   };
+  Q.isApproved = (site, item, bin) => Q.binControl(site, bin) === 'Free' || Q.approvedBins(item).includes(bin);
+  Q.costsOn = (site) => Q.settings(site).costs !== 'Off';
   // Below-min uses ONE rule everywhere (FlowTrac had two): available + on PO + in transit < min.
+  Q.outbound = (site, item) => U.r4(U.sum(db().orders.filter((o) => o.site === site && ['released', 'picking'].includes(o.status)).flatMap((o) => o.lines).filter((l) => l.item === item), (l) => l.qty - (l.picked || 0)));
   Q.belowMin = (site, wh, item) => {
     const [mn] = Q.whMM(wh, item);
-    return mn > 0 && Q.available(site, item, wh) + Q.onPO(site, item) + Q.inTransit(site, item) < mn;
+    return mn > 0 && Q.available(site, item, wh) + Q.onPO(site, item) + Q.inTransit(site, item) - Q.outbound(site, item) < mn;
   };
 
   /* ── access ──────────────────────────────────────────────────────── */
@@ -14485,6 +14490,18 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const shared = db().items.filter((x) => x.id !== i.id && (x.prevErp ? x.erpCode : db().cutover.map[x.id]) === target && target);
     return { id: i.id, sage: i.prevErp ? i.prevErp.code : i.erpCode, p21: target, p21Desc: p ? p.desc : '', found: !!p, uomOk: !p || p.uom === i.uom, p21Uom: p ? p.uom : '', consolidated: shared.map((x) => x.id), done: !!i.prevErp, oh: U.sum(db().inv.filter((r) => r.item === i.id), (r) => r.qty), uom: i.uom };
   });
+  A.saveProgram = ({ id, name, sites }) => {
+    if (!name || !name.trim()) return { ok: false, msg: 'Name the program' };
+    if (!(sites || []).length) return { ok: false, msg: 'Choose at least one site' };
+    db().programs = db().programs || [];
+    const taken = db().programs.find((p) => p.id !== id && p.sites.some((s) => sites.includes(s)));
+    if (taken) return { ok: false, msg: `${Q.site(sites.find((s) => taken.sites.includes(s))).short} is already in program ${taken.name}` };
+    if (id) Object.assign(db().programs.find((p) => p.id === id), { name: name.trim(), sites });
+    else db().programs.push({ id: U.uid('PG-'), name: name.trim(), sites });
+    audit('Program', name.trim(), (id ? 'Program updated · ' : 'Program created · ') + sites.map((s) => Q.site(s).short).join(', '));
+    commit();
+    return { ok: true };
+  };
   A.setCutoverTarget = (itemId, code) => { db().cutover.map[itemId] = (code || '').trim(); commit(); return { ok: true }; };
   A.runCutover = () => {
     if (!isAdmin()) return { ok: false, msg: 'Only a Chemico Admin can run the cutover' };
@@ -14602,8 +14619,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const l = Q.lot(lot);
     if (l && l.hold && !Q.binHeld(site, to)) return { ok: false, msg: 'Lot is on hold — it can only move into a quarantine bin' };
     if (!Q.isApproved(site, item, to)) {
-      const mode = Q.settings(site).binEnforce;
-      if (mode === 'Block') return { ok: false, msg: `${to} is not an approved bin for ${item}. Site rule blocks it.`, blocked: true };
+      if (Q.binControl(site, to) === 'Restricted') return { ok: false, msg: `${to} only takes approved items, and ${item} is not approved for it.`, blocked: true };
       if (!override) return { ok: false, msg: `${to} is not an approved bin for ${item}. Give an override reason.`, needOverride: true };
       audit('Override', to, `${type} of ${item} to non-approved bin ${to}`, override, site);
     }
@@ -14670,7 +14686,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     const dup = po.lines.find((l, i) => po.lines.findIndex((x) => x.item === l.item) !== i);
     if (dup) return { ok: false, msg: `${dup.item} is on this PO twice. Each item goes on a PO once — combine the quantities.` };
     const zero = po.lines.find((l) => !(l.cost > 0));
-    if (zero && Q.settings(po.site).zeroCost === 'Block') return { ok: false, msg: `Line ${zero.item} has $0 cost. Enter the cost before saving.` };
+    if (zero && Q.costsOn(po.site) && Q.settings(po.site).zeroCost === 'Block') return { ok: false, msg: `Line ${zero.item} has $0 cost. Enter the cost before saving.` };
     if (isNew) {
       po.id = nextId('po', 'PO-');
       po.source = po.source || 'Manual';
@@ -14737,13 +14753,13 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       if (it.expReq && !ln.mfrExp && !ln.custExp) return { ok: false, msg: `${it.id}: an expiration date is required` };
       if (it.serial && (ln.serials || []).length !== Math.round(good)) return { ok: false, msg: `${it.id}: scan one serial number per unit (${Math.round(good)} needed)` };
       const cost = ln.cost != null && ln.cost !== '' ? +ln.cost : po ? (po.lines[ln.idx] || {}).cost : it.cost;
-      if (!(cost > 0) && set.zeroCost === 'Block') return { ok: false, msg: `${it.id}: unit cost is $0. Fix the PO cost before receiving.` };
+      if (Q.costsOn(site) && !(cost > 0) && set.zeroCost === 'Block') return { ok: false, msg: `${it.id}: unit cost is $0. Fix the PO cost before receiving.` };
       let bin = ln.bin;
       if (set.receiveTo !== 'Final bin') bin = Q.bins(site).find((b) => b.type === 'Receiving staging' && (!ln.wh || b.wh === ln.wh))?.code || bin;
       if (!Q.bin(site, bin)) return { ok: false, msg: 'Choose a bin for ' + it.id };
       if (!Q.binCan(site, bin, 'receive')) return { ok: false, msg: `${bin} (${Q.bin(site, bin).type}) cannot receive stock — bin type rule` };
       if (!Q.isApproved(site, it.id, bin)) {
-        if (set.binEnforce === 'Block') return { ok: false, msg: `${bin} is not approved for ${it.id}. Site rule blocks it.` };
+        if (Q.binControl(site, bin) === 'Restricted') return { ok: false, msg: `${bin} only takes approved items, and ${it.id} is not approved for it.` };
         if (!ln.override) return { ok: false, msg: `${bin} is not approved for ${it.id}. Give an override reason.` };
         audit('Override', bin, `Receipt of ${it.id} into non-approved bin ${bin}`, ln.override, site);
       }
@@ -14770,7 +14786,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     }
     if (!out.length) return { ok: false, msg: 'Enter a quantity to receive' };
     if (po) {
-      po.status = po.lines.every((l) => l.rec >= l.ord) ? 'Complete' : 'Partial';
+      po.status = po.lines.every((l) => l.rec >= l.ord) ? 'Complete' : 'Backordered'; // Chemico: one PO marked Backordered, no -2 split
       po.packingSlips = [...(po.packingSlips || []), packingSlip].filter(Boolean);
     }
     audit('Receipt', poId || 'No PO', `${out.length} line(s) received · lots ${out.map((o) => o.lot.sys).join(', ')}`, packingSlip ? 'Packing slip ' + packingSlip : '', site);
@@ -15023,11 +15039,16 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       const exp = stockIn(c.site, x.item, x.bin, x.lot);
       const cnt = U.r4(x.cnt);
       const pct = exp ? (Math.abs(cnt - exp) / exp) * 100 : cnt ? 100 : 0;
-      let status = cnt === exp ? 'match' : pct <= thr ? 'auto' : 'pending';
+      let status = cnt === exp ? 'match' : !(thr > 0) || pct <= thr ? 'auto' : 'pending';
       if (usageMode && cnt < exp) status = 'usage';
+      // Count-ups follow the bin's item control, like any stock entering a bin (Chemico, 10 Dec)
+      if (status === 'auto' && cnt > exp && !Q.isApproved(c.site, x.item, x.bin)) {
+        if (Q.binControl(c.site, x.bin) === 'Restricted') status = 'blocked';
+        else audit('Override', x.bin, `Count added ${U.qty(cnt - exp)} of ${x.item} to non-approved bin ${x.bin}`, 'Count ' + ccId, c.site);
+      }
       const line = { id: ccId + '-' + i, cc: ccId, site: c.site, bin: x.bin, item: x.item, lot: x.lot, exp, cnt, status };
       db().countLines.push(line);
-      if (status === 'auto') A.adjust({ site: c.site, item: x.item, lot: x.lot, bin: x.bin, delta: cnt - exp, reason: 'Count correction', type: 'Count adjust', silent: true, ref: ccId, src });
+      if (status === 'auto') A.adjust({ site: c.site, item: x.item, lot: x.lot, bin: x.bin, delta: cnt - exp, reason: `Counted ${U.qty(cnt)}, expected ${U.qty(exp)}`, type: 'Count', silent: true, ref: ccId, src });
       if (status === 'usage') {
         const b = Q.bin(c.site, x.bin) || {};
         addStock(c.site, x.item, x.bin, x.lot, cnt - exp);
@@ -15038,7 +15059,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     c.counted = U.now();
     c.status = db().countLines.some((l) => l.cc === ccId && l.status === 'pending') ? 'Counted' : 'Closed';
     const pend = db().countLines.filter((l) => l.cc === ccId && l.status === 'pending').length;
-    audit('Cycle count', ccId, `${counted.length} lines counted · ${pend} variance(s) over ${thr}% waiting for approval`, '', c.site);
+    const blocked = db().countLines.filter((l) => l.cc === ccId && l.status === 'blocked').length;
+    audit('Cycle count', ccId, `${counted.length} lines counted${thr > 0 ? ` · ${pend} variance(s) over ${thr}% waiting for approval` : ''}${blocked ? ` · ${blocked} count-up(s) not posted: item not approved for a restricted bin` : ''}`, '', c.site);
     if (pend) notify(c.site, `${ccId}: ${pend} variance(s) need approval`, c.target, 'Site Supervisor', 'counts', 'approval');
     commit();
     return { ok: true, pend };
@@ -15051,7 +15073,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       const delta = U.r4(l.cnt - cur);
       if (delta) {
         addStock(l.site, l.item, l.bin, l.lot, delta);
-        txn({ site: l.site, type: 'Count adjust', item: l.item, lot: l.lot, from: delta < 0 ? l.bin : '—', to: delta > 0 ? l.bin : '—', qty: delta, reason: 'Count variance approved', ref: l.cc });
+        txn({ site: l.site, type: 'Count', item: l.item, lot: l.lot, from: delta < 0 ? l.bin : '—', to: delta > 0 ? l.bin : '—', qty: delta, reason: `Counted ${U.qty(l.cnt)}, expected ${U.qty(l.exp)} · variance approved`, ref: l.cc });
       }
       l.status = 'approved';
     } else l.status = 'recount';
@@ -15380,7 +15402,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       else if (s.type === 'Count') res = A.recordCount(s.cc, s.lines, 'Scanner');
       else if (s.type === 'RFID') {
         res = { ok: true };
-        s.lines.forEach((ln) => { const cur = stockIn(s.site, ln.item, s.from, ln.lot); if (cur !== ln.cnt) A.adjust({ site: s.site, item: ln.item, lot: ln.lot, bin: s.from, delta: ln.cnt - cur, reason: 'RFID count', type: 'Count adjust', src: 'Scanner · RFID', silent: true }); });
+        s.lines.forEach((ln) => { const cur = stockIn(s.site, ln.item, s.from, ln.lot); if (cur !== ln.cnt) A.adjust({ site: s.site, item: ln.item, lot: ln.lot, bin: s.from, delta: ln.cnt - cur, reason: 'RFID count', type: 'Count', src: 'Scanner · RFID', silent: true }); });
       }
       S.nav.userId = prev;
       if (res && res.ok) {
@@ -15872,12 +15894,12 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     // quantity step
     return html`<div class="sc-body">${title}
       <div class="panel tight"><b>${d.item} · ${Q.itemName(d.item)}</b><span class="small">${d.from ? 'From ' + d.from : ''}${d.to ? ' → ' + d.to : ''}</span>${d.lot && html`<span class="small">Lot ${d.lot}</span>`}</div>
-      ${approvedWarn && html`<${UI.Callout} kind=${Q.settings().binEnforce === 'Block' ? 'bad' : 'warn'}>${d.to} is not an approved bin for ${d.item}. Approved: ${Q.approvedBins(d.item).join(', ')}.${Q.settings().binEnforce === 'Block' ? ' Blocked by site rule.' : ''}<//>`}
-      ${approvedWarn && Q.settings().binEnforce !== 'Block' && html`<input class="input w" placeholder="Override reason" value=${d.override || ''} onInput=${(e) => set({ override: e.target.value })} />`}
+      ${approvedWarn && html`<${UI.Callout} kind=${Q.binControl(Q.siteId(), d.to) === 'Restricted' ? 'bad' : 'warn'}>${d.to} is not an approved bin for ${d.item}. Approved: ${Q.approvedBins(d.item).join(', ')}.${Q.binControl(Q.siteId(), d.to) === 'Restricted' ? ' Restricted bin — not allowed.' : ''}<//>`}
+      ${approvedWarn && Q.binControl(Q.siteId(), d.to) !== 'Restricted' && html`<input class="input w" placeholder="Override reason" value=${d.override || ''} onInput=${(e) => set({ override: e.target.value })} />`}
       ${kind === 'issue' && html`<${UI.Field} label="Department"><${UI.Select} value=${d.to || ''} placeholder="Choose…" onChange=${(v) => set({ to: v })} options=${Q.site().depts} /><//>`}
       ${kind === 'adjust' && html`<${UI.Field} label="Reason"><${UI.Select} value=${d.reason || ''} placeholder="Choose…" onChange=${(v) => set({ reason: v })} options=${['Damaged', 'Count correction', 'Found stock', 'Spill / leak']} /><//>`}
       <${UI.Field} label=${kind === 'adjust' ? 'Change (+ / −)' : t('qty')}><input class="input w num" type="number" step="0.0001" style=${{ fontSize: '22px' }} value=${d.qty ?? ''} onInput=${(e) => set({ qty: e.target.value })} /><//>
-      <${UI.Btn} kind="primary" disabled=${!d.qty || (approvedWarn && (Q.settings().binEnforce === 'Block' || !d.override)) || (kind === 'issue' && !d.to) || (kind === 'adjust' && !d.reason)} onClick=${() => onSave({ type: { receive: 'Receive', putaway: 'Putaway', move: 'Move', issue: 'Issue', adjust: 'Adjust' }[kind], item: d.item, lot: d.lot, from: d.from, to: d.to, qty: +d.qty, override: d.override, reason: d.reason, mfrLot: d.mfrLot, mfrExp: d.mfrExp, serials: d.serials })}>${t('save')}<//>
+      <${UI.Btn} kind="primary" disabled=${!d.qty || (approvedWarn && (Q.binControl(Q.siteId(), d.to) === 'Restricted' || !d.override)) || (kind === 'issue' && !d.to) || (kind === 'adjust' && !d.reason)} onClick=${() => onSave({ type: { receive: 'Receive', putaway: 'Putaway', move: 'Move', issue: 'Issue', adjust: 'Adjust' }[kind], item: d.item, lot: d.lot, from: d.from, to: d.to, qty: +d.qty, override: d.override, reason: d.reason, mfrLot: d.mfrLot, mfrExp: d.mfrExp, serials: d.serials })}>${t('save')}<//>
     </div>`;
   }
 

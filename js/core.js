@@ -8,6 +8,7 @@
   // Demo "today". Fixed so expiry statuses, due dates and ages stay meaningful.
   CMIS.TODAY = '2026-10-05';
   CMIS.LOGO = window.CMIS_LOGO || 'img/chemico-logo.png';
+  CMIS.LOGO_BLUE = window.CMIS_LOGO_BLUE || 'img/chemico-logo-blue.png'; // full-colour logo for light backgrounds
   CMIS.DECIMALS = 4;
 
   // Status colours — same values the prototype uses.

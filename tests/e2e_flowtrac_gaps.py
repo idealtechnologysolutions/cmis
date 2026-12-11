@@ -21,7 +21,7 @@ with sync_playwright() as p:
     E("CMIS.A.setUser('admin')"); E("CMIS.A.setSite('ula')")
 
     # 1 data version bumped so old browsers reseed
-    check('seed is version 5', E("CMIS.S.db.v") == 5)
+    check('seed is version 6', E("CMIS.S.db.v") == 6)
 
     # 2 bin-type flags
     check('quarantine is on hand but not available', E("(f=>f.onHand && !f.avail)(CMIS.Q.binFlags('Quarantine / inspection'))"))
@@ -42,7 +42,9 @@ with sync_playwright() as p:
     pg.click('.tabs button:has-text("Bin types & rules")'); pg.wait_for_timeout(150)
     check('bin types tab shows flag table', pg.locator('#bintype-flags tbody tr').count() >= 9, pg.locator('#bintype-flags tbody tr').count())
 
-    # 3 PO approval limit (ULA limit $2,500)
+    # 3 PO approval limit — off by default since Chemico's 10 Dec answers; the setting still works when a site turns it on
+    check('PO approval is off by default', E("CMIS.Q.settings('ula').poApproval") == 0)
+    E("CMIS.A.setSetting('ula','poApproval',2500)")
     r = E("CMIS.A.savePO({site:'ula', vendor:'V-100', wh:'ULA-MAIN', ordered:'2026-10-05', due:'2026-10-12', lines:[{item:'CH-1004', ord:200, cost:30}]}, true)")
     big = E("CMIS.S.db.pos[0]")
     check('PO over limit waits for approval', big['status'] == 'Awaiting approval', big['status'])
@@ -71,7 +73,10 @@ with sync_playwright() as p:
     check('PO line counts good + damaged', pl['rec'] == 12 and pl.get('dmg') == 2, pl)
     check('damaged units sit in quarantine (not available)', E("CMIS.S.db.txns.some(t=>t.type==='Receipt · damaged' && t.qty===2 && CMIS.Q.binHeld('ula', t.to) && t.reason==='Leaking')"))
 
-    # 5 customer order limits (CH-1002 at Chihuahua: 10 per order, 30 per 30 days)
+    E("CMIS.A.setSetting('ula','poApproval',0)")
+    # 5 customer order limits — none preset now (Mexico to confirm with Juan); set one and check it is enforced
+    check('no order limits preset', not E("CMIS.S.db.items.some(i=>i.limits && Object.keys(i.limits).length)"))
+    E("CMIS.Q.item('CH-1002').limits = { chi: { perOrder: 10, perPeriod: 30, days: 30 } }; CMIS.commit()")
     E("CMIS.A.setSite('chi')")
     r = E("CMIS.A.saveOrder({site:'chi', dept:'Paint Line 1', cc:'CHI-PL1', lines:[{item:'CH-1002', qty:11}], need:'2026-10-08', submit:false})")
     check('per-order limit enforced', r['ok'] is False and 'per order' in r['msg'], r)
@@ -109,7 +114,11 @@ with sync_playwright() as p:
     E("CMIS.A.go('receiving')"); pg.wait_for_timeout(200)
     pg.click(f'tr:has-text("{po2}") button:has-text("Receive")'); pg.wait_for_timeout(250)
     check('pop-up note shows on receiving', pg.locator('.dialog .popnote').count() == 1 and 'Ground and bond' in pg.inner_text('.dialog .popnote'))
-    check('receive dialog has damaged column', pg.locator('.dialog input.dmg-qty').count() >= 1)
+    check('damaged column hidden by default (not used at ULA)', pg.locator('.dialog input.dmg-qty').count() == 0)
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+    E("CMIS.A.setSetting('ula','damagedAtReceipt',true)")
+    pg.click(f'tr:has-text("{po2}") button:has-text("Receive")'); pg.wait_for_timeout(250)
+    check('receive dialog has damaged column when switched on', pg.locator('.dialog input.dmg-qty').count() >= 1)
     pg.locator('.dialog input.dmg-qty').first.fill('1'); pg.wait_for_timeout(100)
     check('damaged qty shows reason picker', pg.locator('.dialog select.dmg-reason').count() == 1)
     pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
@@ -119,6 +128,7 @@ with sync_playwright() as p:
     pg.click('button:has-text("New item")'); pg.wait_for_timeout(150)
     pg.fill('.dialog .field:has(label:has-text("Customer item code")) input', 'CH-2002')
     pg.fill('.dialog .field:has(label:has-text("Description")) input', 'Customer-owned primer')
+    pg.click('.dialog label.seg-opt:has-text("Sage")'); pg.wait_for_timeout(50)
     pg.fill('.dialog .field:has(label:has-text("ERP item code")) input', 'CH2002')
     pg.fill('.dialog .field:has(label:has-text("Unit cost")) input', '9')
     pg.click('.dialog .seg-opt:has-text("Quantity only")')

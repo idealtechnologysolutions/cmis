@@ -17,7 +17,7 @@
     { k: 'setup', items: ['config', 'tiers', 'users', 'partners', 'imports', 'integrations', 'system'] },
   ];
   // Screens that need a site module switched on
-  const MOD = { counts: 'cycleCount', outbound: 'outbound', returns: 'outbound', portal: 'portal', status: 'orderStatus', kits: 'kits', coolant: 'coolant' };
+  const MOD = { counts: 'cycleCount', outbound: 'outbound', returns: 'outbound', portal: 'portal', status: 'orderStatus', kits: 'kits', coolant: 'coolant', pit: 'pointInTime' };
   CMIS.screenOpen = (k, site) => {
     if (!CMIS.SCREENS[k]) return false;
     if (MOD[k] && !Q.modOn(MOD[k], site)) return false;
@@ -37,7 +37,7 @@
     if (k === 'approvals') return pendingApprovals().length;
     if (k === 'review') return db.reviews.filter((r) => r.site === site && r.status === 'open').length;
     if (k === 'inbox') return myInbox().filter((n) => !n.read).length;
-    if (k === 'receiving') return db.pos.filter((p) => p.site === site && ['Open', 'Partial'].includes(p.status)).length + db.transfers.filter((t) => t.toSite === site && t.status === 'In transit').length;
+    if (k === 'receiving') return db.pos.filter((p) => p.site === site && ['Open', 'Backordered'].includes(p.status)).length + db.transfers.filter((t) => t.toSite === site && t.status === 'In transit').length;
     if (k === 'expired') return Q.invAt(site).filter((r) => { const l = Q.lot(r.lot); return l && (l.hold || (Q.expOf(l) && U.days(CMIS.TODAY, Q.expOf(l)) < 0)); }).length;
     return 0;
   }
@@ -164,7 +164,7 @@
     return html`<div class="app">
       ${env !== 'Live' && html`<div class=${'envbar ' + env.toLowerCase()}><${UI.Icon} n=${env === 'Beta' ? 'ph-flask' : 'ph-presentation'} s=${16} />${env.toUpperCase()} ENVIRONMENT · data here is separate from Live${env === 'Demo' ? ' · safe to try anything' : ' · for testing new releases'}</div>`}
       <header class="topbar">
-        <div class="brand"><b>Chemico</b><i class="sep"></i><span>CMIS</span></div>
+        <div class="brand"><img class="brand-logo" src=${CMIS.LOGO_BLUE} alt="The Chemico Group" /><i class="sep"></i><span>CMIS</span></div>
         <${GlobalSearch} />
         <div class="sitepick-top" title=${site.kind}><${UI.Icon} n="ph-map-pin" s=${18} c="var(--color-accent)" />${sites.length > 1 ? html`<select aria-label=${tr('Site')} value=${site.id} onChange=${(e) => A.setSite(e.target.value)}>${sites.map((s) => html`<option value=${s.id}>${s.name}</option>`)}</select>` : html`<b>${site.name}</b>`}</div>
         <div class="spacer"></div>

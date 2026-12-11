@@ -123,7 +123,7 @@ Every row from the gap analysis, with where it now lives. **Built** = works in t
 | Admin | ERP sync queue with errors | Built | Integrations → ERP queue |
 | Admin | Automated programs and status | Built | System & jobs |
 | Admin | Database snapshots and backup | Built (info only) | System & jobs → Backups (no restore button by design) |
-| Admin | Xero, QuickBooks, Shopify, ShipStation | Confirm | Integrations → Other FlowTrac connectors |
+| Admin | Xero, QuickBooks, Shopify, ShipStation | Out of scope (Chemico, 8 Dec: Sage and P21 only) | Integrations → Other FlowTrac connectors |
 | Scanner | Mobile scanner | Built | `scanner.html` |
 
 ### Added 7 Dec 2026 from the FlowTrac user manual (Ch00–Ch15)
@@ -176,3 +176,18 @@ Every row from the gap analysis, with where it now lives. **Built** = works in t
 | 383 $0 ERP syncs with empty GL | High | Records validated before the queue; Blocked list with Fix | Integrations → ERP queue |
 
 The other 44 Medium / Low problems from the register are covered by the same shared components (one data table, one dialog style, one set of rules) and should become test cases for the SPA build.
+
+## D. Chemico's answers of 10 Dec 2026
+
+| Decision | Where | Test |
+|---|---|---|
+| ULA on P21, POs → P21 sales orders, issues only | Sites seed, ULA modules | `e2e_chemico_10dec.py` |
+| No PO approval limit, no count approval, no damaged at receipt, no preset order limits | Site configuration (settings kept) | `e2e_chemico_10dec.py` |
+| Kits / part out / downpacking and point in time off | Site modules `kits`, `pointInTime` | `e2e_chemico_10dec.py` |
+| Item control per bin (Free / Restricted / Warning) | Bins → Edit; `Q.binControl` | `e2e_chemico_10dec.py`, `e2e_flows.py` |
+| Backordered status, no split PO; ERP fees note | Purchase orders, Receiving | `e2e_chemico_10dec.py` |
+| Costs off at US sites | Site configuration → Keep cost and price | `e2e_chemico_10dec.py`, `e2e_flows.py` |
+| Count transaction type; count-ups follow bin control | Cycle counts | `e2e_chemico_10dec.py` |
+| Reorder subtracts outbound still to pick | Min/max & reorder | `e2e_chemico_10dec.py` |
+| Day-one reports; customer viewers see only those | Reports | `e2e_chemico_10dec.py` |
+| Programs created as needed | Customers & vendors → Programs | `e2e_chemico_10dec.py` |

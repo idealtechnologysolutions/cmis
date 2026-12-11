@@ -253,7 +253,7 @@
       ${ula ? html`<${UI.Section} title="Approved bins" kicker="ULA control. Receiving, putaway and every bin-to-bin move check this list — on the web and offline on the scanner." actions=${Q.can('binEdit') && html`<${UI.Btn} small kind="primary" onClick=${() => UI.act(A.setApproved(it.id, appr) || { ok: true }, 'Approved bins saved')}>Save<//>`}>
         <div class="row">${appr.map((b) => html`<span class="chipf">${b}${Q.can('binEdit') && html`<button onClick=${() => setAppr(appr.filter((x) => x !== b))} aria-label="Remove"><${UI.Icon} n="ph-x" s=${12} /></button>`}</span>`)}${!appr.length && html`<span class="muted">No approved bins — every move into a bin will need an override.</span>`}</div>
         ${Q.can('binEdit') && html`<div class="row"><${UI.Select} value=${add} placeholder="Add bin…" onChange=${setAdd} options=${UI.binOpts(site, (b) => !appr.includes(b.code) && !['Quarantine / inspection', 'Expired / waste staging', 'Receiving staging'].includes(b.type))} style=${{ maxWidth: '360px' }} /><${UI.Btn} icon="ph-plus" disabled=${!add} onClick=${() => { setAppr([...appr, add]); setAdd(''); }}>Add<//></div>`}
-        <span class="muted small">Site rule at ${Q.site().short}: non-approved bin → <b>${Q.settings().binEnforce === 'Block' ? 'blocked' : 'warn, override with reason'}</b>.</span>
+        <span class="muted small">Each bin sets its own item control: <b>Restricted</b> bins take approved items only; <b>Warning</b> bins accept others with a logged reason; <b>Free</b> bins take anything.</span>
       <//>` : html`<${UI.Callout} keep kind="info">Approved bins are a ULA control. Switch “ULA controls” on in Site configuration to use them at ${Q.site().short}.<//>`}`;
   }
   function ActivityTab({ it }) {
@@ -364,6 +364,7 @@
           { key: 'wh', label: 'Warehouse', filter: 'select' },
           { key: 'area', label: 'Area' , opt: true }, { key: 'section', label: 'Section' , opt: true }, { key: 'level', label: 'Level' , opt: true },
           { key: 'type', label: 'Type', filter: 'select' },
+          { key: 'control', label: 'Item control', text: (b) => Q.binControl(site, b.code), filter: 'select' },
           { key: 'dept', label: 'Department', filter: 'select', text: (b) => b.dept || '' },
           { key: 'cc', label: 'Cost center', text: (b) => b.cc || '', hide: !ula && !tags },
           ...(tags ? [{ key: 'pou', label: 'Point of use', text: (b) => b.tags.pou || '' }, { key: 'rfid', label: 'RFID tag', text: (b) => b.tags.rfid || '', hide: true }] : []),
@@ -396,7 +397,7 @@
     const allowed = Object.entries(S.db.approved).filter(([, v]) => v.includes(code)).map(([k]) => k);
     return html`<${UI.Drawer} title=${'Bin ' + code} sub=${`${b.wh} · ${b.type}${b.dept ? ' · ' + b.dept : ''}`} onClose=${onClose} tags=${Q.binHeld(site, code) && html`<${UI.Tag} kind="m">Hold bin<//>`}
       actions=${html`<${UI.Btn} icon="ph-printer" onClick=${onPrint}>Label<//>${Q.can('binEdit') && html`<${UI.Btn} icon="ph-pencil-simple" onClick=${onEdit}>Edit<//>`}`}>
-      <${UI.KV} rows=${[['Location', `Area ${b.area} · section ${b.section || '—'} · level ${b.level || '—'}${b.pos ? ' · position ' + b.pos : ''}`], ['Barcode', html`<span class="mono">${b.barcode}</span>`], ['Rule', TYPE_RULES[b.type] || '—'], ['Department / cost center', `${b.dept || '—'} · ${b.cc || '—'}`], ['Last counted', S.db.lastCount[site + '|' + code] || 'Never'], Q.modOn('ulaControls') && ['Approved items', allowed.join(', ') || 'None'], Q.binMM(site, code) && ['Bin min / max', Q.binMM(site, code).join(' / ')], ...(Object.keys(b.tags || {}).length ? Object.entries(b.tags).map(([k, v]) => [{ pou: 'Point of use', shop: 'Shop', rfid: 'RFID tag', temp: 'Temperature' }[k] || k, v]) : [])]} />
+      <${UI.KV} rows=${[['Location', `Area ${b.area} · section ${b.section || '—'} · level ${b.level || '—'}${b.pos ? ' · position ' + b.pos : ''}`], ['Barcode', html`<span class="mono">${b.barcode}</span>`], ['Rule', TYPE_RULES[b.type] || '—'], ['Item control', { Free: 'Free for all', Restricted: 'Restricted · approved items only', Warning: 'Warning · others allowed with a reason, logged' }[Q.binControl(b.site, b.code)]], ['Department / cost center', `${b.dept || '—'} · ${b.cc || '—'}`], ['Last counted', S.db.lastCount[site + '|' + code] || 'Never'], Q.modOn('ulaControls') && ['Approved items', allowed.join(', ') || 'None'], Q.binMM(site, code) && ['Bin min / max', Q.binMM(site, code).join(' / ')], ...(Object.keys(b.tags || {}).length ? Object.entries(b.tags).map(([k, v]) => [{ pou: 'Point of use', shop: 'Shop', rfid: 'RFID tag', temp: 'Temperature' }[k] || k, v]) : [])]} />
       <${UI.Section} title="Contents">
         <table class="table"><thead><tr><th>Item</th><th>Lot</th><th>Expires</th><th class="right">Qty</th></tr></thead><tbody>${rows.map((r) => html`<tr><td><${UI.ItemCell} id=${r.item} /></td><td><${UI.LotCell} sys=${r.lot} /></td><td class="num">${Q.expOf(Q.lot(r.lot)) || '—'}</td><td class="right num">${U.qty(r.qty)}</td></tr>`)}${!rows.length && html`<tr><td colspan="4" class="muted">Empty.</td></tr>`}</tbody></table>
       <//>
@@ -405,7 +406,7 @@
   function BinForm({ code, onClose }) {
     const site = Q.siteId();
     const isNew = !code;
-    const [f, setF] = useState(isNew ? { site, wh: Q.whs()[0].id, code: '', area: '', section: '', level: '', pos: '', type: 'Shelf', dept: '', cc: '', tags: {}, active: true } : U.clone(Q.bin(site, code)));
+    const [f, setF] = useState(isNew ? { site, wh: Q.whs()[0].id, code: '', area: '', section: '', level: '', pos: '', type: 'Shelf', dept: '', cc: '', tags: {}, active: true, control: '' } : { control: '', ...U.clone(Q.bin(site, code)) });
     const set = (k) => (v) => setF({ ...f, [k]: v });
     const gen = () => [f.area, f.section, f.level, f.pos].filter(Boolean).join('-');
     return html`<${UI.Dialog} wide title=${isNew ? 'New bin' : 'Edit bin ' + code} onClose=${onClose} actions=${html`<${UI.Btn} onClick=${onClose}>Cancel<//><${UI.Btn} kind="primary" onClick=${() => { const b = { ...f, code: f.code || gen() }; if (!b.code) return CMIS.toast('Enter area / section / level or a bin code', 'bad'); if (UI.act(A.saveBin(b, isNew), 'Bin saved').ok) onClose(); }}>Save bin<//>`}>
@@ -419,6 +420,7 @@
         <${UI.Field} label="Bin type"><${UI.Select} value=${f.type} onChange=${set('type')} options=${Object.keys(TYPE_RULES)} /><//>
         <${UI.Field} label="Department"><${UI.Select} value=${f.dept} placeholder="—" onChange=${set('dept')} options=${Q.site().depts} /><//>
         <${UI.Field} label="Cost center"><${UI.Select} value=${f.cc} placeholder="—" onChange=${set('cc')} options=${Q.cc().map((c) => ({ v: c.code, l: c.code + ' · ' + c.name }))} /><//>
+        <${UI.Field} label="Item control" hint="Which items may enter this bin — receipts, moves, transfers and count-ups"><${UI.Select} value=${f.control || Q.binControl(site, f.code || '__new__')} onChange=${set('control')} options=${[{ v: 'Free', l: 'Free for all' }, { v: 'Restricted', l: 'Restricted · approved items only' }, { v: 'Warning', l: 'Warning · others allowed with a reason, logged' }]} /><//>
       </div>
       <span class="muted small">${TYPE_RULES[f.type]}</span>
       ${Q.modOn('binTags') && html`<h5 style=${{ margin: 0 }}>Bin tags · point of use</h5><div class="form-grid">

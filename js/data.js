@@ -9,7 +9,7 @@
   CMIS.seed = function seed() {
     /* ── Sites, warehouses, departments ───────────────────────────── */
     const sites = [
-      { id: 'ula', name: 'ULA · Decatur', short: 'ULA', kind: 'Aerospace', erp: 'Sage', wh: ['ULA-MAIN', 'ULA-ANNEX'], cust: 'ULA Decatur Operations', depts: ['Machining', 'Paint', 'Assembly'], cp: 'ULA-PN-', prefix: 'ULA' },
+      { id: 'ula', name: 'ULA · Decatur', short: 'ULA', kind: 'Aerospace', erp: 'P21', wh: ['ULA-MAIN', 'ULA-ANNEX'], cust: 'ULA Decatur Operations', depts: ['Machining', 'Paint', 'Assembly'], cp: 'ULA-PN-', prefix: 'ULA' },
       { id: 'chi', name: 'Mexico Customer · Chihuahua', short: 'Chihuahua', kind: 'Mexico Customer', erp: 'P21', wh: ['CHI-01'], cust: 'Chihuahua Plant', depts: ['Paint Line 1', 'Paint Line 2', 'Maintenance'], cp: 'CHI-', prefix: 'CHI' },
       { id: 'mxl', name: 'Mexico Customer · Mexicali', short: 'Mexicali', kind: 'Mexico Customer', erp: 'P21', wh: ['MXL-01'], cust: 'Mexicali Plant', depts: ['Assembly', 'Quality', 'Maintenance'], cp: 'MXL-', prefix: 'MXL' },
       { id: 'slp', name: 'SLP Warehouse · San Luis Potosí', short: 'SLP', kind: 'Chemico Warehouse · Mexico', erp: 'P21', wh: ['SLP-01'], cust: 'Chemico Mexico (internal)', depts: ['Receiving', 'Shipping'], cp: 'SLP-', prefix: 'SLP' },
@@ -46,7 +46,7 @@
       { id: 'V-140', name: 'Baja Chemical Distribution', erp: 'P21 V-0388', contact: 'pedidos@bajachem.example', phone: '+52 686 555 0177', terms: 'Net 30', lead: 6, active: true },
     ];
     const customers = [
-      { id: 'C-ULA', name: 'ULA Decatur Operations', site: 'ula', erp: 'Sage C-1001', billTo: 'Decatur, AL', contact: 'stores@ula.example', active: true },
+      { id: 'C-ULA', name: 'ULA Decatur Operations', site: 'ula', erp: 'P21 C-1001', billTo: 'Decatur, AL', contact: 'stores@ula.example', active: true },
       { id: 'C-CHI', name: 'Chihuahua Plant', site: 'chi', erp: 'P21 C-2201', billTo: 'Chihuahua, CHH', contact: 'compras@cliente-mx.example', active: true },
       { id: 'C-MXL', name: 'Mexicali Plant', site: 'mxl', erp: 'P21 C-2202', billTo: 'Mexicali, BC', contact: 'compras@cliente-mx.example', active: true },
       { id: 'C-DEM', name: 'Demo Customer', site: 'std', erp: 'Sage C-9000', billTo: 'Demo', contact: 'demo@example.com', active: true },
@@ -259,7 +259,6 @@
     (() => {
       const it = (id) => items.find((x) => x.id === id);
       it('CH-1002').notes = [{ text: 'Flammable: keep away from heat and sparks. Ground and bond the drum before dispensing.', popup: true, file: 'SDS-1002 rev 7.pdf', by: 'Nick Lewis', at: '2026-09-12 10:05' }];
-      it('CH-1002').limits = { chi: { perOrder: 10, perPeriod: 30, days: 30 }, mxl: { perOrder: 10, perPeriod: 30, days: 30 } };
       it('CH-1003').alts = ['PR1776B2-6OZ', 'PPG-PR1776-6'];
       it('CH-1003').notes = [{ text: 'Store at 2–8 °C. Thaw 30 minutes before use; do not refreeze.', popup: true, file: '', by: 'Karen Holt', at: '2026-08-30 14:20' }];
       it('CH-1011').ownership = 'Account owned'; it('CH-1011').ownedBy = 'C-BOE';
@@ -292,7 +291,7 @@
     /* ── Modules and site settings ─────────────────────────────────── */
     const mods = [
       { k: 'ulaControls', label: 'ULA controls', short: 'ULA controls', desc: 'Approved bins, bin departments, bin min/max', g: 'Optional modules' },
-      { k: 'cycleCount', label: 'Cycle counts with variance approval', short: 'Cycle counts', desc: 'Scheduled counts by bin, item or cabinet; threshold approvals', g: 'Optional modules' },
+      { k: 'cycleCount', label: 'Cycle counts', short: 'Cycle counts', desc: 'Scheduled counts by bin, item or cabinet; optional approval threshold (off by default)', g: 'Optional modules' },
       { k: 'customReports', label: 'Custom report builder', short: 'Custom reports', desc: 'Pick fields, filters, schedule; export Excel/PDF', g: 'Optional modules' },
       { k: 'approvals', label: 'Outbound approvals · 2-tier', short: '2-tier approvals', desc: 'Requester → Supervisor 1 → Supervisor 2 → released', g: 'Optional modules' },
       { k: 'outbound', label: 'Outbound orders & shipping', short: 'Outbound', desc: 'Orders, picking, ship confirmation, returns', g: 'Optional modules' },
@@ -302,7 +301,8 @@
       { k: 'portal', label: 'Customer portal', short: 'Customer portal', desc: 'Kiosk ordering, requisitions, order history, report access', g: 'Optional modules' },
       { k: 'orderStatus', label: 'Customer order status', short: 'Order status', desc: 'Customers see open and closed POs for their facility, live from the ERP', g: 'Optional modules' },
       { k: 'countUsage', label: 'Count-based usage', short: 'Count usage', desc: 'Shortfall at a cycle count posts as usage, charged to the cabinet’s department', g: 'Optional modules' },
-      { k: 'kits', label: 'Kits, part out & downpacking', short: 'Kits', desc: 'Build kits from components, break them down, repack to smaller units', g: 'Optional modules' },
+      { k: 'kits', label: 'Kits, part out & downpacking', short: 'Kits', desc: 'Build kits from components, break them down, repack to smaller units. Not needed at ULA or US sites today', g: 'Optional modules' },
+      { k: 'pointInTime', label: 'Point in time', short: 'Point in time', desc: 'Rebuild stock as it stood at an earlier date and time. Not needed today', g: 'Optional modules' },
       { k: 'binTags', label: 'Bin tags & point of use', short: 'Bin tags', desc: 'Point-of-use, shop and RFID tag data on bins (Boeing)', g: 'Optional modules' },
       { k: 'coolant', label: 'Coolant analysis', short: 'Coolant', desc: 'Daily coolant rounds, washers, mix tank, mist checks', g: 'Optional modules' },
       { k: 'poToSo', label: 'PO → SO', short: 'PO→SO', desc: 'Customer PO creates an ERP sales order', g: 'Integrations' },
@@ -311,9 +311,9 @@
       { k: 'itemsSync', label: 'Items & vendors sync', short: 'Items sync', desc: 'ERP item master and vendors into CMIS', g: 'Integrations' },
       { k: 'sphera', label: 'Sphera compliance API', short: 'Sphera', desc: 'SDS and hazmat data from Sphera', g: 'Integrations' },
     ];
-    const base = { orderStatus: 0, countUsage: 0, ulaControls: 0, cycleCount: 1, customReports: 0, approvals: 0, outbound: 1, departments: 1, scanning: 0, rfid: 0, portal: 1, kits: 1, binTags: 0, coolant: 0, poToSo: 0, poToPo: 1, r2r: 1, itemsSync: 1, sphera: 0 };
+    const base = { orderStatus: 0, countUsage: 0, ulaControls: 0, cycleCount: 1, customReports: 0, approvals: 0, outbound: 1, departments: 1, scanning: 0, rfid: 0, portal: 1, kits: 0, pointInTime: 0, binTags: 0, coolant: 0, poToSo: 0, poToPo: 1, r2r: 1, itemsSync: 1, sphera: 0 };
     const modules = {
-      ula: { ...base, ulaControls: 1, customReports: 1, scanning: 1, portal: 0, poToSo: 1, poToPo: 0, r2r: 0 },
+      ula: { ...base, ulaControls: 1, customReports: 1, scanning: 1, portal: 0, outbound: 0, poToSo: 1, poToPo: 0, r2r: 0 },
       chi: { ...base, approvals: 1, coolant: 1 },
       mxl: { ...base, approvals: 1 },
       slp: { ...base, portal: 0 },
@@ -321,8 +321,8 @@
       boe: { ...base, scanning: 1, rfid: 1, sphera: 1, binTags: 1, portal: 0 },
       gm: { ...base, outbound: 0, countUsage: 1, orderStatus: 1, coolant: 1 },
     };
-    const sb = { poApproval: 0, binEnforce: 'Warn', variance: 5, tier2: 500, t1: 's1', t2: 's2', notify: 'Email + in-app', lang: 'en', refData: 'Every 4 h', receiveTo: 'Final bin', adjustLimit: 50, unpostApproval: true, lotLevel: 'Item', staleDays: 30, expiryWarn: 30, fefo: true, zeroCost: 'Block' };
-    const settings = { ula: { ...sb, binEnforce: 'Block', poApproval: 2500 }, chi: { ...sb, lang: 'es' }, mxl: { ...sb, lang: 'es' }, slp: { ...sb, lang: 'es' }, std: { ...sb }, boe: { ...sb, lotLevel: 'Customer + warehouse' }, gm: { ...sb, receiveTo: 'Staging, then put away' } };
+    const sb = { poApproval: 0, costs: 'Off', damagedAtReceipt: false, variance: 0, tier2: 500, t1: 's1', t2: 's2', notify: 'Email + in-app', lang: 'en', refData: 'Every 4 h', receiveTo: 'Final bin', adjustLimit: 50, unpostApproval: true, lotLevel: 'Item', staleDays: 30, expiryWarn: 30, fefo: true, zeroCost: 'Block' };
+    const settings = { ula: { ...sb }, chi: { ...sb, lang: 'es', costs: 'On' }, mxl: { ...sb, lang: 'es', costs: 'On' }, slp: { ...sb, lang: 'es', costs: 'On' }, std: { ...sb }, boe: { ...sb, lotLevel: 'Customer + warehouse' }, gm: { ...sb, receiveTo: 'Staging, then put away' } };
 
     /* ── Outbound orders ───────────────────────────────────────────── */
     const L = (item, qty) => ({ item, qty, picked: 0 });
@@ -351,16 +351,16 @@
     /* ── Purchase orders ───────────────────────────────────────────── */
     const P = (id, site, vendor, erp, ordered, due, status, lines, extra = {}) => ({ id, site, vendor, erp, ordered, due, status, lines: lines.map((l) => ({ cost: items.find((i) => i.id === l.item).cost, uom: items.find((i) => i.id === l.item).uom, ...l })), source: 'ERP', notes: '', ...extra });
     const pos = [
-      P('PO-77812', 'ula', 'V-100', 'Sage SO 55120', '2026-09-30', '2026-10-05', 'Open', [{ item: 'CH-1003', ord: 24, rec: 0, bin: 'A-03-04' }, { item: 'CH-1006', ord: 12, rec: 0, bin: 'A-01-04' }], { wh: 'ULA-MAIN' }),
-      P('PO-77790', 'ula', 'V-110', 'Sage SO 55088', '2026-09-26', '2026-10-03', 'Partial', [{ item: 'CH-1002', ord: 20, rec: 12, bin: 'A-01-01' }], { wh: 'ULA-MAIN' }),
-      P('PO-77755', 'ula', 'V-110', 'Sage SO 55011', '2026-09-20', '2026-09-28', 'Complete', [{ item: 'CH-1007', ord: 24, rec: 24, bin: 'A-02-05' }], { wh: 'ULA-MAIN' }),
-      P('PO-77701', 'ula', 'V-120', 'Sage SO 54902', '2026-08-18', '2026-08-25', 'Stale', [{ item: 'CH-1004', ord: 8, rec: 0, bin: 'A-02-03' }], { wh: 'ULA-MAIN', notes: 'Vendor confirmed back-order; no ship date' }),
+      P('PO-77812', 'ula', 'V-100', 'P21 SO 55120', '2026-09-30', '2026-10-05', 'Open', [{ item: 'CH-1003', ord: 24, rec: 0, bin: 'A-03-04' }, { item: 'CH-1006', ord: 12, rec: 0, bin: 'A-01-04' }], { wh: 'ULA-MAIN' }),
+      P('PO-77790', 'ula', 'V-110', 'P21 SO 55088', '2026-09-26', '2026-10-03', 'Backordered', [{ item: 'CH-1002', ord: 20, rec: 12, bin: 'A-01-01' }], { wh: 'ULA-MAIN' }),
+      P('PO-77755', 'ula', 'V-110', 'P21 SO 55011', '2026-09-20', '2026-09-28', 'Complete', [{ item: 'CH-1007', ord: 24, rec: 24, bin: 'A-02-05' }], { wh: 'ULA-MAIN' }),
+      P('PO-77701', 'ula', 'V-120', 'P21 SO 54902', '2026-08-18', '2026-08-25', 'Stale', [{ item: 'CH-1004', ord: 8, rec: 0, bin: 'A-02-03' }], { wh: 'ULA-MAIN', notes: 'Vendor confirmed back-order; no ship date' }),
       P('PO-60231', 'chi', 'V-130', 'P21 PO 60231', '2026-09-29', '2026-10-06', 'Open', [{ item: 'CH-1004', ord: 12, rec: 0, bin: 'R1-01' }, { item: 'CH-1005', ord: 30, rec: 0, bin: 'R1-02' }], { wh: 'CHI-01' }),
       P('PO-60219', 'chi', 'V-130', 'P21 PO 60219', '2026-09-24', '2026-10-01', 'Complete', [{ item: 'CH-1002', ord: 16, rec: 16, bin: 'R1-01' }], { wh: 'CHI-01' }),
       P('PO-60198', 'chi', 'V-130', 'P21 PO 60198', '2026-09-10', '2026-09-17', 'Void', [{ item: 'CH-1007', ord: 12, rec: 0, bin: 'R1-04' }], { wh: 'CHI-01', notes: 'Duplicate of PO-60201' }),
       P('PO-61104', 'mxl', 'V-140', 'P21 PO 61104', '2026-09-30', '2026-10-07', 'Open', [{ item: 'CH-1001', ord: 24, rec: 0, bin: 'B-02' }], { wh: 'MXL-01' }),
       P('PO-88437', 'gm', 'V-100', 'Sage PO 88437', '2026-10-02', '2026-10-09', 'Open', [{ item: 'CH-1003', ord: 12, rec: 0, bin: 'WZ-C07' }], { wh: 'WZV-01', dept: 'Maintenance' }),
-      P('PO-88431', 'gm', 'V-100', 'Sage PO 88431', '2026-09-29', '2026-10-04', 'Partial', [{ item: 'CH-1001', ord: 30, rec: 18, bin: 'WZ-C05' }, { item: 'CH-1006', ord: 12, rec: 0, bin: 'WZ-C02' }], { wh: 'WZV-01', dept: 'Body Shop' }),
+      P('PO-88431', 'gm', 'V-100', 'Sage PO 88431', '2026-09-29', '2026-10-04', 'Backordered', [{ item: 'CH-1001', ord: 30, rec: 18, bin: 'WZ-C05' }, { item: 'CH-1006', ord: 12, rec: 0, bin: 'WZ-C02' }], { wh: 'WZV-01', dept: 'Body Shop' }),
       P('PO-88422', 'gm', 'V-110', 'Sage PO 88422', '2026-09-30', '2026-10-07', 'Open', [{ item: 'CH-1005', ord: 40, rec: 0, bin: 'WZ-C01' }], { wh: 'WZV-01', dept: 'Paint Shop' }),
       P('PO-88410', 'gm', 'V-110', 'Sage PO 88410', '2026-09-24', '2026-10-03', 'Complete', [{ item: 'CH-1002', ord: 24, rec: 24, bin: 'WZ-C06' }], { wh: 'WZV-01', dept: 'General Assembly', received: '2026-10-03' }),
       P('PO-88402', 'gm', 'V-100', 'Sage PO 88402', '2026-09-18', '2026-09-26', 'Complete', [{ item: 'CH-1003', ord: 24, rec: 24, bin: 'WZ-C07' }], { wh: 'WZV-01', dept: 'Paint Shop', received: '2026-09-26' }),
@@ -489,7 +489,7 @@
       { id: 'J-06', name: 'Database backup (IT managed)', schedule: 'Daily 01:00', last: '2026-10-05 01:00', lastResult: 'OK · restore only through IT ticket', next: '2026-10-06 01:00', status: 'OK', active: true },
     ];
     const erpQueue = [
-      { id: 'Q-5001', site: 'ula', flow: 'poToSo', ref: 'PO-77812', type: 'Sales order', erp: 'Sage', created: '2026-09-30 10:02', status: 'Sent', msg: 'Sage SO 55120', amount: 1149.6, gl: '5100-ULA' },
+      { id: 'Q-5001', site: 'ula', flow: 'poToSo', ref: 'PO-77812', type: 'Sales order', erp: 'P21', created: '2026-09-30 10:02', status: 'Sent', msg: 'P21 SO 55120', amount: 1149.6, gl: '5100-ULA' },
       { id: 'Q-5002', site: 'chi', flow: 'r2r', ref: 'PO-60219', type: 'Receipt', erp: 'P21', created: '2026-10-03 10:11', status: 'Sent', msg: 'P21 receipt 88120', amount: 316.8, gl: '5100-MX' },
       { id: 'Q-5003', site: 'mxl', flow: 'r2r', ref: 'PO-61090', type: 'Receipt', erp: 'P21', created: '2026-10-02 09:31', status: 'Error', msg: 'P21 API timeout after 30 s', amount: 753.6, gl: '5100-MX' },
       { id: 'Q-5004', site: 'slp', flow: 'r2r', ref: 'PO-61122', type: 'Receipt', erp: 'P21', created: '2026-10-03 08:06', status: 'Blocked', msg: 'Validation: GL account is empty', amount: 608, gl: '' },
@@ -515,7 +515,7 @@
     const usageF = { ula: 1, chi: 0.8, mxl: 0.6, slp: 1.5, std: 0.5, boe: 0.4, gm: 1.2 };
 
     return {
-      v: 5, binTypes, programs, erpItems, erpHolds: [], cutover: { map: cutMap, done: '' }, sites, warehouses, costCenters, vendors, customers, items, bins, lots, inv, binMM, whMM, approved, users, groups, roles, permList, mods, modules, settings,
+      v: 6, binTypes, programs, erpItems, erpHolds: [], cutover: { map: cutMap, done: '' }, sites, warehouses, costCenters, vendors, customers, items, bins, lots, inv, binMM, whMM, approved, users, groups, roles, permList, mods, modules, settings,
       orders, pos, transfers, counts, countLines, lastCount, reviews, txns, audit, savedReports, schedules, alerts, inbox, jobs, erpQueue, tiers, lotFields, usage30, usageF,
       returns: [], unpostReqs: [{ id: 'UP-01', site: 'ula', txn: 'T1004', reason: 'Wrong can recorded — the leaking can was from A-02-05', by: 'Marcus Reed', when: '2026-10-05 07:30', status: 'Pending' }],
       seq: { po: 77900, so: 24600, to: 1030, cc: 520, adj: 50, rt: 10, kit: 10, txn: 2000, rq: 7720 },

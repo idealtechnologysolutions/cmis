@@ -14,10 +14,10 @@
     Q.whs(site).forEach((w) => db.items.forEach((it) => { if (Q.belowMin(site, w.id, it.id) && Q.onHand(site, it.id) + Q.onPO(site, it.id) >= 0 && db.inv.some((r) => r.site === site && r.item === it.id)) below.push({ wh: w.id, it }); }));
     const appr = CMIS.pendingApprovals();
     const reviews = db.reviews.filter((r) => r.site === site && r.status === 'open');
-    const openPO = db.pos.filter((p) => p.site === site && ['Open', 'Partial'].includes(p.status));
+    const openPO = db.pos.filter((p) => p.site === site && ['Open', 'Backordered'].includes(p.status));
     const value = U.sum(inv, (r) => r.qty * ((Q.lot(r.lot) || {}).cost || 0));
     const metrics = [
-      { label: 'Stock value', value: U.money0(value), cta: 'Inventory', go: 'inventory', col: 'var(--color-text)' },
+      ...(Q.costsOn(site) ? [{ label: 'Stock value', value: U.money0(value), cta: 'Inventory', go: 'inventory', col: 'var(--color-text)' }] : [{ label: 'Open purchase orders', value: openPO.length, cta: 'Purchase orders', go: 'purchasing', col: 'var(--color-text)' }]),
       { label: 'Expired or expiring ≤ 30 d', value: expiring.length, cta: 'Expired & holds', go: 'expired', col: expiring.length ? 'oklch(0.40 0.09 65)' : 'var(--color-text)' },
       { label: 'Below minimum', value: below.length, cta: 'Reorder', go: 'reorder', col: below.length ? 'oklch(0.46 0.16 25)' : 'var(--color-text)' },
       { label: 'Waiting on you', value: appr.length + (Q.can('m:review') ? reviews.length : 0), cta: 'Approvals', go: 'approvals', col: 'var(--color-accent)' },

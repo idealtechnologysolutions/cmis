@@ -11,6 +11,7 @@ button { font-family: inherit; }
 .topbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 24px; padding: 12px 24px; background: var(--color-bg); color: var(--color-text); border-bottom: 1px solid var(--color-neutral-300); }
 .brand { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
 .brand b { font-size: 19px; font-weight: 700; color: var(--color-accent); }
+.brand img.brand-logo { height: 46px; width: auto; display: block; }
 .brand i.sep { width: 1px; height: 22px; background: var(--color-neutral-300); }
 .brand span { font-size: 18px; }
 .search { position: relative; flex: 1; max-width: 560px; display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 1px solid var(--color-neutral-300); border-radius: var(--radius-md); padding: 0 14px; height: 44px; }

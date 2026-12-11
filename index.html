@@ -13990,7 +13990,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     'Ordering for': 'Pedido para', 'cost center': 'centro de costos', 'Order': 'Pedido', 'Order items': 'Pedir', 'Search items, part numbers, lots, bins, orders — or scan a label': 'Buscar artículos, números de parte, lotes, pedidos — o escanee una etiqueta', 'My orders': 'Mis pedidos', 'Catalog & access': 'Catálogo y acceso', 'Search item or your part number': 'Buscar artículo o su número de parte', 'In stock': 'En existencia', 'Backorder': 'Pendiente', 'Requisition': 'Requisición', 'Tap + on an item to add it.': 'Toque + en un artículo para agregarlo.', 'Total': 'Total', 'Submit requisition': 'Enviar requisición', 'Goes to Supervisor 1 for approval': 'Va al Supervisor 1 para aprobación', 'Created': 'Creado', 'Department': 'Departamento', 'Items': 'Artículos', 'Value': 'Valor', 'Status': 'Estado', 'Approved items per department': 'Artículos aprobados por departamento', 'Reports customer roles can open': 'Reportes que pueden abrir los roles del cliente',
     // order status / orders
     'Open ': 'Abiertos', 'Closed': 'Cerrados', 'All': 'Todos', 'PO': 'OC', 'Item': 'Artículo', 'Vendor': 'Proveedor', 'Ordered': 'Pedido', 'Due': 'Vence', 'Qty': 'Cant.', 'Received': 'Recibido', 'Needed by': 'Necesario para', 'Requester': 'Solicitante', 'Cost center': 'Centro de costos', 'Type': 'Tipo', 'Unit': 'Unidad', 'Unit price': 'Precio unitario', 'Extended': 'Importe', 'Picked': 'Surtido', 'Available to order': 'Disponible para pedir', 'Order value': 'Valor del pedido', 'Approval timeline': 'Línea de aprobación', 'Order on behalf of': 'Pedido a nombre de', 'Needed by date': 'Fecha requerida',
-    'Draft': 'Borrador', 'Waiting · Tier 1': 'En espera · Nivel 1', 'Waiting · Tier 2': 'En espera · Nivel 2', 'Released': 'Liberado', 'Picking': 'En surtido', 'Shipped': 'Enviado', 'Cancelled': 'Cancelado', 'Partial': 'Parcial', 'Complete': 'Completo', 'Void': 'Anulado', 'Stale': 'Atrasado',
+    'Draft': 'Borrador', 'Backordered': 'Pendiente (backorder)', 'Waiting · Tier 1': 'En espera · Nivel 1', 'Waiting · Tier 2': 'En espera · Nivel 2', 'Released': 'Liberado', 'Picking': 'En surtido', 'Shipped': 'Enviado', 'Cancelled': 'Cancelado', 'Partial': 'Parcial', 'Complete': 'Completo', 'Void': 'Anulado', 'Stale': 'Atrasado',
     'Submitted': 'Enviado', 'Supervisor 1 approved': 'Aprobado por Supervisor 1', 'Supervisor 2 approved': 'Aprobado por Supervisor 2', 'Released to warehouse': 'Liberado al almacén', 'Rejected and returned': 'Rechazado y devuelto', 'Pick list created': 'Lista de surtido creada', 'Waiting on Supervisor 1': 'En espera del Supervisor 1', 'Waiting on Supervisor 2': 'En espera del Supervisor 2', 'Draft — not submitted yet': 'Borrador — aún no enviado',
     'Comment (required, sent to the requester)': 'Comentario (obligatorio, se envía al solicitante)',
     // misc labels
@@ -14032,7 +14032,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   CMIS.seed = function seed() {
     /* ── Sites, warehouses, departments ───────────────────────────── */
     const sites = [
-      { id: 'ula', name: 'ULA · Decatur', short: 'ULA', kind: 'Aerospace', erp: 'Sage', wh: ['ULA-MAIN', 'ULA-ANNEX'], cust: 'ULA Decatur Operations', depts: ['Machining', 'Paint', 'Assembly'], cp: 'ULA-PN-', prefix: 'ULA' },
+      { id: 'ula', name: 'ULA · Decatur', short: 'ULA', kind: 'Aerospace', erp: 'P21', wh: ['ULA-MAIN', 'ULA-ANNEX'], cust: 'ULA Decatur Operations', depts: ['Machining', 'Paint', 'Assembly'], cp: 'ULA-PN-', prefix: 'ULA' },
       { id: 'chi', name: 'Mexico Customer · Chihuahua', short: 'Chihuahua', kind: 'Mexico Customer', erp: 'P21', wh: ['CHI-01'], cust: 'Chihuahua Plant', depts: ['Paint Line 1', 'Paint Line 2', 'Maintenance'], cp: 'CHI-', prefix: 'CHI' },
       { id: 'mxl', name: 'Mexico Customer · Mexicali', short: 'Mexicali', kind: 'Mexico Customer', erp: 'P21', wh: ['MXL-01'], cust: 'Mexicali Plant', depts: ['Assembly', 'Quality', 'Maintenance'], cp: 'MXL-', prefix: 'MXL' },
       { id: 'slp', name: 'SLP Warehouse · San Luis Potosí', short: 'SLP', kind: 'Chemico Warehouse · Mexico', erp: 'P21', wh: ['SLP-01'], cust: 'Chemico Mexico (internal)', depts: ['Receiving', 'Shipping'], cp: 'SLP-', prefix: 'SLP' },
@@ -14069,7 +14069,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       { id: 'V-140', name: 'Baja Chemical Distribution', erp: 'P21 V-0388', contact: 'pedidos@bajachem.example', phone: '+52 686 555 0177', terms: 'Net 30', lead: 6, active: true },
     ];
     const customers = [
-      { id: 'C-ULA', name: 'ULA Decatur Operations', site: 'ula', erp: 'Sage C-1001', billTo: 'Decatur, AL', contact: 'stores@ula.example', active: true },
+      { id: 'C-ULA', name: 'ULA Decatur Operations', site: 'ula', erp: 'P21 C-1001', billTo: 'Decatur, AL', contact: 'stores@ula.example', active: true },
       { id: 'C-CHI', name: 'Chihuahua Plant', site: 'chi', erp: 'P21 C-2201', billTo: 'Chihuahua, CHH', contact: 'compras@cliente-mx.example', active: true },
       { id: 'C-MXL', name: 'Mexicali Plant', site: 'mxl', erp: 'P21 C-2202', billTo: 'Mexicali, BC', contact: 'compras@cliente-mx.example', active: true },
       { id: 'C-DEM', name: 'Demo Customer', site: 'std', erp: 'Sage C-9000', billTo: 'Demo', contact: 'demo@example.com', active: true },
@@ -14282,7 +14282,6 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     (() => {
       const it = (id) => items.find((x) => x.id === id);
       it('CH-1002').notes = [{ text: 'Flammable: keep away from heat and sparks. Ground and bond the drum before dispensing.', popup: true, file: 'SDS-1002 rev 7.pdf', by: 'Nick Lewis', at: '2026-09-12 10:05' }];
-      it('CH-1002').limits = { chi: { perOrder: 10, perPeriod: 30, days: 30 }, mxl: { perOrder: 10, perPeriod: 30, days: 30 } };
       it('CH-1003').alts = ['PR1776B2-6OZ', 'PPG-PR1776-6'];
       it('CH-1003').notes = [{ text: 'Store at 2–8 °C. Thaw 30 minutes before use; do not refreeze.', popup: true, file: '', by: 'Karen Holt', at: '2026-08-30 14:20' }];
       it('CH-1011').ownership = 'Account owned'; it('CH-1011').ownedBy = 'C-BOE';
@@ -14315,7 +14314,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     /* ── Modules and site settings ─────────────────────────────────── */
     const mods = [
       { k: 'ulaControls', label: 'ULA controls', short: 'ULA controls', desc: 'Approved bins, bin departments, bin min/max', g: 'Optional modules' },
-      { k: 'cycleCount', label: 'Cycle counts with variance approval', short: 'Cycle counts', desc: 'Scheduled counts by bin, item or cabinet; threshold approvals', g: 'Optional modules' },
+      { k: 'cycleCount', label: 'Cycle counts', short: 'Cycle counts', desc: 'Scheduled counts by bin, item or cabinet; optional approval threshold (off by default)', g: 'Optional modules' },
       { k: 'customReports', label: 'Custom report builder', short: 'Custom reports', desc: 'Pick fields, filters, schedule; export Excel/PDF', g: 'Optional modules' },
       { k: 'approvals', label: 'Outbound approvals · 2-tier', short: '2-tier approvals', desc: 'Requester → Supervisor 1 → Supervisor 2 → released', g: 'Optional modules' },
       { k: 'outbound', label: 'Outbound orders & shipping', short: 'Outbound', desc: 'Orders, picking, ship confirmation, returns', g: 'Optional modules' },
@@ -14325,7 +14324,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       { k: 'portal', label: 'Customer portal', short: 'Customer portal', desc: 'Kiosk ordering, requisitions, order history, report access', g: 'Optional modules' },
       { k: 'orderStatus', label: 'Customer order status', short: 'Order status', desc: 'Customers see open and closed POs for their facility, live from the ERP', g: 'Optional modules' },
       { k: 'countUsage', label: 'Count-based usage', short: 'Count usage', desc: 'Shortfall at a cycle count posts as usage, charged to the cabinet’s department', g: 'Optional modules' },
-      { k: 'kits', label: 'Kits, part out & downpacking', short: 'Kits', desc: 'Build kits from components, break them down, repack to smaller units', g: 'Optional modules' },
+      { k: 'kits', label: 'Kits, part out & downpacking', short: 'Kits', desc: 'Build kits from components, break them down, repack to smaller units. Not needed at ULA or US sites today', g: 'Optional modules' },
+      { k: 'pointInTime', label: 'Point in time', short: 'Point in time', desc: 'Rebuild stock as it stood at an earlier date and time. Not needed today', g: 'Optional modules' },
       { k: 'binTags', label: 'Bin tags & point of use', short: 'Bin tags', desc: 'Point-of-use, shop and RFID tag data on bins (Boeing)', g: 'Optional modules' },
       { k: 'coolant', label: 'Coolant analysis', short: 'Coolant', desc: 'Daily coolant rounds, washers, mix tank, mist checks', g: 'Optional modules' },
       { k: 'poToSo', label: 'PO → SO', short: 'PO→SO', desc: 'Customer PO creates an ERP sales order', g: 'Integrations' },
@@ -14334,9 +14334,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       { k: 'itemsSync', label: 'Items & vendors sync', short: 'Items sync', desc: 'ERP item master and vendors into CMIS', g: 'Integrations' },
       { k: 'sphera', label: 'Sphera compliance API', short: 'Sphera', desc: 'SDS and hazmat data from Sphera', g: 'Integrations' },
     ];
-    const base = { orderStatus: 0, countUsage: 0, ulaControls: 0, cycleCount: 1, customReports: 0, approvals: 0, outbound: 1, departments: 1, scanning: 0, rfid: 0, portal: 1, kits: 1, binTags: 0, coolant: 0, poToSo: 0, poToPo: 1, r2r: 1, itemsSync: 1, sphera: 0 };
+    const base = { orderStatus: 0, countUsage: 0, ulaControls: 0, cycleCount: 1, customReports: 0, approvals: 0, outbound: 1, departments: 1, scanning: 0, rfid: 0, portal: 1, kits: 0, pointInTime: 0, binTags: 0, coolant: 0, poToSo: 0, poToPo: 1, r2r: 1, itemsSync: 1, sphera: 0 };
     const modules = {
-      ula: { ...base, ulaControls: 1, customReports: 1, scanning: 1, portal: 0, poToSo: 1, poToPo: 0, r2r: 0 },
+      ula: { ...base, ulaControls: 1, customReports: 1, scanning: 1, portal: 0, outbound: 0, poToSo: 1, poToPo: 0, r2r: 0 },
       chi: { ...base, approvals: 1, coolant: 1 },
       mxl: { ...base, approvals: 1 },
       slp: { ...base, portal: 0 },
@@ -14344,8 +14344,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       boe: { ...base, scanning: 1, rfid: 1, sphera: 1, binTags: 1, portal: 0 },
       gm: { ...base, outbound: 0, countUsage: 1, orderStatus: 1, coolant: 1 },
     };
-    const sb = { poApproval: 0, binEnforce: 'Warn', variance: 5, tier2: 500, t1: 's1', t2: 's2', notify: 'Email + in-app', lang: 'en', refData: 'Every 4 h', receiveTo: 'Final bin', adjustLimit: 50, unpostApproval: true, lotLevel: 'Item', staleDays: 30, expiryWarn: 30, fefo: true, zeroCost: 'Block' };
-    const settings = { ula: { ...sb, binEnforce: 'Block', poApproval: 2500 }, chi: { ...sb, lang: 'es' }, mxl: { ...sb, lang: 'es' }, slp: { ...sb, lang: 'es' }, std: { ...sb }, boe: { ...sb, lotLevel: 'Customer + warehouse' }, gm: { ...sb, receiveTo: 'Staging, then put away' } };
+    const sb = { poApproval: 0, costs: 'Off', damagedAtReceipt: false, variance: 0, tier2: 500, t1: 's1', t2: 's2', notify: 'Email + in-app', lang: 'en', refData: 'Every 4 h', receiveTo: 'Final bin', adjustLimit: 50, unpostApproval: true, lotLevel: 'Item', staleDays: 30, expiryWarn: 30, fefo: true, zeroCost: 'Block' };
+    const settings = { ula: { ...sb }, chi: { ...sb, lang: 'es', costs: 'On' }, mxl: { ...sb, lang: 'es', costs: 'On' }, slp: { ...sb, lang: 'es', costs: 'On' }, std: { ...sb }, boe: { ...sb, lotLevel: 'Customer + warehouse' }, gm: { ...sb, receiveTo: 'Staging, then put away' } };
 
     /* ── Outbound orders ───────────────────────────────────────────── */
     const L = (item, qty) => ({ item, qty, picked: 0 });
@@ -14374,16 +14374,16 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     /* ── Purchase orders ───────────────────────────────────────────── */
     const P = (id, site, vendor, erp, ordered, due, status, lines, extra = {}) => ({ id, site, vendor, erp, ordered, due, status, lines: lines.map((l) => ({ cost: items.find((i) => i.id === l.item).cost, uom: items.find((i) => i.id === l.item).uom, ...l })), source: 'ERP', notes: '', ...extra });
     const pos = [
-      P('PO-77812', 'ula', 'V-100', 'Sage SO 55120', '2026-09-30', '2026-10-05', 'Open', [{ item: 'CH-1003', ord: 24, rec: 0, bin: 'A-03-04' }, { item: 'CH-1006', ord: 12, rec: 0, bin: 'A-01-04' }], { wh: 'ULA-MAIN' }),
-      P('PO-77790', 'ula', 'V-110', 'Sage SO 55088', '2026-09-26', '2026-10-03', 'Partial', [{ item: 'CH-1002', ord: 20, rec: 12, bin: 'A-01-01' }], { wh: 'ULA-MAIN' }),
-      P('PO-77755', 'ula', 'V-110', 'Sage SO 55011', '2026-09-20', '2026-09-28', 'Complete', [{ item: 'CH-1007', ord: 24, rec: 24, bin: 'A-02-05' }], { wh: 'ULA-MAIN' }),
-      P('PO-77701', 'ula', 'V-120', 'Sage SO 54902', '2026-08-18', '2026-08-25', 'Stale', [{ item: 'CH-1004', ord: 8, rec: 0, bin: 'A-02-03' }], { wh: 'ULA-MAIN', notes: 'Vendor confirmed back-order; no ship date' }),
+      P('PO-77812', 'ula', 'V-100', 'P21 SO 55120', '2026-09-30', '2026-10-05', 'Open', [{ item: 'CH-1003', ord: 24, rec: 0, bin: 'A-03-04' }, { item: 'CH-1006', ord: 12, rec: 0, bin: 'A-01-04' }], { wh: 'ULA-MAIN' }),
+      P('PO-77790', 'ula', 'V-110', 'P21 SO 55088', '2026-09-26', '2026-10-03', 'Backordered', [{ item: 'CH-1002', ord: 20, rec: 12, bin: 'A-01-01' }], { wh: 'ULA-MAIN' }),
+      P('PO-77755', 'ula', 'V-110', 'P21 SO 55011', '2026-09-20', '2026-09-28', 'Complete', [{ item: 'CH-1007', ord: 24, rec: 24, bin: 'A-02-05' }], { wh: 'ULA-MAIN' }),
+      P('PO-77701', 'ula', 'V-120', 'P21 SO 54902', '2026-08-18', '2026-08-25', 'Stale', [{ item: 'CH-1004', ord: 8, rec: 0, bin: 'A-02-03' }], { wh: 'ULA-MAIN', notes: 'Vendor confirmed back-order; no ship date' }),
       P('PO-60231', 'chi', 'V-130', 'P21 PO 60231', '2026-09-29', '2026-10-06', 'Open', [{ item: 'CH-1004', ord: 12, rec: 0, bin: 'R1-01' }, { item: 'CH-1005', ord: 30, rec: 0, bin: 'R1-02' }], { wh: 'CHI-01' }),
       P('PO-60219', 'chi', 'V-130', 'P21 PO 60219', '2026-09-24', '2026-10-01', 'Complete', [{ item: 'CH-1002', ord: 16, rec: 16, bin: 'R1-01' }], { wh: 'CHI-01' }),
       P('PO-60198', 'chi', 'V-130', 'P21 PO 60198', '2026-09-10', '2026-09-17', 'Void', [{ item: 'CH-1007', ord: 12, rec: 0, bin: 'R1-04' }], { wh: 'CHI-01', notes: 'Duplicate of PO-60201' }),
       P('PO-61104', 'mxl', 'V-140', 'P21 PO 61104', '2026-09-30', '2026-10-07', 'Open', [{ item: 'CH-1001', ord: 24, rec: 0, bin: 'B-02' }], { wh: 'MXL-01' }),
       P('PO-88437', 'gm', 'V-100', 'Sage PO 88437', '2026-10-02', '2026-10-09', 'Open', [{ item: 'CH-1003', ord: 12, rec: 0, bin: 'WZ-C07' }], { wh: 'WZV-01', dept: 'Maintenance' }),
-      P('PO-88431', 'gm', 'V-100', 'Sage PO 88431', '2026-09-29', '2026-10-04', 'Partial', [{ item: 'CH-1001', ord: 30, rec: 18, bin: 'WZ-C05' }, { item: 'CH-1006', ord: 12, rec: 0, bin: 'WZ-C02' }], { wh: 'WZV-01', dept: 'Body Shop' }),
+      P('PO-88431', 'gm', 'V-100', 'Sage PO 88431', '2026-09-29', '2026-10-04', 'Backordered', [{ item: 'CH-1001', ord: 30, rec: 18, bin: 'WZ-C05' }, { item: 'CH-1006', ord: 12, rec: 0, bin: 'WZ-C02' }], { wh: 'WZV-01', dept: 'Body Shop' }),
       P('PO-88422', 'gm', 'V-110', 'Sage PO 88422', '2026-09-30', '2026-10-07', 'Open', [{ item: 'CH-1005', ord: 40, rec: 0, bin: 'WZ-C01' }], { wh: 'WZV-01', dept: 'Paint Shop' }),
       P('PO-88410', 'gm', 'V-110', 'Sage PO 88410', '2026-09-24', '2026-10-03', 'Complete', [{ item: 'CH-1002', ord: 24, rec: 24, bin: 'WZ-C06' }], { wh: 'WZV-01', dept: 'General Assembly', received: '2026-10-03' }),
       P('PO-88402', 'gm', 'V-100', 'Sage PO 88402', '2026-09-18', '2026-09-26', 'Complete', [{ item: 'CH-1003', ord: 24, rec: 24, bin: 'WZ-C07' }], { wh: 'WZV-01', dept: 'Paint Shop', received: '2026-09-26' }),
@@ -14512,7 +14512,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       { id: 'J-06', name: 'Database backup (IT managed)', schedule: 'Daily 01:00', last: '2026-10-05 01:00', lastResult: 'OK · restore only through IT ticket', next: '2026-10-06 01:00', status: 'OK', active: true },
     ];
     const erpQueue = [
-      { id: 'Q-5001', site: 'ula', flow: 'poToSo', ref: 'PO-77812', type: 'Sales order', erp: 'Sage', created: '2026-09-30 10:02', status: 'Sent', msg: 'Sage SO 55120', amount: 1149.6, gl: '5100-ULA' },
+      { id: 'Q-5001', site: 'ula', flow: 'poToSo', ref: 'PO-77812', type: 'Sales order', erp: 'P21', created: '2026-09-30 10:02', status: 'Sent', msg: 'P21 SO 55120', amount: 1149.6, gl: '5100-ULA' },
       { id: 'Q-5002', site: 'chi', flow: 'r2r', ref: 'PO-60219', type: 'Receipt', erp: 'P21', created: '2026-10-03 10:11', status: 'Sent', msg: 'P21 receipt 88120', amount: 316.8, gl: '5100-MX' },
       { id: 'Q-5003', site: 'mxl', flow: 'r2r', ref: 'PO-61090', type: 'Receipt', erp: 'P21', created: '2026-10-02 09:31', status: 'Error', msg: 'P21 API timeout after 30 s', amount: 753.6, gl: '5100-MX' },
       { id: 'Q-5004', site: 'slp', flow: 'r2r', ref: 'PO-61122', type: 'Receipt', erp: 'P21', created: '2026-10-03 08:06', status: 'Blocked', msg: 'Validation: GL account is empty', amount: 608, gl: '' },
@@ -14538,7 +14538,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const usageF = { ula: 1, chi: 0.8, mxl: 0.6, slp: 1.5, std: 0.5, boe: 0.4, gm: 1.2 };
 
     return {
-      v: 5, binTypes, programs, erpItems, erpHolds: [], cutover: { map: cutMap, done: '' }, sites, warehouses, costCenters, vendors, customers, items, bins, lots, inv, binMM, whMM, approved, users, groups, roles, permList, mods, modules, settings,
+      v: 6, binTypes, programs, erpItems, erpHolds: [], cutover: { map: cutMap, done: '' }, sites, warehouses, costCenters, vendors, customers, items, bins, lots, inv, binMM, whMM, approved, users, groups, roles, permList, mods, modules, settings,
       orders, pos, transfers, counts, countLines, lastCount, reviews, txns, audit, savedReports, schedules, alerts, inbox, jobs, erpQueue, tiers, lotFields, usage30, usageF,
       returns: [], unpostReqs: [{ id: 'UP-01', site: 'ula', txn: 'T1004', reason: 'Wrong can recorded — the leaking can was from A-02-05', by: 'Marcus Reed', when: '2026-10-05 07:30', status: 'Pending' }],
       seq: { po: 77900, so: 24600, to: 1030, cc: 520, adj: 50, rt: 10, kit: 10, txn: 2000, rq: 7720 },
@@ -14578,7 +14578,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       const raw = localStorage.getItem(KEY(env));
       if (raw) {
         const d = JSON.parse(raw);
-        if (d && d.v === 5) return d;
+        if (d && d.v === 6) return d;
       }
     } catch (e) {}
     return CMIS.seed();
@@ -14680,7 +14680,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   Q.rowAvail = (r) => !Q.binHeld(r.site, r.bin) && Q.lotUsable(Q.lot(r.lot));
   Q.onHand = (site, item, wh) => U.r4(U.sum(Q.invAt(site).filter((r) => r.item === item && Q.binCan(r.site, r.bin, 'onHand') && (!wh || (Q.bin(site, r.bin) || {}).wh === wh)), (r) => r.qty));
   Q.available = (site, item, wh) => U.r4(U.sum(Q.invAt(site).filter((r) => r.item === item && Q.rowAvail(r) && (!wh || (Q.bin(site, r.bin) || {}).wh === wh)), (r) => r.qty));
-  Q.onPO = (site, item) => U.r4(U.sum(db().pos.filter((p) => p.site === site && ['Open', 'Partial'].includes(p.status)).flatMap((p) => p.lines).filter((l) => l.item === item), (l) => l.ord - l.rec));
+  Q.onPO = (site, item) => U.r4(U.sum(db().pos.filter((p) => p.site === site && ['Open', 'Backordered'].includes(p.status)).flatMap((p) => p.lines).filter((l) => l.item === item), (l) => l.ord - l.rec));
   Q.onPick = (site, item) => U.r4(U.sum(db().orders.filter((o) => o.site === site && ['released', 'picking'].includes(o.status)).flatMap((o) => o.lines).filter((l) => l.item === item), (l) => l.qty - (l.picked || 0)));
   Q.picked = (site, item) => U.r4(U.sum(db().orders.filter((o) => o.site === site && o.status === 'picking').flatMap((o) => o.lines).filter((l) => l.item === item), (l) => l.picked || 0));
   Q.inTransit = (site, item) => U.r4(U.sum(db().transfers.filter((t) => t.toSite === site && t.status === 'In transit').flatMap((t) => t.lines).filter((l) => l.item === item), (l) => l.qty - (l.rec || 0)));
@@ -14690,16 +14690,21 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   Q.orderValue = (o) => U.sum(o.lines, (l) => l.qty * ((Q.item(l.item) || {}).price || 0));
   Q.price = (item) => (Q.item(item) || {}).price || 0;
   Q.approvedBins = (item) => db().approved[item] || [];
-  Q.isApproved = (site, item, bin) => {
-    if (!Q.modOn('ulaControls', site)) return true;
-    const b = Q.bin(site, bin);
-    if (b && ['Receiving staging', 'Quarantine / inspection', 'Expired / waste staging'].includes(b.type)) return true;
-    return Q.approvedBins(item).includes(bin);
+  // Chemico (10 Dec): item control is a setting on each bin — Free for all, Restricted (approved items only) or Warning (allowed, logged).
+  Q.binControl = (site, code) => {
+    const b = Q.bin(site, code);
+    if (!b) return 'Free';
+    if (b.control) return b.control;
+    if (['Receiving staging', 'Quarantine / inspection', 'Expired / waste staging'].includes(b.type)) return 'Free';
+    return Q.modOn('ulaControls', site) ? 'Restricted' : 'Free';
   };
+  Q.isApproved = (site, item, bin) => Q.binControl(site, bin) === 'Free' || Q.approvedBins(item).includes(bin);
+  Q.costsOn = (site) => Q.settings(site).costs !== 'Off';
   // Below-min uses ONE rule everywhere (FlowTrac had two): available + on PO + in transit < min.
+  Q.outbound = (site, item) => U.r4(U.sum(db().orders.filter((o) => o.site === site && ['released', 'picking'].includes(o.status)).flatMap((o) => o.lines).filter((l) => l.item === item), (l) => l.qty - (l.picked || 0)));
   Q.belowMin = (site, wh, item) => {
     const [mn] = Q.whMM(wh, item);
-    return mn > 0 && Q.available(site, item, wh) + Q.onPO(site, item) + Q.inTransit(site, item) < mn;
+    return mn > 0 && Q.available(site, item, wh) + Q.onPO(site, item) + Q.inTransit(site, item) - Q.outbound(site, item) < mn;
   };
 
   /* ── access ──────────────────────────────────────────────────────── */
@@ -14900,6 +14905,18 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const shared = db().items.filter((x) => x.id !== i.id && (x.prevErp ? x.erpCode : db().cutover.map[x.id]) === target && target);
     return { id: i.id, sage: i.prevErp ? i.prevErp.code : i.erpCode, p21: target, p21Desc: p ? p.desc : '', found: !!p, uomOk: !p || p.uom === i.uom, p21Uom: p ? p.uom : '', consolidated: shared.map((x) => x.id), done: !!i.prevErp, oh: U.sum(db().inv.filter((r) => r.item === i.id), (r) => r.qty), uom: i.uom };
   });
+  A.saveProgram = ({ id, name, sites }) => {
+    if (!name || !name.trim()) return { ok: false, msg: 'Name the program' };
+    if (!(sites || []).length) return { ok: false, msg: 'Choose at least one site' };
+    db().programs = db().programs || [];
+    const taken = db().programs.find((p) => p.id !== id && p.sites.some((s) => sites.includes(s)));
+    if (taken) return { ok: false, msg: `${Q.site(sites.find((s) => taken.sites.includes(s))).short} is already in program ${taken.name}` };
+    if (id) Object.assign(db().programs.find((p) => p.id === id), { name: name.trim(), sites });
+    else db().programs.push({ id: U.uid('PG-'), name: name.trim(), sites });
+    audit('Program', name.trim(), (id ? 'Program updated · ' : 'Program created · ') + sites.map((s) => Q.site(s).short).join(', '));
+    commit();
+    return { ok: true };
+  };
   A.setCutoverTarget = (itemId, code) => { db().cutover.map[itemId] = (code || '').trim(); commit(); return { ok: true }; };
   A.runCutover = () => {
     if (!isAdmin()) return { ok: false, msg: 'Only a Chemico Admin can run the cutover' };
@@ -15017,8 +15034,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const l = Q.lot(lot);
     if (l && l.hold && !Q.binHeld(site, to)) return { ok: false, msg: 'Lot is on hold — it can only move into a quarantine bin' };
     if (!Q.isApproved(site, item, to)) {
-      const mode = Q.settings(site).binEnforce;
-      if (mode === 'Block') return { ok: false, msg: `${to} is not an approved bin for ${item}. Site rule blocks it.`, blocked: true };
+      if (Q.binControl(site, to) === 'Restricted') return { ok: false, msg: `${to} only takes approved items, and ${item} is not approved for it.`, blocked: true };
       if (!override) return { ok: false, msg: `${to} is not an approved bin for ${item}. Give an override reason.`, needOverride: true };
       audit('Override', to, `${type} of ${item} to non-approved bin ${to}`, override, site);
     }
@@ -15085,7 +15101,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const dup = po.lines.find((l, i) => po.lines.findIndex((x) => x.item === l.item) !== i);
     if (dup) return { ok: false, msg: `${dup.item} is on this PO twice. Each item goes on a PO once — combine the quantities.` };
     const zero = po.lines.find((l) => !(l.cost > 0));
-    if (zero && Q.settings(po.site).zeroCost === 'Block') return { ok: false, msg: `Line ${zero.item} has $0 cost. Enter the cost before saving.` };
+    if (zero && Q.costsOn(po.site) && Q.settings(po.site).zeroCost === 'Block') return { ok: false, msg: `Line ${zero.item} has $0 cost. Enter the cost before saving.` };
     if (isNew) {
       po.id = nextId('po', 'PO-');
       po.source = po.source || 'Manual';
@@ -15152,13 +15168,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       if (it.expReq && !ln.mfrExp && !ln.custExp) return { ok: false, msg: `${it.id}: an expiration date is required` };
       if (it.serial && (ln.serials || []).length !== Math.round(good)) return { ok: false, msg: `${it.id}: scan one serial number per unit (${Math.round(good)} needed)` };
       const cost = ln.cost != null && ln.cost !== '' ? +ln.cost : po ? (po.lines[ln.idx] || {}).cost : it.cost;
-      if (!(cost > 0) && set.zeroCost === 'Block') return { ok: false, msg: `${it.id}: unit cost is $0. Fix the PO cost before receiving.` };
+      if (Q.costsOn(site) && !(cost > 0) && set.zeroCost === 'Block') return { ok: false, msg: `${it.id}: unit cost is $0. Fix the PO cost before receiving.` };
       let bin = ln.bin;
       if (set.receiveTo !== 'Final bin') bin = Q.bins(site).find((b) => b.type === 'Receiving staging' && (!ln.wh || b.wh === ln.wh))?.code || bin;
       if (!Q.bin(site, bin)) return { ok: false, msg: 'Choose a bin for ' + it.id };
       if (!Q.binCan(site, bin, 'receive')) return { ok: false, msg: `${bin} (${Q.bin(site, bin).type}) cannot receive stock — bin type rule` };
       if (!Q.isApproved(site, it.id, bin)) {
-        if (set.binEnforce === 'Block') return { ok: false, msg: `${bin} is not approved for ${it.id}. Site rule blocks it.` };
+        if (Q.binControl(site, bin) === 'Restricted') return { ok: false, msg: `${bin} only takes approved items, and ${it.id} is not approved for it.` };
         if (!ln.override) return { ok: false, msg: `${bin} is not approved for ${it.id}. Give an override reason.` };
         audit('Override', bin, `Receipt of ${it.id} into non-approved bin ${bin}`, ln.override, site);
       }
@@ -15185,7 +15201,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     }
     if (!out.length) return { ok: false, msg: 'Enter a quantity to receive' };
     if (po) {
-      po.status = po.lines.every((l) => l.rec >= l.ord) ? 'Complete' : 'Partial';
+      po.status = po.lines.every((l) => l.rec >= l.ord) ? 'Complete' : 'Backordered'; // Chemico: one PO marked Backordered, no -2 split
       po.packingSlips = [...(po.packingSlips || []), packingSlip].filter(Boolean);
     }
     audit('Receipt', poId || 'No PO', `${out.length} line(s) received · lots ${out.map((o) => o.lot.sys).join(', ')}`, packingSlip ? 'Packing slip ' + packingSlip : '', site);
@@ -15438,11 +15454,16 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       const exp = stockIn(c.site, x.item, x.bin, x.lot);
       const cnt = U.r4(x.cnt);
       const pct = exp ? (Math.abs(cnt - exp) / exp) * 100 : cnt ? 100 : 0;
-      let status = cnt === exp ? 'match' : pct <= thr ? 'auto' : 'pending';
+      let status = cnt === exp ? 'match' : !(thr > 0) || pct <= thr ? 'auto' : 'pending';
       if (usageMode && cnt < exp) status = 'usage';
+      // Count-ups follow the bin's item control, like any stock entering a bin (Chemico, 10 Dec)
+      if (status === 'auto' && cnt > exp && !Q.isApproved(c.site, x.item, x.bin)) {
+        if (Q.binControl(c.site, x.bin) === 'Restricted') status = 'blocked';
+        else audit('Override', x.bin, `Count added ${U.qty(cnt - exp)} of ${x.item} to non-approved bin ${x.bin}`, 'Count ' + ccId, c.site);
+      }
       const line = { id: ccId + '-' + i, cc: ccId, site: c.site, bin: x.bin, item: x.item, lot: x.lot, exp, cnt, status };
       db().countLines.push(line);
-      if (status === 'auto') A.adjust({ site: c.site, item: x.item, lot: x.lot, bin: x.bin, delta: cnt - exp, reason: 'Count correction', type: 'Count adjust', silent: true, ref: ccId, src });
+      if (status === 'auto') A.adjust({ site: c.site, item: x.item, lot: x.lot, bin: x.bin, delta: cnt - exp, reason: `Counted ${U.qty(cnt)}, expected ${U.qty(exp)}`, type: 'Count', silent: true, ref: ccId, src });
       if (status === 'usage') {
         const b = Q.bin(c.site, x.bin) || {};
         addStock(c.site, x.item, x.bin, x.lot, cnt - exp);
@@ -15453,7 +15474,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     c.counted = U.now();
     c.status = db().countLines.some((l) => l.cc === ccId && l.status === 'pending') ? 'Counted' : 'Closed';
     const pend = db().countLines.filter((l) => l.cc === ccId && l.status === 'pending').length;
-    audit('Cycle count', ccId, `${counted.length} lines counted · ${pend} variance(s) over ${thr}% waiting for approval`, '', c.site);
+    const blocked = db().countLines.filter((l) => l.cc === ccId && l.status === 'blocked').length;
+    audit('Cycle count', ccId, `${counted.length} lines counted${thr > 0 ? ` · ${pend} variance(s) over ${thr}% waiting for approval` : ''}${blocked ? ` · ${blocked} count-up(s) not posted: item not approved for a restricted bin` : ''}`, '', c.site);
     if (pend) notify(c.site, `${ccId}: ${pend} variance(s) need approval`, c.target, 'Site Supervisor', 'counts', 'approval');
     commit();
     return { ok: true, pend };
@@ -15466,7 +15488,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       const delta = U.r4(l.cnt - cur);
       if (delta) {
         addStock(l.site, l.item, l.bin, l.lot, delta);
-        txn({ site: l.site, type: 'Count adjust', item: l.item, lot: l.lot, from: delta < 0 ? l.bin : '—', to: delta > 0 ? l.bin : '—', qty: delta, reason: 'Count variance approved', ref: l.cc });
+        txn({ site: l.site, type: 'Count', item: l.item, lot: l.lot, from: delta < 0 ? l.bin : '—', to: delta > 0 ? l.bin : '—', qty: delta, reason: `Counted ${U.qty(l.cnt)}, expected ${U.qty(l.exp)} · variance approved`, ref: l.cc });
       }
       l.status = 'approved';
     } else l.status = 'recount';
@@ -15795,7 +15817,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       else if (s.type === 'Count') res = A.recordCount(s.cc, s.lines, 'Scanner');
       else if (s.type === 'RFID') {
         res = { ok: true };
-        s.lines.forEach((ln) => { const cur = stockIn(s.site, ln.item, s.from, ln.lot); if (cur !== ln.cnt) A.adjust({ site: s.site, item: ln.item, lot: ln.lot, bin: s.from, delta: ln.cnt - cur, reason: 'RFID count', type: 'Count adjust', src: 'Scanner · RFID', silent: true }); });
+        s.lines.forEach((ln) => { const cur = stockIn(s.site, ln.item, s.from, ln.lot); if (cur !== ln.cnt) A.adjust({ site: s.site, item: ln.item, lot: ln.lot, bin: s.from, delta: ln.cnt - cur, reason: 'RFID count', type: 'Count', src: 'Scanner · RFID', silent: true }); });
       }
       S.nav.userId = prev;
       if (res && res.ok) {
@@ -16150,7 +16172,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     { k: 'setup', items: ['config', 'tiers', 'users', 'partners', 'imports', 'integrations', 'system'] },
   ];
   // Screens that need a site module switched on
-  const MOD = { counts: 'cycleCount', outbound: 'outbound', returns: 'outbound', portal: 'portal', status: 'orderStatus', kits: 'kits', coolant: 'coolant' };
+  const MOD = { counts: 'cycleCount', outbound: 'outbound', returns: 'outbound', portal: 'portal', status: 'orderStatus', kits: 'kits', coolant: 'coolant', pit: 'pointInTime' };
   CMIS.screenOpen = (k, site) => {
     if (!CMIS.SCREENS[k]) return false;
     if (MOD[k] && !Q.modOn(MOD[k], site)) return false;
@@ -16170,7 +16192,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     if (k === 'approvals') return pendingApprovals().length;
     if (k === 'review') return db.reviews.filter((r) => r.site === site && r.status === 'open').length;
     if (k === 'inbox') return myInbox().filter((n) => !n.read).length;
-    if (k === 'receiving') return db.pos.filter((p) => p.site === site && ['Open', 'Partial'].includes(p.status)).length + db.transfers.filter((t) => t.toSite === site && t.status === 'In transit').length;
+    if (k === 'receiving') return db.pos.filter((p) => p.site === site && ['Open', 'Backordered'].includes(p.status)).length + db.transfers.filter((t) => t.toSite === site && t.status === 'In transit').length;
     if (k === 'expired') return Q.invAt(site).filter((r) => { const l = Q.lot(r.lot); return l && (l.hold || (Q.expOf(l) && U.days(CMIS.TODAY, Q.expOf(l)) < 0)); }).length;
     return 0;
   }
@@ -16455,10 +16477,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     Q.whs(site).forEach((w) => db.items.forEach((it) => { if (Q.belowMin(site, w.id, it.id) && Q.onHand(site, it.id) + Q.onPO(site, it.id) >= 0 && db.inv.some((r) => r.site === site && r.item === it.id)) below.push({ wh: w.id, it }); }));
     const appr = CMIS.pendingApprovals();
     const reviews = db.reviews.filter((r) => r.site === site && r.status === 'open');
-    const openPO = db.pos.filter((p) => p.site === site && ['Open', 'Partial'].includes(p.status));
+    const openPO = db.pos.filter((p) => p.site === site && ['Open', 'Backordered'].includes(p.status));
     const value = U.sum(inv, (r) => r.qty * ((Q.lot(r.lot) || {}).cost || 0));
     const metrics = [
-      { label: 'Stock value', value: U.money0(value), cta: 'Inventory', go: 'inventory', col: 'var(--color-text)' },
+      ...(Q.costsOn(site) ? [{ label: 'Stock value', value: U.money0(value), cta: 'Inventory', go: 'inventory', col: 'var(--color-text)' }] : [{ label: 'Open purchase orders', value: openPO.length, cta: 'Purchase orders', go: 'purchasing', col: 'var(--color-text)' }]),
       { label: 'Expired or expiring ≤ 30 d', value: expiring.length, cta: 'Expired & holds', go: 'expired', col: expiring.length ? 'oklch(0.40 0.09 65)' : 'var(--color-text)' },
       { label: 'Below minimum', value: below.length, cta: 'Reorder', go: 'reorder', col: below.length ? 'oklch(0.46 0.16 25)' : 'var(--color-text)' },
       { label: 'Waiting on you', value: appr.length + (Q.can('m:review') ? reviews.length : 0), cta: 'Approvals', go: 'approvals', col: 'var(--color-accent)' },
@@ -16877,7 +16899,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       ${ula ? html`<${UI.Section} title="Approved bins" kicker="ULA control. Receiving, putaway and every bin-to-bin move check this list — on the web and offline on the scanner." actions=${Q.can('binEdit') && html`<${UI.Btn} small kind="primary" onClick=${() => UI.act(A.setApproved(it.id, appr) || { ok: true }, 'Approved bins saved')}>Save<//>`}>
         <div class="row">${appr.map((b) => html`<span class="chipf">${b}${Q.can('binEdit') && html`<button onClick=${() => setAppr(appr.filter((x) => x !== b))} aria-label="Remove"><${UI.Icon} n="ph-x" s=${12} /></button>`}</span>`)}${!appr.length && html`<span class="muted">No approved bins — every move into a bin will need an override.</span>`}</div>
         ${Q.can('binEdit') && html`<div class="row"><${UI.Select} value=${add} placeholder="Add bin…" onChange=${setAdd} options=${UI.binOpts(site, (b) => !appr.includes(b.code) && !['Quarantine / inspection', 'Expired / waste staging', 'Receiving staging'].includes(b.type))} style=${{ maxWidth: '360px' }} /><${UI.Btn} icon="ph-plus" disabled=${!add} onClick=${() => { setAppr([...appr, add]); setAdd(''); }}>Add<//></div>`}
-        <span class="muted small">Site rule at ${Q.site().short}: non-approved bin → <b>${Q.settings().binEnforce === 'Block' ? 'blocked' : 'warn, override with reason'}</b>.</span>
+        <span class="muted small">Each bin sets its own item control: <b>Restricted</b> bins take approved items only; <b>Warning</b> bins accept others with a logged reason; <b>Free</b> bins take anything.</span>
       <//>` : html`<${UI.Callout} keep kind="info">Approved bins are a ULA control. Switch “ULA controls” on in Site configuration to use them at ${Q.site().short}.<//>`}`;
   }
   function ActivityTab({ it }) {
@@ -16988,6 +17010,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
           { key: 'wh', label: 'Warehouse', filter: 'select' },
           { key: 'area', label: 'Area' , opt: true }, { key: 'section', label: 'Section' , opt: true }, { key: 'level', label: 'Level' , opt: true },
           { key: 'type', label: 'Type', filter: 'select' },
+          { key: 'control', label: 'Item control', text: (b) => Q.binControl(site, b.code), filter: 'select' },
           { key: 'dept', label: 'Department', filter: 'select', text: (b) => b.dept || '' },
           { key: 'cc', label: 'Cost center', text: (b) => b.cc || '', hide: !ula && !tags },
           ...(tags ? [{ key: 'pou', label: 'Point of use', text: (b) => b.tags.pou || '' }, { key: 'rfid', label: 'RFID tag', text: (b) => b.tags.rfid || '', hide: true }] : []),
@@ -17020,7 +17043,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const allowed = Object.entries(S.db.approved).filter(([, v]) => v.includes(code)).map(([k]) => k);
     return html`<${UI.Drawer} title=${'Bin ' + code} sub=${`${b.wh} · ${b.type}${b.dept ? ' · ' + b.dept : ''}`} onClose=${onClose} tags=${Q.binHeld(site, code) && html`<${UI.Tag} kind="m">Hold bin<//>`}
       actions=${html`<${UI.Btn} icon="ph-printer" onClick=${onPrint}>Label<//>${Q.can('binEdit') && html`<${UI.Btn} icon="ph-pencil-simple" onClick=${onEdit}>Edit<//>`}`}>
-      <${UI.KV} rows=${[['Location', `Area ${b.area} · section ${b.section || '—'} · level ${b.level || '—'}${b.pos ? ' · position ' + b.pos : ''}`], ['Barcode', html`<span class="mono">${b.barcode}</span>`], ['Rule', TYPE_RULES[b.type] || '—'], ['Department / cost center', `${b.dept || '—'} · ${b.cc || '—'}`], ['Last counted', S.db.lastCount[site + '|' + code] || 'Never'], Q.modOn('ulaControls') && ['Approved items', allowed.join(', ') || 'None'], Q.binMM(site, code) && ['Bin min / max', Q.binMM(site, code).join(' / ')], ...(Object.keys(b.tags || {}).length ? Object.entries(b.tags).map(([k, v]) => [{ pou: 'Point of use', shop: 'Shop', rfid: 'RFID tag', temp: 'Temperature' }[k] || k, v]) : [])]} />
+      <${UI.KV} rows=${[['Location', `Area ${b.area} · section ${b.section || '—'} · level ${b.level || '—'}${b.pos ? ' · position ' + b.pos : ''}`], ['Barcode', html`<span class="mono">${b.barcode}</span>`], ['Rule', TYPE_RULES[b.type] || '—'], ['Item control', { Free: 'Free for all', Restricted: 'Restricted · approved items only', Warning: 'Warning · others allowed with a reason, logged' }[Q.binControl(b.site, b.code)]], ['Department / cost center', `${b.dept || '—'} · ${b.cc || '—'}`], ['Last counted', S.db.lastCount[site + '|' + code] || 'Never'], Q.modOn('ulaControls') && ['Approved items', allowed.join(', ') || 'None'], Q.binMM(site, code) && ['Bin min / max', Q.binMM(site, code).join(' / ')], ...(Object.keys(b.tags || {}).length ? Object.entries(b.tags).map(([k, v]) => [{ pou: 'Point of use', shop: 'Shop', rfid: 'RFID tag', temp: 'Temperature' }[k] || k, v]) : [])]} />
       <${UI.Section} title="Contents">
         <table class="table"><thead><tr><th>Item</th><th>Lot</th><th>Expires</th><th class="right">Qty</th></tr></thead><tbody>${rows.map((r) => html`<tr><td><${UI.ItemCell} id=${r.item} /></td><td><${UI.LotCell} sys=${r.lot} /></td><td class="num">${Q.expOf(Q.lot(r.lot)) || '—'}</td><td class="right num">${U.qty(r.qty)}</td></tr>`)}${!rows.length && html`<tr><td colspan="4" class="muted">Empty.</td></tr>`}</tbody></table>
       <//>
@@ -17029,7 +17052,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   function BinForm({ code, onClose }) {
     const site = Q.siteId();
     const isNew = !code;
-    const [f, setF] = useState(isNew ? { site, wh: Q.whs()[0].id, code: '', area: '', section: '', level: '', pos: '', type: 'Shelf', dept: '', cc: '', tags: {}, active: true } : U.clone(Q.bin(site, code)));
+    const [f, setF] = useState(isNew ? { site, wh: Q.whs()[0].id, code: '', area: '', section: '', level: '', pos: '', type: 'Shelf', dept: '', cc: '', tags: {}, active: true, control: '' } : { control: '', ...U.clone(Q.bin(site, code)) });
     const set = (k) => (v) => setF({ ...f, [k]: v });
     const gen = () => [f.area, f.section, f.level, f.pos].filter(Boolean).join('-');
     return html`<${UI.Dialog} wide title=${isNew ? 'New bin' : 'Edit bin ' + code} onClose=${onClose} actions=${html`<${UI.Btn} onClick=${onClose}>Cancel<//><${UI.Btn} kind="primary" onClick=${() => { const b = { ...f, code: f.code || gen() }; if (!b.code) return CMIS.toast('Enter area / section / level or a bin code', 'bad'); if (UI.act(A.saveBin(b, isNew), 'Bin saved').ok) onClose(); }}>Save bin<//>`}>
@@ -17043,6 +17066,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         <${UI.Field} label="Bin type"><${UI.Select} value=${f.type} onChange=${set('type')} options=${Object.keys(TYPE_RULES)} /><//>
         <${UI.Field} label="Department"><${UI.Select} value=${f.dept} placeholder="—" onChange=${set('dept')} options=${Q.site().depts} /><//>
         <${UI.Field} label="Cost center"><${UI.Select} value=${f.cc} placeholder="—" onChange=${set('cc')} options=${Q.cc().map((c) => ({ v: c.code, l: c.code + ' · ' + c.name }))} /><//>
+        <${UI.Field} label="Item control" hint="Which items may enter this bin — receipts, moves, transfers and count-ups"><${UI.Select} value=${f.control || Q.binControl(site, f.code || '__new__')} onChange=${set('control')} options=${[{ v: 'Free', l: 'Free for all' }, { v: 'Restricted', l: 'Restricted · approved items only' }, { v: 'Warning', l: 'Warning · others allowed with a reason, logged' }]} /><//>
       </div>
       <span class="muted small">${TYPE_RULES[f.type]}</span>
       ${Q.modOn('binTags') && html`<h5 style=${{ margin: 0 }}>Bin tags · point of use</h5><div class="form-grid">
@@ -17282,12 +17306,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const rows = [];
     Q.whs(site).forEach((w) => S.db.items.filter((i) => i.status === 'Active').forEach((it) => {
       const [mn, mx] = Q.whMM(w.id, it.id);
-      const av = Q.available(site, it.id, w.id), po = Q.onPO(site, it.id), tr = Q.inTransit(site, it.id);
+      const av = Q.available(site, it.id, w.id), po = Q.onPO(site, it.id), tr = Q.inTransit(site, it.id), out = Q.outbound(site, it.id);
       const below = Q.belowMin(site, w.id, it.id);
       if (!below && !all) return;
       if (!S.db.inv.some((r) => r.site === site && r.item === it.id) && !below) return;
-      const sug = Math.max(0, U.r4(mx - (av + po + tr)));
-      rows.push({ id: w.id + '|' + it.id, wh: w.id, it, mn, mx, av, po, tr, sug, below, src: 'Warehouse' });
+      const sug = Math.max(0, U.r4(mx - (av + po + tr - out)));
+      rows.push({ id: w.id + '|' + it.id, wh: w.id, it, mn, mx, av, po, tr, out, sug, below, src: 'Warehouse' });
     }));
     // ULA: bins under their own min — order keeps the bin on the PO line
     if (ula) Q.bins(site).filter((b) => Q.binMM(site, b.code)).forEach((b) => {
@@ -17297,10 +17321,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         const oh = U.sum(Q.invAt(site).filter((r) => r.bin === b.code && r.item === itId), (r) => r.qty);
         if (oh >= mn && !all) return;
         const it = Q.item(itId);
-        rows.push({ id: 'BIN|' + b.code + '|' + itId, wh: b.wh, bin: b.code, it, mn, mx, av: oh, po: 0, tr: 0, sug: Math.max(0, U.r4(mx - oh)), below: oh < mn, src: 'Bin ' + b.code });
+        rows.push({ id: 'BIN|' + b.code + '|' + itId, wh: b.wh, bin: b.code, it, mn, mx, av: oh, po: 0, tr: 0, out: 0, sug: Math.max(0, U.r4(mx - oh)), below: oh < mn, src: 'Bin ' + b.code });
       });
     });
-    const pastDue = S.db.pos.filter((p) => p.site === site && ['Open', 'Partial'].includes(p.status) && p.due < CMIS.TODAY);
+    const pastDue = S.db.pos.filter((p) => p.site === site && ['Open', 'Backordered'].includes(p.status) && p.due < CMIS.TODAY);
     const val = (r) => (qty[r.id] != null ? qty[r.id] : r.sug);
     const vendorOf = (r) => ven[r.id] || Q.primaryVendor(r.it.id) || '';
     const chosen = rows.filter((r) => +val(r) > 0 && vendorOf(r));
@@ -17324,7 +17348,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     return html`
       <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'reorder', l: 'Reorder', icon: 'ph-shopping-cart', n: rows.filter((r) => r.below).length }, { k: 'mm', l: 'Min / max maintenance', icon: 'ph-sliders-horizontal' }]} />
       ${tab === 'reorder' && html`
-        <${UI.Callout} kind="info">An item is below minimum when <b>available + on PO + in transit</b> is under min — the same rule on every screen and report. Suggested quantity refills to max.<//>
+        <${UI.Callout} kind="info">An item is below minimum when <b>available + on PO + in transit − outbound still to pick</b> is under min — the same rule on every screen and report. Suggested quantity refills to max.<//>
         ${pastDue.length > 0 && html`<div class="callout warn past-due"><${UI.Icon} n="ph-warning" /><div>${pastDue.length} open PO${pastDue.length === 1 ? ' is' : 's are'} past due (${pastDue.map((p) => p.id).join(', ')}) and still count in On PO. Check they will arrive, or void them, before reordering. <a href="#" onClick=${(e) => { e.preventDefault(); A.go('purchasing'); }}>Review in Purchase orders</a></div></div>`}
         <${UI.DataTable} id="reorder" rows=${rows} empty="Nothing to reorder. Items appear here when available stock plus open POs drops below min." exportName="Reorder suggestions"
           tools=${html`<${UI.Check} checked=${all} onChange=${setAll} label="Show items above min" />${Q.can('po') && html`<${UI.Btn} kind="primary" icon="ph-receipt" disabled=${!chosen.length} onClick=${create}>Create ${Object.keys(byVendor).length || ''} PO${Object.keys(byVendor).length === 1 ? '' : 's'}<//>`}`}
@@ -17335,10 +17359,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             { key: 'av', label: 'Available', align: 'right', text: (r) => U.qty(r.av) },
             { key: 'op', label: 'On open pick', align: 'right', text: (r) => U.qty(Q.onPick(site, r.it.id)), opt: true },
             { key: 'po', label: 'On PO', align: 'right', text: (r) => U.qty(r.po) },
+            { key: 'out', label: 'Outbound (to pick)', align: 'right', text: (r) => U.qty(r.out || 0) },
             { key: 'use', label: 'Used · 30 d', align: 'right', text: (r) => U.qty(Q.usage(site, r.it.id)) },
             { key: 'doh', label: 'Days on hand', align: 'right', opt: true, text: (r) => { const u = Q.usage(site, r.it.id); return u ? Math.round((r.av / u) * 30) : '—'; } },
             { key: 'mm', label: 'Min / max', text: (r) => `${r.mn} / ${r.mx}` },
-            { key: 'vendor', label: 'Vendor', sort: false, text: (r) => Q.vendor(vendorOf(r)).name, render: (r) => r.it.vendors.length ? html`<select class="input w" style=${{ minWidth: '170px' }} value=${vendorOf(r)} onChange=${(e) => setVen({ ...ven, [r.id]: e.target.value })}>${r.it.vendors.map((v) => html`<option value=${v.v}>${Q.vendor(v.v).name}${v.primary ? ' (primary)' : ''}</option>`)}</select>` : html`<span class="muted small">${r.it.kit ? 'Build kit' : 'Repack'}</span>` },
+            { key: 'vendor', label: 'Vendor', sort: false, text: (r) => Q.vendor(vendorOf(r)).name, render: (r) => r.it.vendors.length ? html`<select class="input w" style=${{ minWidth: '170px' }} value=${vendorOf(r)} onChange=${(e) => setVen({ ...ven, [r.id]: e.target.value })}>${r.it.vendors.map((v) => html`<option value=${v.v}>${Q.vendor(v.v).name}${v.primary ? ' (primary)' : ''}</option>`)}</select>` : html`<span class="muted small">${Q.modOn('kits') ? (r.it.kit ? 'Build kit' : 'Repack') : 'No vendor set'}</span>` },
             { key: 'q', label: 'Order qty', sort: false, text: (r) => val(r), render: (r) => html`<input class="input w num" type="number" step="0.0001" style=${{ width: '100px' }} value=${val(r)} disabled=${!Q.can('po') || !r.it.vendors.length} onInput=${(e) => setQty({ ...qty, [r.id]: e.target.value })} />` },
           ]} />
         ${chosen.length > 0 && html`<div class="grid g3">${Object.entries(byVendor).map(([v, rs]) => html`<div class="panel tight"><b>${Q.vendor(v).name}</b><span class="muted small">${rs.length} line(s) · ${U.money0(U.sum(rs, (r) => val(r) * r.it.cost))} · lead ${Q.vendor(v).lead} days</span></div>`)}</div>`}
@@ -17480,8 +17505,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         <${UI.Field} label="To bin" req><${UI.Select} value=${to} placeholder="Choose…" onChange=${(v) => { setTo(v); setNeed(null); }} options=${UI.binOpts(site, (b) => b.code !== from)} /><//>
         <${UI.Field} label="Quantity" req hint=${src ? `${U.qty(have)} in ${from} · up to 4 decimals` : ''}><${UI.Num} value=${qty} onChange=${setQty} /><//>
       </div>
-      ${item && to && !approved && html`<${UI.Callout} kind=${Q.settings().binEnforce === 'Block' ? 'bad' : 'warn'}>${to} is not an approved bin for ${item}. Approved: ${Q.approvedBins(item).join(', ') || 'none'}. ${Q.settings().binEnforce === 'Block' ? 'Site rule blocks it — choose an approved bin.' : 'You can override with a reason.'}<//>`}
-      ${item && to && !approved && Q.settings().binEnforce !== 'Block' && html`<${UI.Field} label="Override reason (logged with your name and time)" req err=${need && need.needOverride ? 'Required' : ''}><${UI.Input} value=${ovr} onChange=${setOvr} /><//>`}
+      ${item && to && !approved && html`<${UI.Callout} kind=${Q.binControl(site, to) === 'Restricted' ? 'bad' : 'warn'}>${to} is not an approved bin for ${item}. Approved: ${Q.approvedBins(item).join(', ') || 'none'}. ${Q.binControl(site, to) === 'Restricted' ? 'This bin is Restricted — choose an approved bin.' : 'This bin is set to Warning — you can go ahead with a reason; it is logged.'}<//>`}
+      ${item && to && !approved && Q.binControl(site, to) !== 'Restricted' && html`<${UI.Field} label="Override reason (logged with your name and time)" req err=${need && need.needOverride ? 'Required' : ''}><${UI.Input} value=${ovr} onChange=${setOvr} /><//>`}
     <//>`;
   }
   function IssueDialog({ onClose }) {
@@ -17560,26 +17585,26 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       <${UI.PopNotes} items=${lines.map((l) => l.item)} />
       ${po && lines.some((l) => (+l.qty || 0) + (+l.dmg || 0) > U.r4(l.ordered - l.rec)) && html`<div class="callout warn over-receipt"><${UI.Icon} n="ph-warning" /><div>You are receiving more than is open on this PO (${lines.filter((l) => (+l.qty || 0) + (+l.dmg || 0) > U.r4(l.ordered - l.rec)).map((l) => l.item).join(', ')}). Check the packing slip; the over-receipt is logged when you post.</div></div>`}
       <div class="dt-wrap"><table class="table" style=${{ fontSize: '13px' }}>
-        <thead><tr><th>Item</th>${po && html`<th class="right">Open</th>`}<th>Qty good</th><th>Damaged</th><th>UOM</th><th>Mfr lot</th><th>Mfr expiry</th><th>Cust expiry</th><th>Into bin</th><th>Unit cost</th><th></th></tr></thead>
+        <thead><tr><th>Item</th>${po && html`<th class="right">Open</th>`}<th>${set.damagedAtReceipt ? 'Qty good' : 'Qty'}</th>${set.damagedAtReceipt && html`<th>Damaged</th>`}<th>UOM</th><th>Mfr lot</th><th>Mfr expiry</th><th>Cust expiry</th><th>Into bin</th>${Q.costsOn(site) && html`<th>Unit cost</th>`}<th></th></tr></thead>
         <tbody>${lines.map((l, i) => { const it = Q.item(l.item); const bad = it && l.bin && !Q.isApproved(site, l.item, l.bin) && !toStaging; return html`
           <tr><td style=${{ minWidth: '190px' }}>${po ? html`<${UI.ItemCell} id=${l.item} />${l.split ? html`<div class="small muted">For bins: ${l.split}</div>` : ''}` : html`<${UI.Select} value=${l.item} placeholder="Item…" onChange=${(v) => upd(i, { item: v, uom: Q.item(v).uom, cost: Q.item(v).cost, bin: Q.approvedBins(v)[0] || '' })} options=${UI.itemOpts((x) => !x.kit)} />`}</td>
             ${po && html`<td class="right num">${U.qty(l.ordered - l.rec)}</td>`}
             <td><input class="input w num" type="number" step="0.0001" style=${{ width: '90px' }} value=${l.qty} onInput=${(e) => upd(i, { qty: e.target.value })} /></td>
-            <td><input class="input w num dmg-qty" type="number" step="0.0001" min="0" style=${{ width: '80px' }} value=${l.dmg || ''} placeholder="0" onInput=${(e) => upd(i, { dmg: e.target.value })} />
-              ${+l.dmg > 0 && html`<select class="input w dmg-reason" style=${{ marginTop: '4px', width: '130px' }} value=${l.dmgReason || ''} onChange=${(e) => upd(i, { dmgReason: e.target.value })}><option value="">Reason…</option>${['Dented / crushed', 'Leaking', 'Broken seal', 'Label missing', 'Wet / contaminated', 'Temperature excursion'].map((r) => html`<option>${r}</option>`)}</select>`}</td>
+            ${set.damagedAtReceipt && html`<td><input class="input w num dmg-qty" type="number" step="0.0001" min="0" style=${{ width: '80px' }} value=${l.dmg || ''} placeholder="0" onInput=${(e) => upd(i, { dmg: e.target.value })} />
+              ${+l.dmg > 0 && html`<select class="input w dmg-reason" style=${{ marginTop: '4px', width: '130px' }} value=${l.dmgReason || ''} onChange=${(e) => upd(i, { dmgReason: e.target.value })}><option value="">Reason…</option>${['Dented / crushed', 'Leaking', 'Broken seal', 'Label missing', 'Wet / contaminated', 'Temperature excursion'].map((r) => html`<option>${r}</option>`)}</select>`}</td>`}
             <td><select class="input w" style=${{ width: '90px' }} value=${l.uom} onChange=${(e) => upd(i, { uom: e.target.value })}>${(it ? it.uoms : []).map((u) => html`<option value=${u.code}>${u.code}${u.conv !== 1 ? ' (' + u.conv + ')' : ''}</option>`)}</select></td>
             <td><input class="input w" style=${{ width: '120px', borderColor: it && it.lotReq && !l.mfrLot ? 'oklch(0.46 0.16 25)' : undefined }} value=${l.mfrLot} placeholder=${it && !it.lotReq ? 'optional' : 'required'} onInput=${(e) => upd(i, { mfrLot: e.target.value })} /></td>
             <td><input class="input w" type="date" style=${{ width: "140px" }} value=${l.mfrExp} onInput=${(e) => upd(i, { mfrExp: e.target.value })} /></td>
             <td><input class="input w" type="date" style=${{ width: "140px" }} value=${l.custExp} onInput=${(e) => upd(i, { custExp: e.target.value })} /></td>
             <td style=${{ minWidth: '140px' }}><select class="input w" value=${toStaging ? '' : l.bin} disabled=${toStaging} onChange=${(e) => upd(i, { bin: e.target.value })}>${toStaging ? html`<option>Staging</option>` : html`<option value="">Bin…</option>${Q.bins(site, po ? po.wh : null).filter((b) => !Q.binHeld(site, b.code) && Q.binCan(site, b.code, 'receive')).map((b) => html`<option value=${b.code}>${b.code}${l.item && Q.modOn('ulaControls') && !Q.isApproved(site, l.item, b.code) ? ' · not approved' : ''}</option>`)}`}</select>
-              ${bad && (set.binEnforce === 'Block' ? html`<div class="small" style=${{ color: 'oklch(0.46 0.16 25)' }}>Blocked</div>` : html`<input class="input w" style=${{ marginTop: '4px' }} placeholder="Override reason" value=${l.override} onInput=${(e) => upd(i, { override: e.target.value })} />`)}</td>
-            <td><input class="input w num" type="number" step="0.01" style=${{ width: '90px', borderColor: !(+l.cost > 0) ? 'oklch(0.46 0.16 25)' : undefined }} value=${l.cost} onInput=${(e) => upd(i, { cost: e.target.value })} /></td>
+              ${bad && (Q.binControl(site, l.bin) === 'Restricted' ? html`<div class="small" style=${{ color: 'oklch(0.46 0.16 25)' }}>Blocked</div>` : html`<input class="input w" style=${{ marginTop: '4px' }} placeholder="Override reason" value=${l.override} onInput=${(e) => upd(i, { override: e.target.value })} />`)}</td>
+            ${Q.costsOn(site) && html`<td><input class="input w num" type="number" step="0.01" style=${{ width: '90px', borderColor: !(+l.cost > 0) ? 'oklch(0.46 0.16 25)' : undefined }} value=${l.cost} onInput=${(e) => upd(i, { cost: e.target.value })} /></td>`}
             <td>${!po && lines.length > 1 && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => setLines(lines.filter((_, j) => j !== i))} />`}</td>
           </tr>
           ${it && it.serial && html`<tr><td colspan="11"><input class="input w mono" placeholder=${`Scan ${Math.round(+l.qty || 0)} serial number(s), separated by spaces`} value=${l.serialText || ''} onInput=${(e) => upd(i, { serialText: e.target.value })} /></td></tr>`}`; })}</tbody>
       </table></div>
       ${!po && html`<div><${UI.Btn} small icon="ph-plus" onClick=${() => setLines([...lines, { idx: null, item: '', qty: '', uom: '', mfrLot: '', mfrExp: '', custExp: '', bin: '', override: '', serials: [], cost: '' }])}>Add line<//></div>`}
-      <span class="muted small">Each line creates a new system lot. Damaged units go to the warehouse's quarantine bin with the reason, count against the PO, and are not available. Zero-cost lines are blocked (site rule) so no $0 lots reach the ERP.</span>
+      <span class="muted small">Each line creates a new system lot. Receiving more than is open asks you to check the packing slip and is logged.</span>
     <//>`;
   };
 
@@ -17593,7 +17618,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       ${staged.length > 0 && html`<table class="table"><thead><tr><th>Item</th><th>Lot</th><th>Staging</th><th class="right">Qty</th><th>To bin</th><th></th></tr></thead><tbody>
         ${staged.map((r) => { const k = r.bin + r.lot; const dest = to[k] || Q.approvedBins(r.item)[0] || ''; const okBin = Q.isApproved(site, r.item, dest); return html`<tr><td><${UI.ItemCell} id=${r.item} /></td><td>${UI.lotLabel(r.lot)}</td><td>${r.bin}</td><td class="right num">${U.qty(r.qty)}</td>
           <td><select class="input w" value=${dest} onChange=${(e) => setTo({ ...to, [k]: e.target.value })}><option value="">Bin…</option>${Q.bins(site, Q.bin(site, r.bin).wh).filter((b) => !Q.binHeld(site, b.code) && b.type !== 'Receiving staging').map((b) => html`<option value=${b.code}>${b.code}${Q.modOn('ulaControls') && !Q.isApproved(site, r.item, b.code) ? ' · not approved' : ''}</option>`)}</select>
-            ${dest && !okBin && Q.settings().binEnforce !== 'Block' && html`<input class="input w" style=${{ marginTop: '4px' }} placeholder="Override reason" value=${ovr[k] || ''} onInput=${(e) => setOvr({ ...ovr, [k]: e.target.value })} />`}</td>
+            ${dest && !okBin && Q.binControl(site, dest) !== 'Restricted' && html`<input class="input w" style=${{ marginTop: '4px' }} placeholder="Override reason" value=${ovr[k] || ''} onInput=${(e) => setOvr({ ...ovr, [k]: e.target.value })} />`}</td>
           <td><${UI.Btn} small kind="primary" disabled=${!dest} onClick=${() => UI.act(A.move({ site, item: r.item, lot: r.lot, from: r.bin, to: dest, qty: r.qty, type: 'Putaway', override: ovr[k] }), `Put away ${U.qty(r.qty)} ${r.item} → ${dest}`)}>Put away<//></td></tr>`; })}
       </tbody></table>`}
     <//>`;
@@ -17781,7 +17806,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const cabOf = (b) => { const p = b.code.split('-'); return p.length >= 3 ? p[0] + '-' + p[1] : b.site === 'gm' ? b.code : p[0]; };
     const cbins = Q.bins(site).filter((b) => !['Quarantine / inspection', 'Expired / waste staging', 'Receiving staging'].includes(b.type));
     const cabinets = [...new Set(cbins.map(cabOf))];
-    const stMap = { match: ['Match', 'ok'], auto: ['Auto-adjusted', 'info'], pending: ['Needs approval', 'warn'], approved: ['Approved', 'ok'], recount: ['Recount', 'bad'], usage: ['Usage posted', 'm'] };
+    const stMap = { match: ['Match', 'ok'], auto: ['Posted', 'info'], blocked: ['Not posted · item not approved for this Restricted bin', 'bad'], pending: ['Needs approval', 'warn'], approved: ['Approved', 'ok'], recount: ['Recount', 'bad'], usage: ['Usage posted', 'm'] };
     return html`
       ${usageMode && html`<${UI.Callout} kind="info">Count-based usage is on: a shortfall at count posts as usage to the cabinet’s department and cost center.<//>`}
       <${UI.Section} title="Counts" actions=${Q.can('m:counts') && html`<${UI.Btn} kind="primary" icon="ph-plus" onClick=${() => setAdd(true)}>New count<//>`}>
@@ -17891,7 +17916,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   const { useState } = React;
   const tr = (x) => CMIS.tr(x), L = (x) => CMIS.label(x);
 
-  const PO_KIND = { 'Awaiting approval': 'warn', Open: 'info', Partial: 'warn', Complete: 'ok', Void: 'neutral', Stale: 'bad' };
+  const PO_KIND = { 'Awaiting approval': 'warn', Open: 'info', Backordered: 'warn', Complete: 'ok', Void: 'neutral', Stale: 'bad' };
 
   /* ════════════════ PURCHASE ORDERS ════════════════ */
   function Purchasing({ param }) {
@@ -17900,7 +17925,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const [edit, setEdit] = useState(null);
     const rows = S.db.pos.filter((p) => p.site === site);
     return html`
-      <div class="grid g4">${['Open', 'Partial', 'Stale', 'Complete'].map((s) => html`<${UI.Stat} label=${s} value=${rows.filter((p) => p.status === s).length} color=${s === 'Stale' && rows.some((p) => p.status === 'Stale') ? 'oklch(0.46 0.16 25)' : null} />`)}</div>
+      <div class="grid g4">${['Open', 'Backordered', 'Stale', 'Complete'].map((s) => html`<${UI.Stat} label=${s} value=${rows.filter((p) => p.status === s).length} color=${s === 'Stale' && rows.some((p) => p.status === 'Stale') ? 'oklch(0.46 0.16 25)' : null} />`)}</div>
       <${UI.DataTable} id="pos" rows=${rows} onRow=${(p) => setOpen(p.id)} selected=${open} exportName="Purchase orders" tools=${Q.can('po') && html`<${UI.Btn} kind="primary" icon="ph-plus" onClick=${() => setEdit('new')}>New PO<//>`} cols=${[
         { key: 'id', label: 'PO', render: (p) => html`<b>${p.id}</b>` },
         { key: 'vendor', label: 'Vendor', text: (p) => Q.vendor(p.vendor).name, filter: 'select' },
@@ -17950,10 +17975,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const receipts = S.db.txns.filter((t) => t.ref === id && (t.type === 'Receipt' || t.type === 'Receipt · damaged'));
     const canApprove = p.status === 'Awaiting approval' && Q.can('approvePO', p.site);
     const [rej, setRej] = useState(false);
-    const canRec = ['Open', 'Partial', 'Stale'].includes(p.status) && Q.can('receive');
+    const canRec = ['Open', 'Backordered', 'Stale'].includes(p.status) && Q.can('receive');
     return html`<${UI.Drawer} wide title=${'Purchase order ' + p.id} sub=${`${Q.vendor(p.vendor).name} · ${p.erp} · ordered ${p.ordered} · due ${p.due}`} onClose=${onClose} tags=${html`<${UI.Tag} kind=${PO_KIND[p.status]}>${p.status}<//>${p.source && html`<${UI.Tag} kind="neutral">${p.source}<//>`}`}
       actions=${html`${canRec && html`<${UI.Btn} kind="primary" icon="ph-tray-arrow-down" onClick=${() => setRec(true)}>Receive<//>`}${Q.can('po') && ['Open', 'Partial', 'Stale'].includes(p.status) && html`<${UI.Menu} label="More"><button onClick=${onEdit}><${UI.Icon} n="ph-pencil-simple" s=${16} />Edit PO</button><button onClick=${() => setAct('Stale')}><${UI.Icon} n="ph-clock" s=${16} />Mark stale</button><button onClick=${() => setAct('Complete')}><${UI.Icon} n="ph-check" s=${16} />Close short (complete)</button><button onClick=${() => setAct('Void')}><${UI.Icon} n="ph-x-circle" s=${16} />Void</button><//>`}`}>
       ${p.status === 'Awaiting approval' && html`<${UI.Callout} keep kind="warn">Over the site's PO approval limit (${U.money0(Q.settings(p.site).poApproval)}). Not sent to ${Q.site(p.site).erp} until a supervisor approves.${canApprove ? html` <div class="row" style=${{ marginTop: '6px' }}><${UI.Btn} small kind="primary" onClick=${() => UI.act(A.decidePO(p.id, true), 'PO approved · sent to the ERP')}>Approve<//><${UI.Btn} small onClick=${() => setRej(true)}>Reject<//></div>` : ''}<//>`}
+      ${['Open', 'Backordered'].includes(p.status) && p.erp && p.erp !== '—' && html`<div class="small muted">Fees and charges are added to this order in ${Q.site(p.site).erp} only. Items still to come stay on this PO as Backordered — no split order.</div>`}
       ${p.approvedBy && html`<div class="small muted">${p.status === 'Void' ? 'Rejected' : 'Approved'} by ${p.approvedBy} · ${p.approvedAt}</div>`}
       ${p.notes && html`<${UI.Callout} keep kind=${p.status === 'Stale' ? 'warn' : 'info'}>${p.notes}<//>`}
       <table class="table"><thead><tr><th>Item</th><th class="right">Ordered</th><th class="right">Received</th><th class="right">Open</th><th class="right">Unit cost</th><th>For bin</th></tr></thead><tbody>${p.lines.map((l) => html`<tr><td><${UI.ItemCell} id=${l.item} /></td><td class="right num">${U.qty(l.ord)}</td><td class="right num">${U.qty(l.rec)}${l.dmg ? html`<div class="small" style=${{ color: 'oklch(0.46 0.16 25)' }}>${U.qty(l.dmg)} damaged</div>` : ''}</td><td class="right num">${U.qty(Math.max(0, l.ord - l.rec))}</td><td class="right num" style=${{ color: l.cost > 0 ? null : 'oklch(0.46 0.16 25)' }}>${U.money(l.cost)}</td><td>${l.bins && l.bins.length > 1 ? l.bins.map((b) => `${b.bin} × ${U.qty(b.qty)}`).join(', ') : l.bin || '—'}</td></tr>`)}</tbody>
@@ -17973,13 +17999,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const [tab, setTab] = useState('due');
     const [rec, setRec] = useState(null);
     const [put, setPut] = useState(false);
-    const open = S.db.pos.filter((p) => p.site === site && ['Open', 'Partial', 'Stale'].includes(p.status));
+    const open = S.db.pos.filter((p) => p.site === site && ['Open', 'Backordered', 'Stale'].includes(p.status));
     const tos = S.db.transfers.filter((t) => t.toSite === site && t.status === 'In transit');
     const staged = Q.invAt(site).filter((r) => (Q.bin(site, r.bin) || {}).type === 'Receiving staging');
     const receipts = S.db.txns.filter((t) => t.site === site && ['Receipt', 'Receipt · damaged', 'Transfer in'].includes(t.type));
     const set = Q.settings();
     return html`
-      <div class="row"><${UI.Tag} kind="info">Receive into: ${set.receiveTo}<//><${UI.Tag} kind="info">Non-approved bins: ${set.binEnforce}<//><${UI.Tag} kind="info">$0 cost: ${set.zeroCost}<//><span class="spacer"></span>${Q.can('receive') && html`<${UI.Btn} icon="ph-arrow-square-in" onClick=${() => setPut(true)}>Put away${staged.length ? ` (${staged.length})` : ''}<//><${UI.Btn} icon="ph-tray-arrow-down" onClick=${() => setRec('nopo')}>Receive without PO<//>`}</div>
+      <div class="row"><${UI.Tag} kind="info">Receive into: ${set.receiveTo}<//><${UI.Tag} kind="info">Bin item control: set per bin<//>${Q.costsOn(site) ? html`<${UI.Tag} kind="info">$0 cost: ${set.zeroCost}<//>` : html`<${UI.Tag} kind="neutral">Costs not kept at this site<//>`}<span class="spacer"></span>${Q.can('receive') && html`<${UI.Btn} icon="ph-arrow-square-in" onClick=${() => setPut(true)}>Put away${staged.length ? ` (${staged.length})` : ''}<//><${UI.Btn} icon="ph-tray-arrow-down" onClick=${() => setRec('nopo')}>Receive without PO<//>`}</div>
       <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'due', l: 'Purchase orders to receive', icon: 'ph-receipt', n: open.length }, { k: 'to', l: 'Incoming transfers', icon: 'ph-truck', n: tos.length }, { k: 'hist', l: 'Receipts', icon: 'ph-list', n: receipts.length }]} />
       ${tab === 'due' && html`<${UI.DataTable} id="rcv" rows=${open} exportName="POs to receive" cols=${[
         { key: 'id', label: 'PO', render: (p) => html`<b>${p.id}</b>` }, { key: 'vendor', label: 'Vendor', text: (p) => Q.vendor(p.vendor).name, filter: 'select' }, { key: 'erp', label: 'ERP reference' },
@@ -18233,17 +18259,17 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   const inPeriod = (ts, days) => U.days(ts.slice(0, 10), CMIS.TODAY) <= days;
   const DAYS = { 'Last 7 days': 7, 'Last 30 days': 30, 'Last 90 days': 90, 'Quarter to date': 5, 'Year to date': 278 };
   const REPORTS = [
-    { k: 'onhand', name: 'Stock on hand', grp: 'Inventory', d: 'On hand, available, on PO and min/max by item and warehouse', run: () => { const rows = []; Q.whs().forEach((w) => S.db.items.forEach((it) => { const oh = Q.onHand(site(), it.id, w.id); if (oh) rows.push({ item: it.id, desc: it.name, wh: w.id, uom: it.uom, oh: U.qty(oh), av: U.qty(Q.available(site(), it.id, w.id)), po: U.qty(Q.onPO(site(), it.id)), mm: Q.whMM(w.id, it.id).join(' / ') }); })); return { cols: [itemCol, descCol, { key: 'wh', label: 'Warehouse' }, { key: 'uom', label: 'UOM' }, { key: 'oh', label: 'On hand' }, { key: 'av', label: 'Available' }, { key: 'po', label: 'On PO' }, { key: 'mm', label: 'Min / max' }], rows }; } },
-    { k: 'binlot', name: 'Stock by bin and lot', grp: 'Inventory', d: 'Every bin, lot, expiry and quantity', run: () => ({ cols: [{ key: 'bin', label: 'Bin' }, { key: 'dept', label: 'Department' }, itemCol, { key: 'lot', label: 'System lot' }, { key: 'mfr', label: 'Mfr lot' }, { key: 'exp', label: 'Expires' }, { key: 'qty', label: 'Qty' }], rows: Q.invAt().map((r) => ({ bin: r.bin, dept: (Q.bin(site(), r.bin) || {}).dept || '', item: r.item, lot: r.lot, mfr: (Q.lot(r.lot) || {}).mfrLot, exp: Q.expOf(Q.lot(r.lot)) || '', qty: U.qty(r.qty) })) }) },
+    { k: 'onhand', dayOne: true, name: 'Product on hand', grp: 'Inventory', d: 'On hand, available, on PO and min/max by item and warehouse', run: () => { const rows = []; Q.whs().forEach((w) => S.db.items.forEach((it) => { const oh = Q.onHand(site(), it.id, w.id); if (oh) rows.push({ item: it.id, desc: it.name, wh: w.id, uom: it.uom, oh: U.qty(oh), av: U.qty(Q.available(site(), it.id, w.id)), po: U.qty(Q.onPO(site(), it.id)), mm: Q.whMM(w.id, it.id).join(' / ') }); })); return { cols: [itemCol, descCol, { key: 'wh', label: 'Warehouse' }, { key: 'uom', label: 'UOM' }, { key: 'oh', label: 'On hand' }, { key: 'av', label: 'Available' }, { key: 'po', label: 'On PO' }, { key: 'mm', label: 'Min / max' }], rows }; } },
+    { k: 'binlot', dayOne: true, name: 'Product by lot', grp: 'Inventory', d: 'Every bin, lot, expiry and quantity', run: () => ({ cols: [{ key: 'bin', label: 'Bin' }, { key: 'dept', label: 'Department' }, itemCol, { key: 'lot', label: 'System lot' }, { key: 'mfr', label: 'Mfr lot' }, { key: 'exp', label: 'Expires' }, { key: 'qty', label: 'Qty' }], rows: Q.invAt().map((r) => ({ bin: r.bin, dept: (Q.bin(site(), r.bin) || {}).dept || '', item: r.item, lot: r.lot, mfr: (Q.lot(r.lot) || {}).mfrLot, exp: Q.expOf(Q.lot(r.lot)) || '', qty: U.qty(r.qty) })) }) },
     { k: 'expiring', name: 'Expiring lots (≤ 30 days)', grp: 'Lots', d: 'Lots expiring in the next 30 days, soonest first', run: () => ({ cols: [{ key: 'lot', label: 'System lot' }, { key: 'mfr', label: 'Mfr lot' }, itemCol, { key: 'exp', label: 'Expires' }, { key: 'days', label: 'Days left' }, { key: 'qty', label: 'On hand' }], rows: S.db.lots.filter((l) => l.site === site() && Q.onHandLot(l.sys) > 0 && Q.expOf(l) && U.days(CMIS.TODAY, Q.expOf(l)) >= 0 && U.days(CMIS.TODAY, Q.expOf(l)) <= 30).sort((a, b) => U.cmp(Q.expOf(a), Q.expOf(b))).map((l) => ({ lot: l.sys, mfr: l.mfrLot, item: l.item, exp: Q.expOf(l), days: U.days(CMIS.TODAY, Q.expOf(l)), qty: U.qty(Q.onHandLot(l.sys)) })) }) },
     { k: 'expired', name: 'Expired and on hold', grp: 'Lots', d: 'Expired lots and lots on hold, with value', run: () => ({ cols: [{ key: 'lot', label: 'System lot' }, itemCol, { key: 'bin', label: 'Bin' }, { key: 'why', label: 'Status' }, { key: 'qty', label: 'Qty' }, { key: 'val', label: 'Value' }], rows: Q.invAt().filter((r) => { const l = Q.lot(r.lot); return l && (l.hold || (Q.expOf(l) && U.days(CMIS.TODAY, Q.expOf(l)) < 0)); }).map((r) => { const l = Q.lot(r.lot); return { lot: r.lot, item: r.item, bin: r.bin, why: l.hold ? 'Hold: ' + l.hold : 'Expired ' + Q.expOf(l), qty: U.qty(r.qty), val: U.money(r.qty * l.cost) }; }) }) },
     { k: 'belowmin', name: 'Below minimum', grp: 'Inventory', d: 'Available + on PO + in transit under min', run: () => { const rows = []; Q.whs().forEach((w) => S.db.items.forEach((it) => { if (Q.belowMin(site(), w.id, it.id)) rows.push({ item: it.id, desc: it.name, wh: w.id, av: U.qty(Q.available(site(), it.id, w.id)), po: U.qty(Q.onPO(site(), it.id)), mm: Q.whMM(w.id, it.id).join(' / '), vendor: Q.vendor(Q.primaryVendor(it.id)).name }); })); return { cols: [itemCol, descCol, { key: 'wh', label: 'Warehouse' }, { key: 'av', label: 'Available' }, { key: 'po', label: 'On PO' }, { key: 'mm', label: 'Min / max' }, { key: 'vendor', label: 'Primary vendor' }], rows }; } },
-    { k: 'usage', name: 'Usage by department and cost center', grp: 'Usage', d: 'Issues, shipments and count usage by department', period: true, run: (p = 30) => { const tx = S.db.txns.filter((t) => t.site === site() && ['Issue', 'Ship', 'Count usage'].includes(t.type) && inPeriod(t.ts, p) && t.status !== 'Reversed'); const g = U.groupBy(tx, (t) => (t.type === 'Ship' ? (S.db.orders.find((o) => o.id === t.ref) || {}).dept : t.to) + '|' + t.item); return { cols: [{ key: 'dept', label: 'Department' }, { key: 'cc', label: 'Cost center' }, itemCol, descCol, { key: 'qty', label: 'Qty used' }, { key: 'val', label: 'Value' }], rows: Object.entries(g).map(([k, ts]) => { const [dept, item] = k.split('|'); const q = -U.sum(ts, (t) => t.qty); return { dept, cc: ts[0].cc || (Q.cc().find((c) => c.name === dept) || {}).code || '', item, desc: Q.itemName(item), qty: U.qty(q), val: U.money(q * (Q.item(item) || {}).cost) }; }) }; } },
+    { k: 'usage', dayOne: true, name: 'Customer usage', grp: 'Usage', d: 'Issues, shipments and count usage by department', period: true, run: (p = 30) => { const tx = S.db.txns.filter((t) => t.site === site() && ['Issue', 'Ship', 'Count usage'].includes(t.type) && inPeriod(t.ts, p) && t.status !== 'Reversed'); const g = U.groupBy(tx, (t) => (t.type === 'Ship' ? (S.db.orders.find((o) => o.id === t.ref) || {}).dept : t.to) + '|' + t.item); return { cols: [{ key: 'dept', label: 'Department' }, { key: 'cc', label: 'Cost center' }, itemCol, descCol, { key: 'qty', label: 'Qty used' }, { key: 'val', label: 'Value' }], rows: Object.entries(g).map(([k, ts]) => { const [dept, item] = k.split('|'); const q = -U.sum(ts, (t) => t.qty); return { dept, cc: ts[0].cc || (Q.cc().find((c) => c.name === dept) || {}).code || '', item, desc: Q.itemName(item), qty: U.qty(q), val: U.money(q * (Q.item(item) || {}).cost) }; }) }; } },
     { k: 'txns', name: 'Transaction history', grp: 'Usage', d: 'Every movement in the period', period: true, run: (p = 30) => ({ cols: [{ key: 'ts', label: 'Time' }, { key: 'type', label: 'Type' }, itemCol, { key: 'lot', label: 'Lot' }, { key: 'from', label: 'From' }, { key: 'to', label: 'To' }, { key: 'qty', label: 'Qty' }, { key: 'user', label: 'User' }, { key: 'reason', label: 'Reason' }], rows: S.db.txns.filter((t) => t.site === site() && inPeriod(t.ts, p)).map((t) => ({ ...t, qty: U.qty(t.qty) })) }) },
     { k: 'receiving', name: 'Receiving report', grp: 'Purchasing', d: 'Receipts by vendor, item, date and department', period: true, run: (p = 30) => ({ cols: [{ key: 'ts', label: 'Received' }, { key: 'ref', label: 'PO' }, { key: 'vendor', label: 'Vendor' }, itemCol, { key: 'lot', label: 'System lot' }, { key: 'mfr', label: 'Mfr lot' }, { key: 'dept', label: 'Department' }, { key: 'qty', label: 'Qty' }, { key: 'val', label: 'Value' }, { key: 'user', label: 'Received by' }], rows: S.db.txns.filter((t) => t.site === site() && t.type === 'Receipt' && inPeriod(t.ts, p)).map((t) => { const po = S.db.pos.find((x) => x.id === t.ref); const l = Q.lot(t.lot) || {}; return { ts: t.ts, ref: t.ref || '—', vendor: po ? Q.vendor(po.vendor).name : '—', item: t.item, lot: t.lot, mfr: l.mfrLot, dept: (Q.bin(site(), t.to) || {}).dept || '', qty: U.qty(t.qty), val: U.money(t.qty * (l.cost || 0)), user: t.user }; }) }) },
     { k: 'adjust', name: 'Adjustments and overrides', grp: 'Control', d: 'Adjustments, count adjustments and approved-bin overrides', period: true, run: (p = 90) => ({ cols: [{ key: 'ts', label: 'Time' }, { key: 'type', label: 'Type' }, { key: 'ref', label: 'Item / bin' }, { key: 'detail', label: 'What' }, { key: 'reason', label: 'Reason' }, { key: 'user', label: 'User' }], rows: [...S.db.txns.filter((t) => t.site === site() && ['Adjustment', 'Count adjust', 'Reversal'].includes(t.type) && inPeriod(t.ts, p)).map((t) => ({ ts: t.ts, type: t.type, ref: t.item, detail: `${U.qty(t.qty)} in ${t.qty < 0 ? t.from : t.to}`, reason: t.reason, user: t.user })), ...S.db.audit.filter((a) => a.site === site() && a.type === 'Override' && inPeriod(a.ts, p)).map((a) => ({ ts: a.ts, type: 'Override', ref: a.ref, detail: a.detail, reason: a.reason, user: a.user }))].sort((a, b) => U.cmp(b.ts, a.ts)) }) },
     { k: 'accuracy', name: 'Cycle count accuracy', grp: 'Control', d: 'Lines counted, matches and variances by count', run: () => ({ cols: [{ key: 'cc', label: 'Count' }, { key: 'target', label: 'Target' }, { key: 'lines', label: 'Lines' }, { key: 'match', label: 'Matched' }, { key: 'acc', label: 'Accuracy' }, { key: 'net', label: 'Net variance' }], rows: S.db.counts.filter((c) => c.site === site() && S.db.countLines.some((l) => l.cc === c.id)).map((c) => { const ls = S.db.countLines.filter((l) => l.cc === c.id); const m = ls.filter((l) => l.cnt === l.exp).length; return { cc: c.id, target: c.target, lines: ls.length, match: m, acc: Math.round((m / ls.length) * 100) + '%', net: U.qty(U.sum(ls, (l) => l.cnt - l.exp)) }; }) }) },
-    { k: 'openpo', name: 'Open purchase orders', grp: 'Purchasing', d: 'Open, partial and stale POs with what is still due', run: () => ({ cols: [{ key: 'po', label: 'PO' }, { key: 'vendor', label: 'Vendor' }, itemCol, { key: 'due', label: 'Due' }, { key: 'open', label: 'Open qty' }, { key: 'status', label: 'Status' }], rows: S.db.pos.filter((p) => p.site === site() && ['Open', 'Partial', 'Stale'].includes(p.status)).flatMap((p) => p.lines.filter((l) => l.rec < l.ord).map((l) => ({ po: p.id, vendor: Q.vendor(p.vendor).name, item: l.item, due: p.due, open: U.qty(l.ord - l.rec), status: p.status }))) }) },
+    { k: 'openpo', name: 'Open purchase orders', grp: 'Purchasing', d: 'Open, backordered and stale POs with what is still due', run: () => ({ cols: [{ key: 'po', label: 'PO' }, { key: 'vendor', label: 'Vendor' }, itemCol, { key: 'due', label: 'Due' }, { key: 'open', label: 'Open qty' }, { key: 'status', label: 'Status' }], rows: S.db.pos.filter((p) => p.site === site() && ['Open', 'Partial', 'Stale'].includes(p.status)).flatMap((p) => p.lines.filter((l) => l.rec < l.ord).map((l) => ({ po: p.id, vendor: Q.vendor(p.vendor).name, item: l.item, due: p.due, open: U.qty(l.ord - l.rec), status: p.status }))) }) },
     { k: 'orders', name: 'Outbound orders and approvals', grp: 'Orders', d: 'Orders with status, value and approval steps', run: () => ({ cols: [{ key: 'id', label: 'Order' }, { key: 'dept', label: 'Department' }, { key: 'cc', label: 'Cost center' }, { key: 'req', label: 'Requester' }, { key: 'val', label: 'Value' }, { key: 'status', label: 'Status' }, { key: 'appr', label: 'Approvals' }], rows: S.db.orders.filter((o) => o.site === site()).map((o) => ({ id: o.id, dept: o.dept, cc: o.cc, req: o.requester, val: U.money0(Q.orderValue(o)), status: CMIS.ORDER_ST[o.status][0], appr: o.hist.filter((h) => ['s1', 's2'].includes(h.k)).map((h) => `${h.k === 's1' ? 'T1' : 'T2'} ${h.who}`).join(' · ') })) }) },
     { k: 'valuation', name: 'Inventory valuation', grp: 'Inventory', d: 'Value at lot cost by category and item', run: () => { const g = U.groupBy(Q.invAt(), (r) => r.item); return { cols: [{ key: 'cat', label: 'Category' }, itemCol, descCol, { key: 'qty', label: 'Qty' }, { key: 'val', label: 'Value' }], rows: Object.entries(g).map(([item, rs]) => ({ cat: Q.item(item).cat, item, desc: Q.itemName(item), qty: U.qty(U.sum(rs, (r) => r.qty)), val: U.money(U.sum(rs, (r) => r.qty * ((Q.lot(r.lot) || {}).cost || 0))) })) }; } },
     { k: 'hazmat', name: 'Hazmat inventory', grp: 'Compliance', d: 'Stock by hazard class, UN number and storage', run: () => ({ cols: [{ key: 'cls', label: 'Hazard class' }, { key: 'un', label: 'UN' }, itemCol, descCol, { key: 'bin', label: 'Bin' }, { key: 'type', label: 'Bin type' }, { key: 'qty', label: 'Qty' }, { key: 'sds', label: 'SDS' }], rows: Q.invAt().filter((r) => Q.item(r.item).haz.cls !== 'None').map((r) => { const it = Q.item(r.item); return { cls: it.haz.cls, un: it.haz.un, item: it.id, desc: it.name, bin: r.bin, type: (Q.bin(site(), r.bin) || {}).type, qty: U.qty(r.qty) + ' ' + it.uom, sds: `${it.haz.sds} · ${it.haz.sdsDate}` }; }) }) },
@@ -18267,12 +18293,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     const sid = Q.siteId();
     const schedules = S.db.schedules.filter((s) => s.site === sid);
     const saved = S.db.savedReports.filter((r) => r.site === sid);
-    const grps = U.groupBy(REPORTS, (r) => r.grp);
+    // Customers outside ULA see the day-one set only (Chemico, 10 Dec): Product on hand, Product by lot, Customer usage
+    const LIST = Q.roleAt() === 'Report Viewer' ? REPORTS.filter((r) => r.dayOne) : REPORTS;
+    const grps = U.groupBy(LIST, (r) => r.grp);
     return html`
-      <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'std', l: 'Standard reports', icon: 'ph-file-text', n: REPORTS.length }, { k: 'custom', l: 'Custom report builder', icon: 'ph-wrench', n: saved.length }, { k: 'sched', l: 'Scheduled reports', icon: 'ph-calendar', n: schedules.length }, { k: 'erp', l: 'ERP reports', icon: 'ph-database' }]} />
+      <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'std', l: 'Standard reports', icon: 'ph-file-text', n: LIST.length }, { k: 'custom', l: 'Custom report builder', icon: 'ph-wrench', n: saved.length }, { k: 'sched', l: 'Scheduled reports', icon: 'ph-calendar', n: schedules.length }, { k: 'erp', l: 'ERP reports', icon: 'ph-database' }]} />
       ${tab === 'std' && html`
         <div class="row"><span class="muted">Period for period-based reports</span><${UI.Select} value=${period} onChange=${setPeriod} options=${Object.keys(DAYS)} style=${{ width: 'auto' }} /></div>
-        ${Object.entries(grps).map(([g, rs]) => html`<${UI.Section} title=${g}><div class="grid g3">${rs.map((r) => html`<div class="panel tight"><b>${r.name}</b><span class="muted small" style=${{ flex: 1 }}>${r.d}</span><div class="row"><${UI.Btn} small kind="primary" icon="ph-play" onClick=${() => setRun(r)}>Run<//><${UI.Btn} small icon="ph-file-xls" onClick=${() => { const x = r.run(DAYS[period]); UI.exportRows('xlsx', r.name, x.cols, x.rows, r.name); }}>Excel<//><${UI.Btn} small icon="ph-file-pdf" onClick=${() => { const x = r.run(DAYS[period]); UI.exportRows('pdf', r.name, x.cols, x.rows, r.name); }}>PDF<//></div></div>`)}</div><//>`)}`}
+        ${Object.entries(grps).map(([g, rs]) => html`<${UI.Section} title=${g}><div class="grid g3">${rs.map((r) => html`<div class="panel tight"><div class="row"><b>${r.name}</b>${r.dayOne && html`<${UI.Tag} kind="ok">Day one<//>`}</div><span class="muted small" style=${{ flex: 1 }}>${r.d}</span><div class="row"><${UI.Btn} small kind="primary" icon="ph-play" onClick=${() => setRun(r)}>Run<//><${UI.Btn} small icon="ph-file-xls" onClick=${() => { const x = r.run(DAYS[period]); UI.exportRows('xlsx', r.name, x.cols, x.rows, r.name); }}>Excel<//><${UI.Btn} small icon="ph-file-pdf" onClick=${() => { const x = r.run(DAYS[period]); UI.exportRows('pdf', r.name, x.cols, x.rows, r.name); }}>PDF<//></div></div>`)}</div><//>`)}`}
       ${tab === 'custom' && (Q.modOn('customReports') ? html`<${Builder} />` : html`<${UI.Callout} keep kind="info">The custom report builder is off for this site. ${Q.can('m:config') ? html`Turn it on in <a href="#" onClick=${(e) => { e.preventDefault(); A.go('config'); }}>Site configuration</a>.` : 'Ask a Chemico admin to turn it on.'}<//>`)}
       ${tab === 'sched' && html`<${UI.Section} actions=${Q.can('schedule') && html`<${UI.Btn} kind="primary" icon="ph-plus" onClick=${() => setSched({})}>New schedule<//>`}>
         <${UI.Callout} kind="info">Scheduled reports are e-mailed as Excel or PDF (simulated — they arrive in the Inbox here). Alerts are set under Inbox & alerts.<//>
@@ -18427,12 +18455,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         <div class="stack lg">${Object.entries(groups).map(([g, ms]) => html`<${UI.Panel} title=${g}>${ms.map((m) => html`<div class="row nowrap top" style=${{ padding: '6px 0', borderBottom: '1px solid var(--color-neutral-200)' }}><${UI.Switch} on=${Q.modOn(m.k)} disabled=${!can} onClick=${() => A.toggleMod(sid, m.k)} title=${m.label} /><div class="stack" style=${{ gap: 0, flex: 1 }}><b>${m.label}</b><span class="muted small">${m.desc}</span></div></div>`)}<//>`)}</div>
         <${UI.Panel} title="Rules for this site">
           <div class="form-grid">
-            <${UI.Field} label="Non-approved bin" hint="ULA controls"><${UI.Select} value=${set.binEnforce} disabled=${!can} onChange=${s('binEnforce')} options=${[{ v: 'Warn', l: 'Warn, override with reason' }, { v: 'Block', l: 'Block' }]} /><//>
-            <${UI.Field} label="Count variance needing approval (%)"><${UI.Num} step="1" value=${set.variance} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'variance', +v)} /><//>
+            <${UI.Field} label="Count differences needing approval (%)" hint="0 = off: counts post straight away and stay auditable (Chemico: not needed for ULA and US sites)"><${UI.Num} step="1" value=${set.variance} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'variance', +v)} /><//>
+            <${UI.Field} label="Keep cost and price" hint="Off for US sites (fields kept empty); on in Mexico for approvals"><${UI.Select} value=${set.costs || 'Off'} disabled=${!can} onChange=${s('costs')} options=${[{ v: 'Off', l: 'Off — no cost or price' }, { v: 'On', l: 'On — by system lot' }]} /><//>
+            <${UI.Field} label="Record damaged goods at receipt" hint="Not used at ULA or US sites today"><${UI.Select} value=${set.damagedAtReceipt ? 'yes' : 'no'} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'damagedAtReceipt', v === 'yes')} options=${[{ v: 'no', l: 'No' }, { v: 'yes', l: 'Yes — to quarantine with a reason' }]} /><//>
             <${UI.Field} label="Supervisor 1 (Tier 1)"><${UI.Select} value=${set.t1} disabled=${!can} onChange=${s('t1')} options=${approvers('t1').length ? approvers('t1') : [{ v: set.t1, l: Q.user(set.t1).name }]} /><//>
             <${UI.Field} label="Supervisor 2 (Tier 2)"><${UI.Select} value=${set.t2} disabled=${!can} onChange=${s('t2')} options=${approvers('t2').length ? approvers('t2') : [{ v: set.t2, l: Q.user(set.t2).name }]} /><//>
             <${UI.Field} label="Tier 2 required above (USD)"><${UI.Num} step="1" value=${set.tier2} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'tier2', +v)} /><//>
-        <${UI.Field} label="PO approval required above (USD)" hint="0 = off. POs over this wait in Approvals before they go to the ERP."><${UI.Num} step="1" value=${set.poApproval || 0} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'poApproval', +v)} /><//>
+        <${UI.Field} label="PO approval required above (USD)" hint="0 = off (Chemico: not needed — approvals come from the customer's own chain on orders)."><${UI.Num} step="1" value=${set.poApproval || 0} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'poApproval', +v)} /><//>
             <${UI.Field} label="Approval notifications"><${UI.Select} value=${set.notify} disabled=${!can} onChange=${s('notify')} options=${['Email + in-app', 'In-app only', 'Email only']} /><//>
             <${UI.Field} label="Scanner reference data refresh"><${UI.Select} value=${set.refData} disabled=${!can} onChange=${s('refData')} options=${['Every 4 h', 'Every shift', 'On login only']} /><//>
             <${UI.Field} label="Receive into"><${UI.Select} value=${set.receiveTo} disabled=${!can} onChange=${s('receiveTo')} options=${['Final bin', 'Staging, then put away']} /><//>
@@ -18441,7 +18470,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             <${UI.Field} label="Lot & expiration level" hint="Open point with Chemico"><${UI.Select} value=${set.lotLevel} disabled=${!can} onChange=${s('lotLevel')} options=${['Item', 'Customer + warehouse']} /><//>
             <${UI.Field} label="Expiry warning (days)"><${UI.Num} step="1" value=${set.expiryWarn} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'expiryWarn', +v)} /><//>
             <${UI.Field} label="PO is stale after (days late)"><${UI.Num} step="1" value=${set.staleDays} disabled=${!can} onChange=${(v) => A.setSetting(sid, 'staleDays', +v)} /><//>
-            <${UI.Field} label="$0 cost on PO lines and receipts"><${UI.Select} value=${set.zeroCost} disabled=${!can} onChange=${s('zeroCost')} options=${['Block', 'Warn']} /><//>
+            <${UI.Field} label="$0 cost on PO lines and receipts" hint="Only when cost is kept"><${UI.Select} value=${set.zeroCost} disabled=${!can} onChange=${s('zeroCost')} options=${['Block', 'Warn']} /><//>
             <${UI.Field} label="Default language"><${UI.Select} value=${set.lang} disabled=${!can} onChange=${s('lang')} options=${[{ v: 'en', l: 'English' }, { v: 'es', l: 'Español' }]} /><//>
           </div>
           <span class="muted small">Every change is saved at once and written to the audit log.</span>
@@ -18586,12 +18615,26 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   CMIS.screen('users', { title: 'Users & roles', icon: 'ph-users', kicker: 'Setup', desc: 'People, their sites and cost centers, site groups, and exactly what each role may do — including custom roles.', render: Users });
 
   /* ════════════════ CUSTOMERS & VENDORS ════════════════ */
+  function Programs({ can }) {
+    const [f, setF] = useState(null);
+    const progs = S.db.programs || [];
+    return html`<${UI.Section} title="Programs" kicker="Group a customer's sites. A customer item code is unique within its program. Programs are created as they are needed." actions=${can && html`<${UI.Btn} kind="primary" icon="ph-plus" onClick=${() => setF({ name: '', sites: [] })}>New program<//>`}>
+      <table class="table" id="programs"><thead><tr><th>Program</th><th>Sites</th><th></th></tr></thead><tbody>
+      ${progs.map((p) => html`<tr><td><b>${p.name}</b></td><td>${p.sites.map((s) => Q.site(s).short).join(', ')}</td><td>${can && html`<${UI.Btn} small onClick=${() => setF(U.clone(p))}>Edit<//>`}</td></tr>`)}
+      ${!progs.length && html`<tr><td colspan="3" class="muted">No programs yet.</td></tr>`}</tbody></table>
+      ${f && html`<${UI.Dialog} title=${f.id ? 'Edit program' : 'New program'} onClose=${() => setF(null)} actions=${html`<${UI.Btn} onClick=${() => setF(null)}>Cancel<//><${UI.Btn} kind="primary" onClick=${() => { if (UI.act(A.saveProgram(f), 'Program saved').ok) setF(null); }}>Save<//>`}>
+        <${UI.Field} label="Name" req><${UI.Input} value=${f.name} onChange=${(v) => setF({ ...f, name: v })} placeholder="Honeywell Aerospace" /><//>
+        <${UI.Field} label="Sites"><div class="stack">${S.db.sites.map((s) => html`<${UI.Check} checked=${f.sites.includes(s.id)} onChange=${(on) => setF({ ...f, sites: on ? [...f.sites, s.id] : f.sites.filter((x) => x !== s.id) })} label=${s.name} />`)}</div><//>
+      <//>`}
+    <//>`;
+  }
   function Partners() {
     const [tab, setTab] = useState('vendors');
     const [edit, setEdit] = useState(null);
     const can = Q.can('po') || Q.can('manageUsers');
     return html`
-      <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'vendors', l: 'Vendors', icon: 'ph-truck', n: S.db.vendors.length }, { k: 'customers', l: 'Customers', icon: 'ph-factory', n: S.db.customers.length }]} />
+      <${UI.Tabs} value=${tab} onChange=${setTab} tabs=${[{ k: 'vendors', l: 'Vendors', icon: 'ph-truck', n: S.db.vendors.length }, { k: 'customers', l: 'Customers', icon: 'ph-factory', n: S.db.customers.length }, { k: 'programs', l: 'Programs', icon: 'ph-stack', n: (S.db.programs || []).length }]} />
+      ${tab === 'programs' && html`<${Programs} can=${Q.can('manageUsers')} />`}
       ${tab === 'vendors' && html`<${UI.DataTable} id="vendors" rows=${S.db.vendors} onRow=${(v) => can && setEdit({ kind: 'vendors', rec: v })} exportName="Vendors" tools=${can && html`<${UI.Btn} kind="primary" icon="ph-plus" onClick=${() => setEdit({ kind: 'vendors', rec: null })}>New vendor<//>`} cols=${[
         { key: 'name', label: 'Vendor', render: (v) => html`<b>${v.name}</b>` }, { key: 'erp', label: 'ERP vendor' }, { key: 'contact', label: 'Order e-mail' }, { key: 'phone', label: 'Phone' }, { key: 'terms', label: 'Terms' }, { key: 'lead', label: 'Lead time', text: (v) => v.lead + ' days' },
         { key: 'items', label: 'Items', text: (v) => S.db.items.filter((i) => i.vendors.some((x) => x.v === v.id)).length },

@@ -86,32 +86,37 @@ js/screens/setup.js          Site configuration, Tiered setup, Users & roles, Cu
 js/scanner.js                the scanner app
 modules/                     coolant analysis module from the prototype (unchanged) + its support files
 tools/build_single.py        rebuilds dist/ (python3 tools/build_single.py)
-tests/e2e_flows.py           62 end-to-end checks of the rules and flows (Playwright: python3 tests/e2e_flows.py)
-tests/e2e_flowtrac_gaps.py   40 checks for the 7 Dec FlowTrac-manual additions (python3 tests/e2e_flowtrac_gaps.py)
-tests/e2e_sprint1_merge.py   35 checks for the Sprint 1 v6 rules and Web v9 safeguards (python3 tests/e2e_sprint1_merge.py)
-tests/review_vs_feature_summary.py  29 checks: every screen × person × site in EN and ES (1,012 loads) + features from the 5 Dec summary
+tests/e2e_flows.py           65 end-to-end checks of the rules and flows (Playwright: python3 tests/e2e_flows.py)
+tests/e2e_flowtrac_gaps.py   43 checks for the 7 Dec FlowTrac-manual additions (python3 tests/e2e_flowtrac_gaps.py)
+tests/e2e_sprint1_merge.py   36 checks for the Sprint 1 v6 rules and Web v9 safeguards (python3 tests/e2e_sprint1_merge.py)
+tests/review_vs_feature_summary.py  29 checks: every screen × person × site in EN and ES (932 loads) + features from the 5 Dec summary
+tests/e2e_chemico_10dec.py   48 checks for Chemico's answers of 10 Dec 2026 (python3 tests/e2e_chemico_10dec.py)
 CHECKLIST.md                 What every new version must keep — give it to each Claude session
 COVERAGE.md                  every requirement → where it is in this prototype
 ```
 
 All business rules live in `js/store.js` (actions `CMIS.A.*`, queries `CMIS.Q.*`), so the SPA team can read the intended behaviour in one file.
 
+## Chemico's answers of 10 Dec 2026 — now in the prototype
+
+See `CHANGES-2026-12-12.md` for the full list. In short: ULA on P21 (POs → P21 sales orders), issues only at ULA, no PO approval limit, no count approval, no damaged-at-receipt, no preset order limits, kits / part out / downpacking and point in time switched off (still available as site modules), item control set per bin, Backordered instead of Partial, counts posted as their own **Count** transaction, costs off at US sites, reorder takes outbound demand into account, and three day-one customer reports.
+
 ## Decisions taken where the client has not decided yet
 
 | Open point | Choice in the demo | Where to change |
 |---|---|---|
 | Lot and expiry level (item vs customer + warehouse) | Item for all sites, Boeing set to customer + warehouse as an example | Site configuration |
-| Transfer into a non-approved bin when the rule is Block | Blocked, same as receiving | Site configuration → Non-approved bin |
+| Which items a bin takes | Set per bin (Chemico, 10 Dec): Free, Restricted (approved items only) or Warning (allowed with a logged reason). ULA storage bins default to Restricted; staging, quarantine and expired bins are Free | Bins → bin → Edit → Item control |
 | Expiry used for status and FEFO | Per item: earlier of the two, customer, or manufacturer | Item → Edit |
-| $0 cost on PO lines and receipts | Blocked | Site configuration |
+| Cost and price | Off at US sites (ULA, Boeing, Wentzville, Standard) — no cost fields, no $0 check, no stock value; on in Mexico. $0 rule applies only where costs are kept | Site configuration → Keep cost and price |
 | Unpost / void | Request + supervisor approval → reversal dated today | Site configuration |
 | Adjustment limit | 50 units (and 10× that in value) per adjustment for non-supervisors | Site configuration |
-| Xero, QuickBooks, Shopify, ShipStation | Not built — listed under Integrations to confirm | Integrations |
+| Xero, QuickBooks, Shopify, ShipStation | Out of scope — Chemico confirmed Sage and P21 only (8 Dec 2026) | Integrations |
 | Water system analytics | Later phase (client document) | — |
-| PO approval limit | ULA $2,500; other sites off (0) | Site configuration → PO approval required above |
-| Where damaged-at-receipt stock goes | The receiving warehouse's Quarantine / inspection bin, reason required | Receive dialog |
-| Customer order limits | Example: CH-1002 at Chihuahua and Mexicali, 10 per order and 30 per 30 days | Items → Order limits |
+| PO approval limit | Off everywhere (Chemico, 10 Dec: not needed); the setting stays | Site configuration → PO approval required above |
+| Damaged goods at receipt | Off everywhere (not used at ULA or US sites); when a site turns it on, damaged units go to quarantine with a reason | Site configuration → Record damaged goods at receipt |
+| Customer order limits | None preset (not needed in the US; Mexico to confirm with Juan) | Items → Order limits |
 | Suggested transfers | Only within a site or out of SLP (Chemico-owned) — consigned stock never moves between customers | Warehouse transfers |
-| Programs | ULA · Aero; Mexico (Chihuahua, Mexicali, SLP); Boeing; Wentzville · Auto; Standard. Customer item codes are unique per program. The CMIS item key and lot prefixes stay per site. | `js/data.js` programs |
+| Programs | Not predefined (Chemico, 10 Dec) — created as needed in Customers & vendors → Programs. Demo seed: ULA · Aero; Mexico (Chihuahua, Mexicali, SLP); Boeing; Wentzville · Auto; Standard. Customer item codes are unique per program. The CMIS item key and lot prefixes stay per site. | `js/data.js` programs |
 | ERP item master | Seeded from the items plus 5 unlinked ERP items to pick from | Integrations → ERP item sync |
 | Cutover target | P21 item = the customer code; editable per item before the run | Integrations → Sage → P21 cutover |

@@ -47,6 +47,7 @@ with sync_playwright() as p:
     inputs = pg.locator('.dialog input.input')
     pg.fill('.dialog .field:has(label:has-text("Customer item code")) input', 'CH-2001')
     pg.fill('.dialog .field:has(label:has-text("Description")) input', 'Test cleaner 1 L')
+    pg.click('.dialog label.seg-opt:has-text("Sage")'); pg.wait_for_timeout(50)  # ULA now runs on P21; this test item still comes from Sage
     pg.fill('.dialog .field:has(label:has-text("ERP item code")) input', 'CH2001')
     pg.fill('.dialog .field:has(label:has-text("Unit cost")) input', '0')
     pg.click('.dialog button:has-text("Create item")'); pg.wait_for_timeout(150)
@@ -68,13 +69,17 @@ with sync_playwright() as p:
 
     # 5 approved-bin rule: ULA blocks
     r = E("CMIS.A.move({site:'ula', item:'CH-1003', lot:CMIS.S.db.inv.find(r=>r.site==='ula'&&r.item==='CH-1003'&&r.bin==='A-03-04').lot, from:'A-03-04', to:'A-01-01', qty:1})")
-    check('ULA blocks non-approved bin', r['ok'] is False and r.get('blocked'))
-    E("CMIS.A.setSetting('ula','binEnforce','Warn')")
+    check('ULA Restricted bin blocks non-approved item', r['ok'] is False and r.get('blocked'))
+    check('staging bins are Free by default', E("CMIS.Q.binControl('ula', CMIS.S.db.bins.find(b=>b.site==='ula'&&b.type==='Receiving staging').code)") == 'Free')
+    E("CMIS.Q.bin('ula','A-01-01').control='Warning'")
     r = E("CMIS.A.move({site:'ula', item:'CH-1003', lot:CMIS.S.db.inv.find(r=>r.site==='ula'&&r.item==='CH-1003'&&r.bin==='A-03-04').lot, from:'A-03-04', to:'A-01-01', qty:1})")
     check('warn mode needs override reason', r['ok'] is False and r.get('needOverride'))
     r = E("CMIS.A.move({site:'ula', item:'CH-1003', lot:CMIS.S.db.inv.find(r=>r.site==='ula'&&r.item==='CH-1003'&&r.bin==='A-03-04').lot, from:'A-03-04', to:'A-01-01', qty:1, override:'test'})")
     check('override with reason moves and audits', r['ok'] and E("CMIS.S.db.audit[0].type") == 'Override')
-    E("CMIS.A.setSetting('ula','binEnforce','Block')")
+    E("CMIS.Q.bin('ula','A-01-01').control='Free'")
+    r = E("CMIS.A.move({site:'ula', item:'CH-1003', lot:CMIS.S.db.inv.find(r=>r.site==='ula'&&r.item==='CH-1003'&&r.bin==='A-03-04').lot, from:'A-03-04', to:'A-01-01', qty:1})")
+    check('Free bin takes any item', r['ok'], r)
+    E("delete CMIS.Q.bin('ula','A-01-01').control")
 
     # 6 decimals to 4 places
     lot = E("CMIS.S.db.inv.find(r=>r.site==='ula'&&r.item==='CH-1002'&&r.bin==='A-01-01').lot")
@@ -127,8 +132,10 @@ with sync_playwright() as p:
     cc = r['id']
     rows = E(f"CMIS.Q.countRows(CMIS.S.db.counts.find(c=>c.id==='{cc}')).map(r=>({{bin:r.bin,item:r.item,lot:r.lot,cnt:r.qty}}))")
     rows[0]['cnt'] = rows[0]['cnt'] - 5
+    E("CMIS.A.setSetting('ula','variance',5)")  # count approval is off by default (Chemico 10 Dec); the setting still works
     r = E(f"CMIS.A.recordCount('{cc}', {json.dumps(rows)})")
     check('count variance over 5% waits for approval', r['pend'] == 1, r)
+    E("CMIS.A.setSetting('ula','variance',0)")
     lid = E(f"CMIS.S.db.countLines.find(l=>l.cc==='{cc}'&&l.status==='pending').id")
     check('approve variance adjusts stock', E(f"CMIS.A.decideCountLine('{lid}', true).ok"))
     E("CMIS.A.setSite('gm')"); E("CMIS.A.setUser('gmsup')")
@@ -187,7 +194,10 @@ with sync_playwright() as p:
     E(f"CMIS.A.setHold('{hl}','released')")
 
     # 18 PO $0 cost blocked, void rules, stale job
-    check('$0 PO line blocked', E("CMIS.A.savePO({site:'ula', vendor:'V-100', wh:'ULA-MAIN', ordered:'2026-10-05', due:'2026-10-10', lines:[{item:'CH-1003', ord:5, cost:0}]}, true).ok") is False)
+    E("CMIS.A.setSetting('ula','costs','On')")
+    check('$0 PO line blocked when costs are kept', E("CMIS.A.savePO({site:'ula', vendor:'V-100', wh:'ULA-MAIN', ordered:'2026-10-05', due:'2026-10-10', lines:[{item:'CH-1003', ord:5, cost:0}]}, true).ok") is False)
+    E("CMIS.A.setSetting('ula','costs','Off')")
+    check('no cost needed when the site keeps no costs', E("CMIS.A.savePO({site:'ula', vendor:'V-100', wh:'ULA-MAIN', ordered:'2026-10-05', due:'2026-10-10', lines:[{item:'CH-1003', ord:5, cost:0}]}, true).ok"))
     check('cannot void a received PO', E("CMIS.A.setPOStatus('PO-77790','Void','x').ok") is False)
     E("CMIS.A.runJob('J-03')")
     check('stale PO job runs', E("CMIS.S.db.jobs.find(j=>j.id==='J-03').status") == 'OK')
@@ -224,7 +234,7 @@ with sync_playwright() as p:
     E("CMIS.A.setUser('admin')"); E("CMIS.A.go('reports')"); pg.wait_for_timeout(200)
     for fmt in ['Excel', 'PDF']:
         with pg.expect_download() as d:
-            pg.locator(f'.panel:has-text("Stock on hand") button:has-text("{fmt}")').first.click()
+            pg.locator(f'.panel:has-text("Product on hand") button:has-text("{fmt}")').first.click()
         check(f'report export {fmt}', d.value.suggested_filename.endswith('.xlsx' if fmt == 'Excel' else '.pdf'), d.value.suggested_filename)
     ok_runs = E("CMIS.REPORTS.map(r=>{try{const x=r.run(30);return Array.isArray(x.rows)}catch(e){return e.message}})")
     check('all standard reports run', all(x is True for x in ok_runs), ok_runs)

@@ -30,7 +30,8 @@ def build(page, out_name):
     logo = data_uri(os.path.join(ROOT, 'img', 'chemico-logo.png'))
     src = src.replace('href="img/chemico-logo.png"', f'href="{logo}"')
     # images referenced from scripts (logo) — swap the path for the data URI at runtime
-    src = src.replace('<div id="root"></div>', f'<div id="root"></div>\n<script>window.CMIS_LOGO = "{logo}";</script>', 1)
+    logo_blue = data_uri(os.path.join(ROOT, 'img', 'chemico-logo-blue.png'))
+    src = src.replace('<div id="root"></div>', f'<div id="root"></div>\n<script>window.CMIS_LOGO = "{logo}"; window.CMIS_LOGO_BLUE = "{logo_blue}";</script>', 1)
     with open(os.path.join(DIST, out_name), 'w', encoding='utf-8') as f:
         f.write(src)
     return os.path.getsize(os.path.join(DIST, out_name))

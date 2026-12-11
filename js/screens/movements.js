@@ -38,8 +38,8 @@
         <${UI.Field} label="To bin" req><${UI.Select} value=${to} placeholder="Choose…" onChange=${(v) => { setTo(v); setNeed(null); }} options=${UI.binOpts(site, (b) => b.code !== from)} /><//>
         <${UI.Field} label="Quantity" req hint=${src ? `${U.qty(have)} in ${from} · up to 4 decimals` : ''}><${UI.Num} value=${qty} onChange=${setQty} /><//>
       </div>
-      ${item && to && !approved && html`<${UI.Callout} kind=${Q.settings().binEnforce === 'Block' ? 'bad' : 'warn'}>${to} is not an approved bin for ${item}. Approved: ${Q.approvedBins(item).join(', ') || 'none'}. ${Q.settings().binEnforce === 'Block' ? 'Site rule blocks it — choose an approved bin.' : 'You can override with a reason.'}<//>`}
-      ${item && to && !approved && Q.settings().binEnforce !== 'Block' && html`<${UI.Field} label="Override reason (logged with your name and time)" req err=${need && need.needOverride ? 'Required' : ''}><${UI.Input} value=${ovr} onChange=${setOvr} /><//>`}
+      ${item && to && !approved && html`<${UI.Callout} kind=${Q.binControl(site, to) === 'Restricted' ? 'bad' : 'warn'}>${to} is not an approved bin for ${item}. Approved: ${Q.approvedBins(item).join(', ') || 'none'}. ${Q.binControl(site, to) === 'Restricted' ? 'This bin is Restricted — choose an approved bin.' : 'This bin is set to Warning — you can go ahead with a reason; it is logged.'}<//>`}
+      ${item && to && !approved && Q.binControl(site, to) !== 'Restricted' && html`<${UI.Field} label="Override reason (logged with your name and time)" req err=${need && need.needOverride ? 'Required' : ''}><${UI.Input} value=${ovr} onChange=${setOvr} /><//>`}
     <//>`;
   }
   function IssueDialog({ onClose }) {
@@ -118,26 +118,26 @@
       <${UI.PopNotes} items=${lines.map((l) => l.item)} />
       ${po && lines.some((l) => (+l.qty || 0) + (+l.dmg || 0) > U.r4(l.ordered - l.rec)) && html`<div class="callout warn over-receipt"><${UI.Icon} n="ph-warning" /><div>You are receiving more than is open on this PO (${lines.filter((l) => (+l.qty || 0) + (+l.dmg || 0) > U.r4(l.ordered - l.rec)).map((l) => l.item).join(', ')}). Check the packing slip; the over-receipt is logged when you post.</div></div>`}
       <div class="dt-wrap"><table class="table" style=${{ fontSize: '13px' }}>
-        <thead><tr><th>Item</th>${po && html`<th class="right">Open</th>`}<th>Qty good</th><th>Damaged</th><th>UOM</th><th>Mfr lot</th><th>Mfr expiry</th><th>Cust expiry</th><th>Into bin</th><th>Unit cost</th><th></th></tr></thead>
+        <thead><tr><th>Item</th>${po && html`<th class="right">Open</th>`}<th>${set.damagedAtReceipt ? 'Qty good' : 'Qty'}</th>${set.damagedAtReceipt && html`<th>Damaged</th>`}<th>UOM</th><th>Mfr lot</th><th>Mfr expiry</th><th>Cust expiry</th><th>Into bin</th>${Q.costsOn(site) && html`<th>Unit cost</th>`}<th></th></tr></thead>
         <tbody>${lines.map((l, i) => { const it = Q.item(l.item); const bad = it && l.bin && !Q.isApproved(site, l.item, l.bin) && !toStaging; return html`
           <tr><td style=${{ minWidth: '190px' }}>${po ? html`<${UI.ItemCell} id=${l.item} />${l.split ? html`<div class="small muted">For bins: ${l.split}</div>` : ''}` : html`<${UI.Select} value=${l.item} placeholder="Item…" onChange=${(v) => upd(i, { item: v, uom: Q.item(v).uom, cost: Q.item(v).cost, bin: Q.approvedBins(v)[0] || '' })} options=${UI.itemOpts((x) => !x.kit)} />`}</td>
             ${po && html`<td class="right num">${U.qty(l.ordered - l.rec)}</td>`}
             <td><input class="input w num" type="number" step="0.0001" style=${{ width: '90px' }} value=${l.qty} onInput=${(e) => upd(i, { qty: e.target.value })} /></td>
-            <td><input class="input w num dmg-qty" type="number" step="0.0001" min="0" style=${{ width: '80px' }} value=${l.dmg || ''} placeholder="0" onInput=${(e) => upd(i, { dmg: e.target.value })} />
-              ${+l.dmg > 0 && html`<select class="input w dmg-reason" style=${{ marginTop: '4px', width: '130px' }} value=${l.dmgReason || ''} onChange=${(e) => upd(i, { dmgReason: e.target.value })}><option value="">Reason…</option>${['Dented / crushed', 'Leaking', 'Broken seal', 'Label missing', 'Wet / contaminated', 'Temperature excursion'].map((r) => html`<option>${r}</option>`)}</select>`}</td>
+            ${set.damagedAtReceipt && html`<td><input class="input w num dmg-qty" type="number" step="0.0001" min="0" style=${{ width: '80px' }} value=${l.dmg || ''} placeholder="0" onInput=${(e) => upd(i, { dmg: e.target.value })} />
+              ${+l.dmg > 0 && html`<select class="input w dmg-reason" style=${{ marginTop: '4px', width: '130px' }} value=${l.dmgReason || ''} onChange=${(e) => upd(i, { dmgReason: e.target.value })}><option value="">Reason…</option>${['Dented / crushed', 'Leaking', 'Broken seal', 'Label missing', 'Wet / contaminated', 'Temperature excursion'].map((r) => html`<option>${r}</option>`)}</select>`}</td>`}
             <td><select class="input w" style=${{ width: '90px' }} value=${l.uom} onChange=${(e) => upd(i, { uom: e.target.value })}>${(it ? it.uoms : []).map((u) => html`<option value=${u.code}>${u.code}${u.conv !== 1 ? ' (' + u.conv + ')' : ''}</option>`)}</select></td>
             <td><input class="input w" style=${{ width: '120px', borderColor: it && it.lotReq && !l.mfrLot ? 'oklch(0.46 0.16 25)' : undefined }} value=${l.mfrLot} placeholder=${it && !it.lotReq ? 'optional' : 'required'} onInput=${(e) => upd(i, { mfrLot: e.target.value })} /></td>
             <td><input class="input w" type="date" style=${{ width: "140px" }} value=${l.mfrExp} onInput=${(e) => upd(i, { mfrExp: e.target.value })} /></td>
             <td><input class="input w" type="date" style=${{ width: "140px" }} value=${l.custExp} onInput=${(e) => upd(i, { custExp: e.target.value })} /></td>
             <td style=${{ minWidth: '140px' }}><select class="input w" value=${toStaging ? '' : l.bin} disabled=${toStaging} onChange=${(e) => upd(i, { bin: e.target.value })}>${toStaging ? html`<option>Staging</option>` : html`<option value="">Bin…</option>${Q.bins(site, po ? po.wh : null).filter((b) => !Q.binHeld(site, b.code) && Q.binCan(site, b.code, 'receive')).map((b) => html`<option value=${b.code}>${b.code}${l.item && Q.modOn('ulaControls') && !Q.isApproved(site, l.item, b.code) ? ' · not approved' : ''}</option>`)}`}</select>
-              ${bad && (set.binEnforce === 'Block' ? html`<div class="small" style=${{ color: 'oklch(0.46 0.16 25)' }}>Blocked</div>` : html`<input class="input w" style=${{ marginTop: '4px' }} placeholder="Override reason" value=${l.override} onInput=${(e) => upd(i, { override: e.target.value })} />`)}</td>
-            <td><input class="input w num" type="number" step="0.01" style=${{ width: '90px', borderColor: !(+l.cost > 0) ? 'oklch(0.46 0.16 25)' : undefined }} value=${l.cost} onInput=${(e) => upd(i, { cost: e.target.value })} /></td>
+              ${bad && (Q.binControl(site, l.bin) === 'Restricted' ? html`<div class="small" style=${{ color: 'oklch(0.46 0.16 25)' }}>Blocked</div>` : html`<input class="input w" style=${{ marginTop: '4px' }} placeholder="Override reason" value=${l.override} onInput=${(e) => upd(i, { override: e.target.value })} />`)}</td>
+            ${Q.costsOn(site) && html`<td><input class="input w num" type="number" step="0.01" style=${{ width: '90px', borderColor: !(+l.cost > 0) ? 'oklch(0.46 0.16 25)' : undefined }} value=${l.cost} onInput=${(e) => upd(i, { cost: e.target.value })} /></td>`}
             <td>${!po && lines.length > 1 && html`<${UI.Btn} small kind="ghost" icon="ph-trash" onClick=${() => setLines(lines.filter((_, j) => j !== i))} />`}</td>
           </tr>
           ${it && it.serial && html`<tr><td colspan="11"><input class="input w mono" placeholder=${`Scan ${Math.round(+l.qty || 0)} serial number(s), separated by spaces`} value=${l.serialText || ''} onInput=${(e) => upd(i, { serialText: e.target.value })} /></td></tr>`}`; })}</tbody>
       </table></div>
       ${!po && html`<div><${UI.Btn} small icon="ph-plus" onClick=${() => setLines([...lines, { idx: null, item: '', qty: '', uom: '', mfrLot: '', mfrExp: '', custExp: '', bin: '', override: '', serials: [], cost: '' }])}>Add line<//></div>`}
-      <span class="muted small">Each line creates a new system lot. Damaged units go to the warehouse's quarantine bin with the reason, count against the PO, and are not available. Zero-cost lines are blocked (site rule) so no $0 lots reach the ERP.</span>
+      <span class="muted small">Each line creates a new system lot. Receiving more than is open asks you to check the packing slip and is logged.</span>
     <//>`;
   };
 
@@ -151,7 +151,7 @@
       ${staged.length > 0 && html`<table class="table"><thead><tr><th>Item</th><th>Lot</th><th>Staging</th><th class="right">Qty</th><th>To bin</th><th></th></tr></thead><tbody>
         ${staged.map((r) => { const k = r.bin + r.lot; const dest = to[k] || Q.approvedBins(r.item)[0] || ''; const okBin = Q.isApproved(site, r.item, dest); return html`<tr><td><${UI.ItemCell} id=${r.item} /></td><td>${UI.lotLabel(r.lot)}</td><td>${r.bin}</td><td class="right num">${U.qty(r.qty)}</td>
           <td><select class="input w" value=${dest} onChange=${(e) => setTo({ ...to, [k]: e.target.value })}><option value="">Bin…</option>${Q.bins(site, Q.bin(site, r.bin).wh).filter((b) => !Q.binHeld(site, b.code) && b.type !== 'Receiving staging').map((b) => html`<option value=${b.code}>${b.code}${Q.modOn('ulaControls') && !Q.isApproved(site, r.item, b.code) ? ' · not approved' : ''}</option>`)}</select>
-            ${dest && !okBin && Q.settings().binEnforce !== 'Block' && html`<input class="input w" style=${{ marginTop: '4px' }} placeholder="Override reason" value=${ovr[k] || ''} onInput=${(e) => setOvr({ ...ovr, [k]: e.target.value })} />`}</td>
+            ${dest && !okBin && Q.binControl(site, dest) !== 'Restricted' && html`<input class="input w" style=${{ marginTop: '4px' }} placeholder="Override reason" value=${ovr[k] || ''} onInput=${(e) => setOvr({ ...ovr, [k]: e.target.value })} />`}</td>
           <td><${UI.Btn} small kind="primary" disabled=${!dest} onClick=${() => UI.act(A.move({ site, item: r.item, lot: r.lot, from: r.bin, to: dest, qty: r.qty, type: 'Putaway', override: ovr[k] }), `Put away ${U.qty(r.qty)} ${r.item} → ${dest}`)}>Put away<//></td></tr>`; })}
       </tbody></table>`}
     <//>`;
@@ -339,7 +339,7 @@
     const cabOf = (b) => { const p = b.code.split('-'); return p.length >= 3 ? p[0] + '-' + p[1] : b.site === 'gm' ? b.code : p[0]; };
     const cbins = Q.bins(site).filter((b) => !['Quarantine / inspection', 'Expired / waste staging', 'Receiving staging'].includes(b.type));
     const cabinets = [...new Set(cbins.map(cabOf))];
-    const stMap = { match: ['Match', 'ok'], auto: ['Auto-adjusted', 'info'], pending: ['Needs approval', 'warn'], approved: ['Approved', 'ok'], recount: ['Recount', 'bad'], usage: ['Usage posted', 'm'] };
+    const stMap = { match: ['Match', 'ok'], auto: ['Posted', 'info'], blocked: ['Not posted · item not approved for this Restricted bin', 'bad'], pending: ['Needs approval', 'warn'], approved: ['Approved', 'ok'], recount: ['Recount', 'bad'], usage: ['Usage posted', 'm'] };
     return html`
       ${usageMode && html`<${UI.Callout} kind="info">Count-based usage is on: a shortfall at count posts as usage to the cabinet’s department and cost center.<//>`}
       <${UI.Section} title="Counts" actions=${Q.can('m:counts') && html`<${UI.Btn} kind="primary" icon="ph-plus" onClick=${() => setAdd(true)}>New count<//>`}>
